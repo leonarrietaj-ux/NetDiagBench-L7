@@ -1,0 +1,63 @@
+# NetDiagBench-L7 .gitignore
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Testing & Linting
+.cache
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.ruff_cache/
+.mypy_cache/
+
+# Chroma & RAG Vector stores
+knowledge/vectorstore/*
+!knowledge/vectorstore/README.md
+*.chroma/
+
+# Telemetry, runs & evaluation raw data
+results/
+traza_*.jsonl
+*.log
+emissions.csv
+codecarbon.log
+data/benchmark_results/
+data/runs/
+archive/
+
+# Temporary environment and models (GGUFs)
+models/
+*.gguf
+*.bin
+
+# IDEs & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

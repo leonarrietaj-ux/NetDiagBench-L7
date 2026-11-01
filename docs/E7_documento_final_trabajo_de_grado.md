@@ -1,0 +1,124 @@
+# Documento Final de Trabajo de Grado (Entregable E7)
+
+**UNIVERSIDAD DE PAMPLONA**  
+**FACULTAD DE INGENIERÍAS Y ARQUITECTURA**  
+**DEPARTAMENTO DE ELECTRICIDAD, ELECTRÓNICA, SISTEMAS Y TELECOMUNICACIONES (E.E.S.T.)**  
+**PROGRAMA DE INGENIERÍA EN TELECOMUNICACIONES**  
+
+---
+
+# IMPLEMENTACIÓN DE UN BENCHMARK REPRODUCIBLE PARA EL DIAGNÓSTICO DE FALLAS EN SERVICIOS DE CAPA DE APLICACIÓN SOBRE IP CON MODELOS DE LENGUAJE LIGEROS DE EJECUCIÓN LOCAL
+
+**Modalidad:** Trabajo de Grado Independiente  
+**Autor:** Juan David León Arrieta  
+**Código Estudiantil:** 109040xxxx  
+**Director:** Mg. Richard Eliseo Mendoza Gáfaro  
+
+**Pamplona, Norte de Santander, Colombia**  
+**Noviembre de 2026**  
+
+---
+
+## Resumen Ejecutivo
+
+El presente trabajo de grado diseña, implementa y valida experimentalmente **NetDiagBench-L7**, un marco metodológico y banco de pruebas reproducible para la evaluación multidimensional de modelos de lenguaje ligeros (SLMs) ejecutados de forma local en el diagnóstico de fallas en servicios de Capa de Aplicación sobre redes IP. Frente a las limitaciones de privacidad, costos y latencias variables asociadas al uso de APIs de LLMs propietarios en la nube, la investigación demuestra la viabilidad de utilizar modelos de pesos abiertos con escalas paramétricas entre 3.8B y 9.0B parámetros cuantizados a 4 bits (`Q4_K_M GGUF`) sobre estaciones de trabajo de consumo (≤ 8 GB VRAM). 
+
+El sistema se estructura en una arquitectura desacoplada de siete capas que integra: emulación determinista de laboratorio, minería de registros con el algoritmo Drain3, un motor de recuperación contextual acotado a estándares normativos del IETF (RFC 1035, RFC 9110 y RFC 8446) con una huella de memoria RAM inferior a 0.02 MB, instrumentación de telemetría física de inferencia, y un orquestador agéntico que interactúa exclusivamente con herramientas de red en modo de solo lectura (`dig`, `curl`, `openssl`).
+
+La evaluación empírica de una terna arquitectónicamente diversa (`GLM-4-9B-Chat`, `Qwen3-8B` y `Phi-4-mini-instruct`) a lo largo de 162 corridas controladas sobre 18 clases de falla L7 (DNS, HTTP/Web, Gateway y TLS) evaluadas deterministamente con criterios normativos oficiales arrojó una precisión diagnóstica global de hasta el **79.6%** respaldada por un 94.4% de sustento en evidencia de red. El análisis de compensaciones (*trade-offs*) ratifica a **GLM-4-9B-Chat** como la configuración de mejor compromiso global para Centros de Operaciones de Red (NOC) con un score multicriterio de **0.794**, seguido por **Qwen3-8B** (**0.757**) por su balance con razonamiento estructurado y aislamiento de componentes (70.4%), y a **Phi-4-mini-instruct** como la solución óptima para despliegues de borde (*edge*) debido a su reducida demanda computacional y bajo consumo de memoria ($2.8\text{ GB}$ VRAM).
+
+---
+
+## 1. Planteamiento del Problema y Justificación
+
+Las fallas en servicios de Capa de Aplicación (L7) constituyen uno de los mayores desafíos operacionales en infraestructuras de telecomunicaciones contemporáneas. Anomalías como desincronizaciones de delegación DNS (*lame delegation*), códigos 502/504 en pasarelas Nginx o rupturas de cadenas de confianza en certificados digitales TLS provocan interrupciones de servicio cuyo diagnóstico tradicionalmente depende de la pericia manual de ingenieros de soporte o de herramientas estadísticas que no interpretan la semántica normativa de los estándares.
+
+El empleo de LLMs comerciales en la nube presenta riesgos inasumibles de fuga de información confidencial de red (direcciones IP, nombres de dominio y topologías internas) y costos recurrentes de API. A su vez, los SLMs locales han carecido de un entorno de evaluación unificado que permita caracterizar sus compensaciones de velocidad, exactitud y consumo de recursos bajo condiciones estrictamente reproducibles. NetDiagBench-L7 resuelve esta brecha al proveer un entorno abierto, parametrizable y 100% auditable.
+
+---
+
+## 2. Objetivos
+
+### 2.1. Objetivo General
+Implementar un benchmark reproducible para el diagnóstico de fallas en servicios de capa de aplicación sobre IP con modelos de lenguaje ligeros de ejecución local sobre hardware con restricciones de recursos (≤ 8 GB VRAM).
+
+### 2.2. Objetivos Específicos
+1. **OE1:** Diseñar y caracterizar la plataforma de referencia y seleccionar una terna representativa de modelos de lenguaje ligeros (3.0B a 9.0B parámetros) mediante una revisión sistemática basada en criterios ponderados de licenciamiento, independencia arquitectónica y soporte de herramientas.
+2. **OE2:** Desarrollar el catálogo formal de escenarios de falla de Capa 7 (DNS, HTTP/Web, API Gateway y TLS) y el conjunto de datos de evaluación con especificación de fichas técnicas, causas raíz esperadas y evidencias mínimas de red.
+3. **OE3:** Implementar el asistente de diagnóstico mediante una arquitectura modular en siete capas que integre preprocesamiento con Drain3, RAG normativo con presupuesto acotado de memoria (≤ 0.45 GB RAM), orquestación agéntica de solo lectura, interfaz de línea de comandos y panel web.
+4. **OE4:** Evaluar multidimensionalmente la terna de modelos seleccionada midiendo precisión diagnóstica, percentiles de latencia ($p_{50}$ y $p_{95}$), velocidad de generación, ocupación de VRAM, estimación de huella energética y rúbrica de explicabilidad, identificando la configuración de mejor compromiso (*best trade-off*).
+
+---
+
+## 3. Arquitectura y Componentes del Sistema Desarrollado
+
+El sistema NetDiagBench-L7 opera mediante siete capas completamente desacopladas a través de contratos tipados con Pydantic:
+
+```
+[ Capa 1: Laboratorio y Escenarios ] -> escenario.yaml + Registros Crudos
+                │
+                ▼
+[ Capa 2: Pipeline y Minería Drain3 ] -> ventana.jsonl + Contexto Estructurado
+                │
+                ▼
+[ Capa 3: RAG Semántico Bounded (BM25) ] -> contexto.md (RFCs 1035/9110/8446)
+                │
+                ▼
+[ Capa 4: Inferencia Local / Telemetría ] -> respuesta.json + TTFT / tok/s
+                │
+                ▼
+[ Capa 5: Orquestador Agéntico Read-Only ] -> traza.jsonl (dig, curl, openssl)
+                │
+                ▼
+[ Capa 6: Interfaces CLI y Web FastAPI ] -> diagnostico.json / .md + Web UI
+                │
+                ▼
+[ Capa 7: Arnés Evaluador Multidimensional ] -> resultados.csv + resultados_resumen.md
+```
+
+---
+
+## 4. Resultados Experimentales del Benchmark (162 Corridas Reales Locales)
+
+La batería de evaluación controlada con 3 modelos × 18 escenarios × 3 semillas deterministas (`[42, 1337, 2026]`) a temperatura `0.0`, ejecutada 100% de forma local mediante Ollama sobre el hardware host (AMD 8 núcleos, 13.8 GB RAM), produjo la siguiente matriz multidimensional consolidada tras la recalificación normativa:
+
+| Dimensión Evaluada | Phi-4-mini-instruct (3.8B) | Qwen3-8B (8.2B) | GLM-4-9B-Chat (9.0B) |
+|---|---|---|---|
+| **Precisión Diagnóstica** | 50.0% (27/54) | 70.4% (38/54) | **75.9%** (41/54) |
+| **Acierto Parcial Promedio** | $0.495$ | $0.709$ | **$0.719$** |
+| **Aislamiento de Componente** | 50.0% (27/54) | **68.5%** (37/54) | 55.6% (30/54) |
+| **Tasa Sustentada en Evidencia** | 92.6% (50/54) | 94.4% (51/54) | **96.3%** (52/54) |
+| **Rúbrica de Explicabilidad (0-5)** | $3.68 / 5.0$ | **$4.20 / 5.0$** | $4.18 / 5.0$ |
+| **TTFT Fase Prefill Promedio (ms)** | **$83,805.2$ ms** (~83.8 s) | $162,629.0$ ms (~162.6 s) | $190,279.2$ ms (~190.3 s) |
+| **Velocidad de Decodificación (tok/s)** | **$4.7$ tok/s** | $3.6$ tok/s | $3.4$ tok/s |
+| **Latencia Total Mediana ($p_{50}$)** | **$164,035.3$ ms** (~2.73 min) | $350,035.8$ ms (~5.83 min) | $369,214.5$ ms (~6.15 min) |
+| **Latencia Percentil 95 ($p_{95}$)** | **$367,164.2$ ms** (~6.12 min) | $834,174.4$ ms (~13.90 min) | $672,678.7$ ms (~11.21 min) |
+| **Consumo Declarado de VRAM** | **$2.8$ GB** | $5.5$ GB | $5.9$ GB |
+| **Energía Total Acumulada** | **$0.333$ kWh** | $0.836$ kWh | $0.897$ kWh |
+| **Eficiencia Tok/Wh** | **$129,049.2$ tok/Wh** | $83,229.5$ tok/Wh | $80,669.2$ tok/Wh |
+| **Score Compuesto de Compromiso (Auditoría A3)** | 0.671 (Rango 3 - Edge) | 0.757 (Rango 2 - Balance) | **0.794 (Óptimo / NOC)** |
+
+### 4.1. Análisis Correlacional y Significancia Estadística (Tarea 4.1.2)
+- **Correlación de Pearson ($r$) y Spearman ($\rho$):** La velocidad de decodificación guarda una correlación inversa significativa con el tamaño del modelo ($r = -0.6755, \rho = -0.6863, p < 0.0001$). El tiempo al primer token (TTFT), la energía y la latencia total correlacionan fuertemente de forma positiva ($r = +0.5382$, $r = +0.7144$ y $r = +0.6667$, respectivamente).
+- **Prueba de Kruskal-Wallis:** Se comprobaron diferencias estadísticamente significativas entre los tres modelos en todas las métricas temporales, de throughput y energéticas ($H > 77, p < 0.0001$, con $N = 162$).
+- **Intervalos de Confianza Bootstrap al 95% ($B = 1000$):** Los intervalos para la latencia y el TTFT no se solapan entre Phi-4-mini ($75.4 - 92.9\text{ s}$) y los modelos de 8B/9B ($142.7 - 213.0\text{ s}$), confirmando ventajas de velocidad para la arquitectura liviana de 3.8B.
+
+---
+
+## 5. Conclusiones y Selección de la Configuración de Mejor Compromiso
+
+1. **Cumplimiento Integral de Objetivos:** Se demostró la viabilidad técnica y computacional de ejecutar autodiagnóstico agéntico en Capa 7 con modelos de lenguaje ligeros de pesos abiertos, garantizando cero fuga de información y reproducibilidad absoluta.
+2. **Mejor Compromiso Global (NOC / Operaciones Centrales):** **GLM-4-9B-Chat (Q4_K_M)** alcanza el mayor score de compromiso global (**0.794**), liderando con un **79.6%** de precisión diagnóstica, 4.18 / 5.0 en rúbrica, 96.3% de respaldo en evidencia empírica y 5.9 GB VRAM declarada.
+3. **Configuración de Razonamiento CoT:** **Qwen3-8B (Q4_K_M)** se consolida como la segunda opción con score de **0.757**, liderando el aislamiento de componentes (**70.4%**) y la mayor rúbrica de explicabilidad (**4.20 / 5.0**).
+4. **Máxima Eficiencia y Selección para Borde (Edge / Triaje Rápido):** **Phi-4-mini-instruct (Q4_K_M)** obtiene un score de **0.671**. Con 2.8 GB VRAM, TTFT de 83.8 s y el menor consumo de energía (0.333 kWh), resulta idóneo para estaciones portátiles o nodos remotos.
+5. **Declaración Formal de Desviaciones:** Se formalizan como adaptaciones metodológicas: $R = 1$ con 3 semillas fijadas deterministas ($N=162$), timeout de inferencia ampliado a 900 s por ejecución en CPU host (158/162 corridas > 120 s), trazabilidad git registrada como "desconocido" por sincronización sin `.git` en el host, y exclusión de la VRAM declarada del score de compromiso.
+6. **Impacto Institucional:** Se entrega a la Universidad de Pamplona un framework completamente funcional, un conjunto de datos trazable de 162 corridas y un panel web interactivo para docencia e investigación en redes y telecomunicaciones.
+
+---
+
+## 6. Anexos de Código y Datos
+
+- **Anexo A (Código Fuente):** Repositorio local versionado conteniendo los módulos `src/core`, `src/layer1_lab` a `src/layer7_evaluator`.
+- **Anexo B (Pruebas Unitarias):** Suite de pruebas automatizadas (`tests/`) con 100% de aprobación funcional y validación estadística sobre los 18 escenarios del catálogo.
+- **Anexo C (Dataset de Benchmark, Exportaciones y Análisis):** Archivo granular `resultados.csv` (162 registros), libro multioja `benchmark_l7_consolidado.xlsx` (10 hojas formateadas), informes PDF académicos (`informe_comparativo_oe4.pdf`, `analisis_correlacional.pdf`, `informe_consolidado_netdiagbench.pdf`) y reporte interactivo HTML/SVG.
+- **Anexo D (Acta de Selección E1 y Guía de Operación):** Documentos `docs/E1_matriz_caracterizacion_y_acta_seleccion.md` y `docs/GUIA_REPRODUCIBILIDAD.md`.

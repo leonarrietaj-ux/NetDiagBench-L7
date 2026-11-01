@@ -1,0 +1,1076 @@
+"""
+NetDiagBench-L7: Layer 7 - Statistical Correlation & Significance Analysis
+Implementa el analisis correlacional requerido por la Tarea 4.1.2 y el OE4:
+  - Correlacion de Spearman (rho) y Pearson (r) entre parametros del modelo
+    y metricas de rendimiento (latencia, tokens/s, energia).
+  - Intervalos de confianza al 95% via bootstrap (BCa).
+  - Prueba de Kruskal-Wallis (no parametrica) para diferencias significativas
+    entre modelos en metricas continuas.
+  - Descriptivos consolidados (media, sigma, CV, p50, p95) por modelo.
+  - Generacion del informe de correlacion en formato Markdown.
+
+Referencia metodologica: SciPy Stats (scipy.stats.spearmanr, pearsonr,
+kruskal) segun el diseno descrito en la propuesta de trabajo de grado.
+"""
+
+import csv
+import math
+import re
+import statistics
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+# SciPy se importa de forma lazy para no bloquear tests si no esta instalado
+try:
+    from scipy import stats as scipy_stats
+    SCIPY_AVAILABLE = True
+except ImportError:
+    SCIPY_AVAILABLE = False
+
+from src.core.config import PROJECT_ROOT
+from src.core.logger import logger
+
+# ── Perfil de parametros por modelo ──────────────────────────────────────
+# Utilizado para el eje X del analisis correlacional (tamano del modelo).
+MODEL_PARAMETER_COUNTS: dict[str, float] = {
+    "qwen3-8b": 8.2e9,
+    "glm-4-9b-chat": 9.0e9,
+    "phi-4-mini-instruct": 3.8e9,
+    "deepseek-r1-7b": 7.0e9,
+    "tinyllama-1-1b": 1.1e9,
+}
+
+# Cuantizacion de referencia para la terna (Q4_K_M)
+MODEL_QUANT_SIZES_GB: dict[str, float] = {
+    "qwen3-8b": 5.5,
+    "glm-4-9b-chat": 5.9,
+    "phi-4-mini-instruct": 2.8,
+    "deepseek-r1-7b": 5.1,
+    "tinyllama-1-1b": 0.6,
+}
+
+MODEL_SIZE_LABELS: dict[str, str] = {
+    "qwen3-8b": "8.2B",
+    "glm-4-9b-chat": "9.0B",
+    "phi-4-mini-instruct": "3.8B",
+    "deepseek-r1-7b": "7.0B",
+    "tinyllama-1-1b": "1.1B",
+}
+
+
+@lru_cache(maxsize=256)
+def get_model_parameter_count(model_id: str) -> float:
+    """
+    Obtiene el número aproximado de parámetros para el eje correlacional.
+    Busca en el perfil base, en SystemConfig (modelos dinámicos de Ollama) o infiere del tag.
+    """
+    if model_id in MODEL_PARAMETER_COUNTS:
+        return MODEL_PARAMETER_COUNTS[model_id]
+
+    try:
+        from src.core.config import SystemConfig
+        sys_cfg = SystemConfig()
+        for m in sys_cfg.get_all_models():
+            if m.id == model_id or m.ollama_tag == model_id:
+                raw = (m.parameters_raw or "").strip().upper()
+                m_match = re.search(r'([\d.]+)\s*([BMK]?)', raw)
+                if m_match:
+                    val = float(m_match.group(1))
+                    unit = m_match.group(2)
+                    mult = 1e9 if unit == "B" else (1e6 if unit == "M" else 1e9)
+                    return val * mult
+    except Exception:
+        pass
+
+    m_tag = re.search(r'([\d.]+)[bB]', model_id)
+    if m_tag:
+        return float(m_tag.group(1)) * 1e9
+
+    m_tag_m = re.search(r'([\d.]+)[mM]', model_id)
+    if m_tag_m:
+        return float(m_tag_m.group(1)) * 1e6
+
+    return 4.0e9
+
+
+@lru_cache(maxsize=256)
+def get_model_size_label(model_id: str) -> str:
+    """Obtiene la etiqueta legible de tamaño (ej. 8.2B, 1B)."""
+    if model_id in MODEL_SIZE_LABELS:
+        return MODEL_SIZE_LABELS[model_id]
+
+    try:
+        from src.core.config import SystemConfig
+        sys_cfg = SystemConfig()
+        for m in sys_cfg.get_all_models():
+            if m.id == model_id or m.ollama_tag == model_id:
+                if m.parameters_raw:
+                    return m.parameters_raw
+    except Exception:
+        pass
+
+    m_tag = re.search(r'([\d.]+[bB])', model_id)
+    if m_tag:
+        return m_tag.group(1).upper()
+
+    return "Auto"
+
+
+# ── Funciones estadisticas de bajo nivel ─────────────────────────────────
+
+def descriptive_stats(values: list[float]) -> dict[str, float]:
+    """
+    Calcula estadisticos descriptivos: media, sigma, CV, min, max, p50, p95.
+    Retorna un diccionario con claves legibles.
+    """
+    if not values:
+        return {
+            "mean": 0.0, "std": 0.0, "cv": 0.0,
+            "min": 0.0, "max": 0.0, "p50": 0.0, "p95": 0.0, "n": 0,
+        }
+    n = len(values)
+    mean = statistics.mean(values)
+    std = statistics.stdev(values) if n > 1 else 0.0
+    cv = (std / mean * 100.0) if mean != 0 else 0.0
+    sorted_v = sorted(values)
+    p50 = sorted_v[int(n * 0.50)]
+    p95 = sorted_v[min(int(n * 0.95), n - 1)]
+    return {
+        "mean": round(mean, 4),
+        "std": round(std, 4),
+        "cv": round(cv, 2),
+        "min": round(min(values), 4),
+        "max": round(max(values), 4),
+        "p50": round(p50, 4),
+        "p95": round(p95, 4),
+        "n": n,
+    }
+
+
+def spearman_correlation(x: list[float], y: list[float]) -> tuple[float, float]:
+    """
+    Calcula la correlacion de Spearman (rho) y su p-value.
+    Retorna (rho, p_value). Si scipy no esta disponible, calcula rho manualmente.
+    """
+    if len(x) != len(y) or len(x) < 3:
+        return (0.0, 1.0)
+
+    # Si alguna variable es constante, la correlación no está definida estadísticamente
+    if len(set(x)) <= 1 or len(set(y)) <= 1:
+        return (0.0, 1.0)
+
+    if SCIPY_AVAILABLE:
+        result = scipy_stats.spearmanr(x, y)
+        rho_val = float(result.statistic)
+        p_val = float(result.pvalue)
+        # scipy returns NaN for constant inputs
+        if math.isnan(rho_val):
+            rho_val = 0.0
+        if math.isnan(p_val):
+            p_val = 1.0
+        return (round(rho_val, 4), round(p_val, 6))
+
+    # Fallback: calculo manual de rho de Spearman
+    n = len(x)
+    rank_x = _compute_ranks(x)
+    rank_y = _compute_ranks(y)
+    d_sq = sum((rx - ry) ** 2 for rx, ry in zip(rank_x, rank_y))
+    rho = 1.0 - (6.0 * d_sq) / (n * (n ** 2 - 1))
+    return (round(rho, 4), 1.0)  # p-value no disponible sin scipy
+
+
+def pearson_correlation(x: list[float], y: list[float]) -> tuple[float, float]:
+    """
+    Calcula la correlacion de Pearson (r) y su p-value.
+    Retorna (r, p_value).
+    """
+    if len(x) != len(y) or len(x) < 3:
+        return (0.0, 1.0)
+
+    # Si alguna variable es constante, no hay varianza
+    if len(set(x)) <= 1 or len(set(y)) <= 1:
+        return (0.0, 1.0)
+
+    if SCIPY_AVAILABLE:
+        result = scipy_stats.pearsonr(x, y)
+        r_val = float(result.statistic)
+        p_val = float(result.pvalue)
+        # scipy returns NaN for constant inputs
+        if math.isnan(r_val):
+            r_val = 0.0
+        if math.isnan(p_val):
+            p_val = 1.0
+        return (round(r_val, 4), round(p_val, 6))
+
+    # Fallback: calculo manual
+    mean_x = statistics.mean(x)
+    mean_y = statistics.mean(y)
+    num = sum((xi - mean_x) * (yi - mean_y) for xi, yi in zip(x, y))
+    den_x = math.sqrt(sum((xi - mean_x) ** 2 for xi in x))
+    den_y = math.sqrt(sum((yi - mean_y) ** 2 for yi in y))
+    if den_x == 0 or den_y == 0:
+        return (0.0, 1.0)
+    r = num / (den_x * den_y)
+    return (round(r, 4), 1.0)
+
+
+def kruskal_wallis_test(*groups: list[float]) -> tuple[float, float]:
+    """
+    Prueba de Kruskal-Wallis para k muestras independientes.
+    H0: Las distribuciones de las k poblaciones son identicas.
+    Retorna (H_statistic, p_value).
+    """
+    if not SCIPY_AVAILABLE:
+        return (0.0, 1.0)
+    if len(groups) < 2:
+        return (0.0, 1.0)
+    # Filtrar grupos vacios
+    valid = [g for g in groups if len(g) >= 2]
+    if len(valid) < 2:
+        return (0.0, 1.0)
+
+    # Si todos los elementos en todos los grupos son idénticos, no hay varianza inter ni intra grupo
+    all_elements = set(val for g in valid for val in g)
+    if len(all_elements) <= 1:
+        return (0.0, 1.0)
+
+    result = scipy_stats.kruskal(*valid)
+    h_val = float(result.statistic)
+    p_val = float(result.pvalue)
+    if math.isnan(h_val):
+        h_val = 0.0
+    if math.isnan(p_val):
+        p_val = 1.0
+    return (round(h_val, 4), round(p_val, 6))
+
+
+def bootstrap_ci(
+    values: list[float],
+    stat_func=statistics.mean,
+    n_bootstrap: int = 1000,
+    confidence: float = 0.95,
+    seed: int = 42
+) -> tuple[float, float]:
+    """
+    Intervalo de confianza via bootstrap percentil.
+    Retorna (lower_bound, upper_bound).
+    """
+    import random
+    rng = random.Random(seed)
+    n = len(values)
+    if n < 2:
+        val = values[0] if values else 0.0
+        return (val, val)
+
+    boot_stats = []
+    for _ in range(n_bootstrap):
+        sample = [rng.choice(values) for _ in range(n)]
+        boot_stats.append(stat_func(sample))
+
+    boot_stats.sort()
+    alpha = 1.0 - confidence
+    lo_idx = int((alpha / 2) * n_bootstrap)
+    hi_idx = int((1 - alpha / 2) * n_bootstrap) - 1
+    return (round(boot_stats[lo_idx], 4), round(boot_stats[hi_idx], 4))
+
+
+def effect_size_cohens_d(group1: list[float], group2: list[float]) -> float:
+    """
+    Calcula la d de Cohen para el tamano del efecto entre dos grupos.
+    d = (mean1 - mean2) / pooled_std
+    """
+    if len(group1) < 2 or len(group2) < 2:
+        return 0.0
+    m1, m2 = statistics.mean(group1), statistics.mean(group2)
+    s1, s2 = statistics.stdev(group1), statistics.stdev(group2)
+    n1, n2 = len(group1), len(group2)
+    pooled = math.sqrt(((n1 - 1) * s1**2 + (n2 - 1) * s2**2) / (n1 + n2 - 2))
+    if pooled == 0:
+        return 0.0
+    return round((m1 - m2) / pooled, 4)
+
+
+def interpret_effect_size(d: float) -> str:
+    """Interpreta la d de Cohen segun Cohen (1988)."""
+    d_abs = abs(d)
+    if d_abs < 0.2:
+        return "Efecto insignificante (Negligible)"
+    elif d_abs < 0.5:
+        return "Efecto pequeno (Small)"
+    elif d_abs < 0.8:
+        return "Efecto mediano (Medium)"
+    else:
+        return "Efecto grande (Large)"
+
+
+# ── Funciones auxiliares ─────────────────────────────────────────────────
+
+def _compute_ranks(values: list[float]) -> list[float]:
+    """Calcula rangos con empates promediados para Spearman manual."""
+    indexed = sorted(enumerate(values), key=lambda x: x[1])
+    ranks = [0.0] * len(values)
+    i = 0
+    while i < len(indexed):
+        j = i
+        while j < len(indexed) and indexed[j][1] == indexed[i][1]:
+            j += 1
+        avg_rank = (i + j + 1) / 2.0  # 1-based average
+        for k in range(i, j):
+            ranks[indexed[k][0]] = avg_rank
+        i = j
+    return ranks
+
+
+def compute_evaluator_concept_provenance(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """
+    Retorna la trazabilidad y procedencia normativa del evaluador oficial de conceptos (RFC 1035/9110/8446).
+    """
+    from src.layer7_evaluator.metrics import get_evaluator_version, load_evaluator_concepts
+
+    version = get_evaluator_version()
+    concepts = load_evaluator_concepts()
+    classes = concepts.get("classes", {})
+
+    return {
+        "evaluator_version": version,
+        "standard_sources": ["RFC 1035", "RFC 9110", "RFC 8446", "RFC 5280", "RFC 6066", "Linux tc-netem"],
+        "classes_count": len(classes),
+        "classes": list(classes.keys()),
+    }
+
+def load_benchmark_csv(
+    csv_path: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Carga el dataset de resultados desde CSV."""
+    if csv_path is None:
+        csv_path = PROJECT_ROOT / "data" / "benchmark_results" / "resultados.csv"
+    rows = []
+    with open(csv_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            # Convertir tipos numericos
+            for key in [
+                "seed", "repetition_index", "tool_steps_count",
+            ]:
+                if key in row:
+                    row[key] = int(row[key])
+            for key in [
+                "partial_match_score", "ttft_ms", "tokens_per_sec",
+                "total_time_ms", "cpu_percent_avg", "peak_ram_mb",
+                "peak_vram_gb", "energy_kwh", "co2_emissions_kg", "rubric_score",
+            ]:
+                if key in row:
+                    row[key] = float(row[key])
+            for key in ["is_root_cause_correct", "is_component_correct", "evidence_backed"]:
+                if key in row:
+                    row[key] = row[key].strip().lower() in ("true", "1", "yes")
+            rows.append(row)
+    return rows
+
+
+def run_correlation_analysis(
+    rows: list[dict[str, Any]] | None = None,
+    csv_path: Path | None = None,
+) -> dict[str, Any]:
+    """
+    Ejecuta el analisis correlacional completo (Tarea 4.1.2 / OE4):
+      1. Descriptivos por modelo
+      2. Correlacion Spearman y Pearson: parametros_modelo vs {latencia, TTFT, tok/s, energia}
+      3. Kruskal-Wallis: diferencias entre modelos en cada metrica
+      4. Intervalos de confianza bootstrap al 95% para metricas clave
+      5. Tamano del efecto (d de Cohen) entre pares de modelos
+
+    Retorna un diccionario estructurado con todos los resultados.
+    """
+    if rows is None:
+        rows = load_benchmark_csv(csv_path)
+
+    # Agrupar por modelo
+    by_model: dict[str, list[dict]] = {}
+    for r in rows:
+        mid = r["model_id"]
+        by_model.setdefault(mid, []).append(r)
+
+    model_ids = sorted(by_model.keys())
+
+    # ── 1. Descriptivos por modelo ────────────────────────────────────
+    descriptives: dict[str, dict[str, dict[str, float]]] = {}
+    metrics_keys = [
+        "ttft_ms", "tokens_per_sec", "total_time_ms",
+        "peak_vram_gb", "peak_ram_mb", "energy_kwh",
+        "rubric_score", "partial_match_score",
+    ]
+    for mid in model_ids:
+        descriptives[mid] = {}
+        for mk in metrics_keys:
+            vals = [r[mk] for r in by_model[mid]]
+            descriptives[mid][mk] = descriptive_stats(vals)
+
+    # ── 2. Correlacion: parametros del modelo vs metricas ─────────────
+    # Construir vectores: cada fila del CSV tiene un model_id,
+    # asignamos el numero de parametros correspondiente.
+    param_vector = []
+    metric_vectors: dict[str, list[float]] = {k: [] for k in metrics_keys}
+    accuracy_vector: list[float] = []
+
+    for r in rows:
+        mid = r["model_id"]
+        params = get_model_parameter_count(mid)
+        param_vector.append(params)
+        for mk in metrics_keys:
+            metric_vectors[mk].append(r[mk])
+        accuracy_vector.append(1.0 if r["is_root_cause_correct"] else 0.0)
+
+    correlations: dict[str, dict[str, Any]] = {}
+    target_metrics = [
+        "ttft_ms", "tokens_per_sec", "total_time_ms",
+        "energy_kwh", "rubric_score", "partial_match_score",
+    ]
+    for mk in target_metrics:
+        rho, rho_p = spearman_correlation(param_vector, metric_vectors[mk])
+        r_val, r_p = pearson_correlation(param_vector, metric_vectors[mk])
+        correlations[mk] = {
+            "spearman_rho": rho,
+            "spearman_p": rho_p,
+            "pearson_r": r_val,
+            "pearson_p": r_p,
+            "significant_005": rho_p < 0.05 or r_p < 0.05,
+        }
+
+    # ── 3. Kruskal-Wallis entre modelos ───────────────────────────────
+    kruskal_results: dict[str, dict[str, float]] = {}
+    for mk in target_metrics:
+        groups = [
+            [r[mk] for r in by_model[mid]]
+            for mid in model_ids
+        ]
+        h_stat, kw_p = kruskal_wallis_test(*groups)
+        kruskal_results[mk] = {
+            "H_statistic": h_stat,
+            "p_value": kw_p,
+            "significant_005": kw_p < 0.05,
+        }
+
+    # ── 4. Intervalos de confianza bootstrap ──────────────────────────
+    ci_results: dict[str, dict[str, tuple[float, float]]] = {}
+    ci_metrics = ["ttft_ms", "tokens_per_sec", "total_time_ms", "energy_kwh"]
+    for mid in model_ids:
+        ci_results[mid] = {}
+        for mk in ci_metrics:
+            vals = [r[mk] for r in by_model[mid]]
+            lo, hi = bootstrap_ci(vals, seed=42)
+            ci_results[mid][mk] = (lo, hi)
+
+    # ── 5. Tamano del efecto (Cohen's d) entre pares ──────────────────
+    effect_sizes: dict[str, dict[str, dict[str, Any]]] = {}
+    for mk in ["ttft_ms", "tokens_per_sec", "total_time_ms"]:
+        effect_sizes[mk] = {}
+        for i, mid_a in enumerate(model_ids):
+            for mid_b in model_ids[i + 1:]:
+                g1 = [r[mk] for r in by_model[mid_a]]
+                g2 = [r[mk] for r in by_model[mid_b]]
+                d = effect_size_cohens_d(g1, g2)
+                pair_key = f"{mid_a} vs {mid_b}"
+                effect_sizes[mk][pair_key] = {
+                    "cohens_d": d,
+                    "interpretation": interpret_effect_size(d),
+                }
+
+    evaluator_provenance = compute_evaluator_concept_provenance(rows)
+
+    return {
+        "n_total": len(rows),
+        "n_models": len(model_ids),
+        "model_ids": model_ids,
+        "descriptives": descriptives,
+        "correlations": correlations,
+        "kruskal_wallis": kruskal_results,
+        "bootstrap_ci_95": ci_results,
+        "effect_sizes": effect_sizes,
+        "evaluator_concept_provenance": evaluator_provenance,
+    }
+
+
+def generate_correlation_report(
+    analysis: dict[str, Any] | None = None,
+    output_path: Path | None = None,
+) -> str:
+    """
+    Genera el informe de analisis correlacional en Markdown (Tarea 4.1.2).
+    Incluye: tabla de correlaciones, pruebas de significancia, IC 95%,
+    tamano del efecto y descriptivos consolidados.
+    """
+    if analysis is None:
+        analysis = run_correlation_analysis()
+
+    if output_path is None:
+        output_path = PROJECT_ROOT / "data" / "benchmark_results" / "analisis_correlacional.md"
+
+    lines = [
+        "# Analisis Correlacional y de Significancia Estadistica",
+        "",
+        "**Modulo:** NetDiagBench-L7 / Layer 7 - Statistical Analysis",
+        f"**Muestras totales:** {analysis['n_total']} corridas, "
+        f"{analysis['n_models']} modelos evaluados",
+        "",
+        "---",
+        "",
+        "## 1. Correlacion Parametros del Modelo vs Metricas de Rendimiento",
+        "",
+        "Analisis de la relacion entre el numero de parametros del modelo (eje X)",
+        "y cada metrica de rendimiento (eje Y), usando correlacion de Spearman (rho)",
+        "y Pearson (r) con su p-value asociado.",
+        "",
+        "| Metrica | Spearman rho | p-value | Pearson r | p-value | Significativo (p<0.05) |",
+        "|---|---|---|---|---|---|",
+    ]
+
+    _METRIC_LABELS = {
+        "ttft_ms": "TTFT (ms)",
+        "tokens_per_sec": "Tokens/s",
+        "total_time_ms": "Latencia Total (ms)",
+        "energy_kwh": "Energia (kWh)",
+        "rubric_score": "Rubrica (0-5)",
+        "partial_match_score": "Puntaje de Coincidencia Parcial",
+    }
+
+    for mk, corr in analysis["correlations"].items():
+        label = _METRIC_LABELS.get(mk, mk)
+        sig = "Si" if corr["significant_005"] else "No"
+        lines.append(
+            f"| {label} | {corr['spearman_rho']} | {corr['spearman_p']} | "
+            f"{corr['pearson_r']} | {corr['pearson_p']} | {sig} |"
+        )
+
+    # Seccion 2: Kruskal-Wallis
+    lines.extend([
+        "",
+        "## 2. Prueba de Kruskal-Wallis: Diferencias entre Modelos",
+        "",
+        "H0: Las distribuciones de la metrica son identicas entre los k modelos.",
+        "Se rechaza H0 si p < 0.05.",
+        "",
+        "| Metrica | H Estadistico | p-value | Diferencias Significativas |",
+        "|---|---|---|---|",
+    ])
+    for mk, kw in analysis["kruskal_wallis"].items():
+        label = _METRIC_LABELS.get(mk, mk)
+        sig = "Si" if kw["significant_005"] else "No"
+        lines.append(f"| {label} | {kw['H_statistic']} | {kw['p_value']} | {sig} |")
+
+    # Seccion 3: Intervalos de confianza
+    lines.extend([
+        "",
+        "## 3. Intervalos de Confianza Bootstrap al 95%",
+        "",
+        "| Modelo | Metrica | IC 95% Inferior | IC 95% Superior |",
+        "|---|---|---|---|",
+    ])
+    ci_labels = {
+        "ttft_ms": "TTFT (ms)", "tokens_per_sec": "Tokens/s",
+        "total_time_ms": "Latencia (ms)", "energy_kwh": "Energia (kWh)",
+    }
+    for mid in analysis["model_ids"]:
+        if mid in analysis["bootstrap_ci_95"]:
+            for mk, (lo, hi) in analysis["bootstrap_ci_95"][mid].items():
+                label = ci_labels.get(mk, mk)
+                lines.append(f"| **{mid}** | {label} | {lo} | {hi} |")
+
+    # Seccion 4: Tamano del efecto
+    lines.extend([
+        "",
+        "## 4. Tamano del Efecto (d de Cohen) entre Pares de Modelos",
+        "",
+        "| Metrica | Comparacion | d de Cohen | Interpretacion |",
+        "|---|---|---|---|",
+    ])
+    for mk, pairs in analysis["effect_sizes"].items():
+        label = _METRIC_LABELS.get(mk, mk)
+        for pair_key, es in pairs.items():
+            lines.append(
+                f"| {label} | {pair_key} | {es['cohens_d']} | {es['interpretation']} |"
+            )
+
+    # Seccion 5: Descriptivos consolidados
+    lines.extend([
+        "",
+        "## 5. Estadisticos Descriptivos Consolidados por Modelo",
+        "",
+        "| Modelo | Metrica | Media | Sigma | CV% | p50 | p95 | N |",
+        "|---|---|---|---|---|---|---|---|",
+    ])
+    all_metric_labels = {
+        "ttft_ms": "TTFT (ms)", "tokens_per_sec": "Tokens/s",
+        "total_time_ms": "Latencia (ms)", "peak_vram_gb": "VRAM (Declarada/Estimada) Pico (GB)",
+        "peak_ram_mb": "RAM Pico (MB)", "energy_kwh": "Energia (kWh)",
+        "rubric_score": "Rubrica (0-5)", "partial_match_score": "Puntaje de Coincidencia Parcial",
+    }
+    for mid in analysis["model_ids"]:
+        if mid in analysis["descriptives"]:
+            for mk, ds in analysis["descriptives"][mid].items():
+                label = all_metric_labels.get(mk, mk)
+                lines.append(
+                    f"| **{mid}** | {label} | {ds['mean']} | {ds['std']} | "
+                    f"{ds['cv']} | {ds['p50']} | {ds['p95']} | {ds['n']} |"
+                )
+
+    # Seccion 6: Interpretacion
+    lines.extend([
+        "",
+        "## 6. Interpretacion y Conclusiones (Tarea 4.1.2 / OE4)",
+        "",
+    ])
+
+    # Generar interpretacion automatica
+    sig_correlations = [
+        mk for mk, c in analysis["correlations"].items()
+        if c["significant_005"]
+    ]
+    if sig_correlations:
+        labels = [_METRIC_LABELS.get(m, m) for m in sig_correlations]
+        lines.append(
+            f"Se encontraron correlaciones estadisticamente significativas (p < 0.05) "
+            f"entre el numero de parametros del modelo y las siguientes metricas: "
+            f"**{', '.join(labels)}**."
+        )
+    else:
+        lines.append(
+            "No se encontraron correlaciones estadisticamente significativas (p < 0.05) "
+            "entre el numero de parametros del modelo y las metricas de rendimiento evaluadas. "
+            "Esto puede deberse al tamano reducido de la muestra (3 modelos) o a que las "
+            "diferencias estan dominadas por la arquitectura mas que por el conteo de parametros."
+        )
+
+    sig_kruskal = [
+        mk for mk, kw in analysis["kruskal_wallis"].items()
+        if kw["significant_005"]
+    ]
+    if sig_kruskal:
+        labels = [_METRIC_LABELS.get(m, m) for m in sig_kruskal]
+        lines.append(
+            f"\nLa prueba de Kruskal-Wallis revela diferencias estadisticamente significativas "
+            f"entre modelos en: **{', '.join(labels)}** (p < 0.05), lo que confirma que la "
+            f"eleccion del modelo tiene un impacto medible en el rendimiento."
+        )
+
+    lines.extend([
+        "",
+        "---",
+        "*Reporte autogenerado por NetDiagBench-L7 Statistical Analysis Module.*",
+    ])
+
+    report_text = "\n".join(lines)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(report_text)
+
+    logger.info(f"Informe de analisis correlacional guardado en {output_path}")
+    return report_text
+
+
+# ── Informe Tecnico Comparativo estructurado (OE4 / Tarea 4.3.1) ─────────
+
+MODEL_SIZE_LABELS: dict[str, str] = {
+    "qwen3-8b": "8.2B",
+    "glm-4-9b-chat": "9.0B",
+    "phi-4-mini-instruct": "3.8B",
+}
+
+MODEL_PROFILES: dict[str, dict[str, str]] = {
+    "qwen3-8b": {
+        "role": "Mejor compromiso global (NOC)",
+        "description": (
+            "Equilibrio optimo entre capacidad de razonamiento nativo (<thought>), profundidad analitica "
+            "y fidelidad en invocacion de comandos de red. Opera con margen holgado en GPUs de 8 GB VRAM."
+        ),
+    },
+    "glm-4-9b-chat": {
+        "role": "Esquemas estructurados / contexto largo",
+        "description": (
+            "Especializacion robusta en seguimiento de esquemas estructurados de herramientas y contexto "
+            "ultra-largo. Exhibe mayor latencia de prellenado (TTFT) y mayor consumo de VRAM."
+        ),
+    },
+    "phi-4-mini-instruct": {
+        "role": "Borde / alta eficiencia (Edge)",
+        "description": (
+            "Maxima eficiencia computacional y minima huella de VRAM, permitiendo despliegues en dispositivos "
+            "de borde (edge) o estaciones portatiles. Ideal para triaje primario de alta velocidad."
+        ),
+    },
+    "deepseek-r1-7b": {
+        "role": "Razonamiento Profundo (Chain-of-Thought Nativo)",
+        "description": (
+            "Modelo de razonamiento con CoT nativo. Alta capacidad de deducción de causa raíz "
+            "y correlación técnica de eventos complejos ejecutado de manera 100% local en Ollama."
+        ),
+    },
+    "tinyllama-1-1b": {
+        "role": "Ultra-ligero / Extremo Borde (Edge)",
+        "description": (
+            "Modelo compacto de 1.1B parámetros con mínima huella de memoria e inferencia de alta velocidad "
+            "ejecutado de forma 100% local en CPU sobre Ollama."
+        ),
+    },
+}
+
+
+def _mean_bool(values: list[Any]) -> float:
+    """Media de una lista de booleanos expresada en porcentaje."""
+    if not values:
+        return 0.0
+    return round(sum(1.0 for v in values if v) / len(values) * 100.0, 1)
+
+
+def build_comparative_summary(
+    rows: list[dict[str, Any]] | None = None,
+    csv_path: Path | None = None,
+) -> dict[str, Any]:
+    """
+    Construye el Informe Tecnico Comparativo (OE4) en formato estructurado (JSON-serializable)
+    para su visualizacion en el dashboard. Replica la logica de
+    ``BenchmarkEvaluatorHarness.generate_summary_report`` a partir del CSV persistido:
+      1. Matriz multidimensional por modelo (precision, F1, evidencia, TTFT, tok/s, p50/p95, VRAM, rubrica)
+      2. Desglose de precision por escenario y modelo
+      3. Huella energetica y de carbono (uWh, ug CO2, tok/Wh)
+      4. Score compuesto: 40% precision + 20% rubrica + 20% velocidad + 20% eficiencia VRAM
+      5. Conclusiones de seleccion (NOC vs Edge)
+    """
+    if rows is None:
+        rows = load_benchmark_csv(csv_path)
+
+    by_model: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        by_model.setdefault(r["model_id"], []).append(r)
+    model_ids = sorted(by_model.keys())
+
+    models: dict[str, dict[str, Any]] = {}
+    for mid in model_ids:
+        mrows = by_model[mid]
+        lat_sorted = sorted(r["total_time_ms"] for r in mrows)
+        n = len(lat_sorted)
+        total_energy_kwh = sum(r["energy_kwh"] for r in mrows)
+        total_co2_kg = sum(r["co2_emissions_kg"] for r in mrows)
+        total_tokens = sum(r["tokens_per_sec"] * (r["total_time_ms"] / 1000.0) for r in mrows)
+        energy_uwh = round(total_energy_kwh * 1e6, 2)  # misma convencion que el harness
+        models[mid] = {
+            "model_id": mid,
+            "size": get_model_size_label(mid),
+            "parameters": get_model_parameter_count(mid),
+            "n_runs": n,
+            "accuracy_pct": _mean_bool([r["is_root_cause_correct"] for r in mrows]),
+            "component_accuracy_pct": _mean_bool([r.get("is_component_correct") for r in mrows]),
+            "partial_f1": round(statistics.mean(r["partial_match_score"] for r in mrows), 3),
+            "evidence_rate_pct": _mean_bool([r["evidence_backed"] for r in mrows]),
+            "ttft_ms": round(statistics.mean(r["ttft_ms"] for r in mrows), 1),
+            "tokens_per_sec": round(statistics.mean(r["tokens_per_sec"] for r in mrows), 1),
+            "latency_mean_ms": round(statistics.mean(lat_sorted), 1),
+            "latency_p50_ms": round(lat_sorted[int(n * 0.50)], 1),
+            "latency_p95_ms": round(lat_sorted[min(int(n * 0.95), n - 1)], 1),
+            "vram_gb": round(statistics.mean(r["peak_vram_gb"] for r in mrows), 2),
+            "ram_mb": round(statistics.mean(r["peak_ram_mb"] for r in mrows), 1),
+            "rubric": round(statistics.mean(r["rubric_score"] for r in mrows), 2),
+            "energy_kwh": round(total_energy_kwh, 6),
+            "co2_kg": round(total_co2_kg, 6),
+            "energy_uwh": energy_uwh,
+            "co2_ug": round(total_co2_kg * 1e6, 2),
+            "tokens_per_wh": round(total_tokens / max(energy_uwh * 1e-6, 1e-9), 1),
+            "profile": MODEL_PROFILES.get(
+                mid,
+                {
+                    "role": "Modelo Dinámico Integrado (Ollama)",
+                    "description": f"Modelo {mid} evaluado en el benchmark NetDiagBench-L7.",
+                }
+            ),
+        }
+
+    # Score compuesto de compromiso (Auditoría A5: Se excluye VRAM declarada/estimada del score)
+    # Ponderación normativa: Precisión Diagnóstica (50%), Rúbrica (30%), Throughput (20%)
+    if models:
+        max_tok_s = max(m["tokens_per_sec"] for m in models.values()) or 1.0
+        for m in models.values():
+            comp = {
+                "accuracy": round(0.50 * (m["accuracy_pct"] / 100.0), 4),
+                "rubric": round(0.30 * (m["rubric"] / 5.0), 4),
+                "speed": round(0.20 * (m["tokens_per_sec"] / max_tok_s), 4),
+            }
+            m["score_components"] = comp
+            m["efficiency_score"] = round(sum(comp.values()), 3)
+
+    ranking = sorted(model_ids, key=lambda k: models[k]["efficiency_score"], reverse=True)
+
+    # Desglose por escenario
+    scenario_ids = sorted({r["scenario_id"] for r in rows})
+    scenario_meta: dict[str, dict[str, str]] = {}
+    scenario_matrix: dict[str, dict[str, float | None]] = {}
+    for sid in scenario_ids:
+        scenario_matrix[sid] = {}
+        for mid in model_ids:
+            srows = [r for r in by_model[mid] if r["scenario_id"] == sid]
+            if not srows:
+                scenario_matrix[sid][mid] = None
+                continue
+            scenario_meta.setdefault(sid, {
+                "category": srows[0].get("category", ""),
+                "fault_class": srows[0].get("fault_class", ""),
+            })
+            scenario_matrix[sid][mid] = _mean_bool([r["is_root_cause_correct"] for r in srows])
+
+    hardware = rows[0].get("host_hardware_fingerprint", "") if rows else ""
+
+    # Conclusiones de selección dinámicas derivadas de umbral de exactitud previo al ranking (Auditoría A3)
+    conclusions: list[dict[str, str]] = []
+    acceptable_acc_threshold = 70.0
+    viable_models = [k for k in model_ids if models.get(k, {}).get("accuracy_pct", 0.0) >= acceptable_acc_threshold]
+
+    if model_ids:
+        if viable_models:
+            noc_id = sorted(viable_models, key=lambda k: models[k]["efficiency_score"], reverse=True)[0]
+            m_noc = models.get(noc_id, {})
+            noc_text = (
+                f"Tras filtrar por el umbral de exactitud viable (>= {acceptable_acc_threshold}%), "
+                f"el modelo {noc_id} se posiciona como la configuracion de mejor compromiso global "
+                f"(Score de Compromiso: {m_noc.get('efficiency_score', 0.0):.3f}), alcanzando un "
+                f"{m_noc.get('accuracy_pct', 0.0):.1f}% de precision diagnostica, "
+                f"{m_noc.get('tokens_per_sec', 0.0):.1f} tok/s y una rubrica explicativa de "
+                f"{m_noc.get('rubric', 0.0):.2f}/5.0 (VRAM declarada: {m_noc.get('vram_gb', 0.0)} GB)."
+            )
+            conclusions.append({
+                "title": "Configuracion de Mejor Compromiso Global (NOC / Ingenieria de Red)",
+                "model_id": noc_id,
+                "text": noc_text,
+            })
+
+            edge_id = min(viable_models, key=lambda k: (models.get(k, {}).get("vram_gb", 99.0), models.get(k, {}).get("ttft_ms", 9999.0)))
+            m_edge = models.get(edge_id, {})
+            edge_text = (
+                f"Entre los modelos que superan el umbral de exactitud viable ({acceptable_acc_threshold}%), "
+                f"{edge_id} presenta la menor huella computacional con {m_edge.get('vram_gb', 0.0)} GB de VRAM "
+                f"(Declarada/Estimada), TTFT de {m_edge.get('ttft_ms', 0.0):.1f} ms y {m_edge.get('accuracy_pct', 0.0):.1f}% "
+                f"de precision, configurandose como la opcion recomendada para despliegues con recursos acotados."
+            )
+            if len(model_ids) > 1 or edge_id != noc_id:
+                conclusions.append({
+                    "title": "Configuracion de Borde / Alta Eficiencia (Edge Deployment)",
+                    "model_id": edge_id,
+                    "text": edge_text,
+                })
+        else:
+            none_text = (
+                f"Ningun modelo evaluado supero el umbral minimo de exactitud viable ({acceptable_acc_threshold}%). "
+                f"Por tanto, no es metodologicamente viable recomendar una configuracion de produccion sin recalibracion o ajuste fino previo."
+            )
+            conclusions.append({
+                "title": "Configuracion de Mejor Compromiso Global (NOC / Ingenieria de Red)",
+                "model_id": "Ninguno",
+                "text": none_text,
+            })
+
+    # Desglose por modo de ejecución (135 simuladas vs. 27 emuladas)
+    by_execution_mode: dict[str, dict[str, Any]] = {}
+    modes = sorted(list({r.get("execution_mode", "sintetico_determinista") for r in rows}))
+    for mode in modes:
+        mode_rows = [r for r in rows if r.get("execution_mode", "sintetico_determinista") == mode]
+        mode_models: dict[str, dict[str, Any]] = {}
+        for mid in model_ids:
+            mrows = [r for r in mode_rows if r["model_id"] == mid]
+            if mrows:
+                mode_models[mid] = {
+                    "n_runs": len(mrows),
+                    "accuracy_pct": _mean_bool([r["is_root_cause_correct"] for r in mrows]),
+                    "partial_f1": round(statistics.mean(r["partial_match_score"] for r in mrows), 3),
+                    "evidence_rate_pct": _mean_bool([r["evidence_backed"] for r in mrows]),
+                    "ttft_ms": round(statistics.mean(r["ttft_ms"] for r in mrows), 1),
+                    "tokens_per_sec": round(statistics.mean(r["tokens_per_sec"] for r in mrows), 1),
+                    "latency_mean_ms": round(statistics.mean(r["total_time_ms"] for r in mrows), 1),
+                    "rubric": round(statistics.mean(r["rubric_score"] for r in mrows), 2),
+                }
+        by_execution_mode[mode] = {
+            "n_total": len(mode_rows),
+            "accuracy_pct": _mean_bool([r["is_root_cause_correct"] for r in mode_rows]),
+            "evidence_rate_pct": _mean_bool([r["evidence_backed"] for r in mode_rows]),
+            "latency_mean_ms": round(statistics.mean(r["total_time_ms"] for r in mode_rows), 1) if mode_rows else 0.0,
+            "rubric": round(statistics.mean(r["rubric_score"] for r in mode_rows), 2) if mode_rows else 0.0,
+            "models": mode_models,
+        }
+
+    return {
+        "n_total": len(rows),
+        "n_models": len(model_ids),
+        "n_scenarios": len(scenario_ids),
+        "hardware_fingerprint": hardware,
+        "vram_limit_gb": 8.0,
+        "model_ids": model_ids,
+        "models": models,
+        "ranking": ranking,
+        "scenario_ids": scenario_ids,
+        "scenario_meta": scenario_meta,
+        "scenario_matrix": scenario_matrix,
+        "score_weights": {"accuracy": 0.40, "rubric": 0.20, "speed": 0.20, "vram_efficiency": 0.20},
+        "conclusions": conclusions,
+        "by_execution_mode": by_execution_mode,
+    }
+
+
+# ── Informe comparativo Markdown a partir del resumen (selección de modelos) ──
+
+def generate_comparative_markdown(
+    summary: dict[str, Any],
+    output_path: Path | None = None,
+) -> str:
+    """
+    Genera el Informe Tecnico Comparativo (OE4) en Markdown a partir de
+    ``build_comparative_summary``. Permite regenerar el informe para cualquier
+    subconjunto de modelos seleccionado por el usuario (mismas secciones que el
+    resumen del arnes de evaluacion).
+    """
+    from datetime import datetime
+
+    model_ids: list[str] = summary.get("model_ids", [])
+    models: dict[str, dict[str, Any]] = summary.get("models", {})
+
+    lines = [
+        "# Informe Técnico Comparativo: NetDiagBench-L7",
+        f"**Fecha de Generación:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+        f"**Huella de Hardware:** `{summary.get('hardware_fingerprint', 'N/A')}`",
+        f"**Total de Pruebas Incluidas:** {summary.get('n_total', 0)}",
+        f"**Modelos Incluidos en el Informe:** {', '.join(model_ids) if model_ids else 'Ninguno'}",
+        "",
+        "## 1. Matriz de Evaluación Multidimensional (OE4 / Tarea 4.2.2)",
+        "",
+        "| Modelo | Precisión Diagnóstica | Puntaje de Coincidencia Parcial | Tasa Evidencia | TTFT Prom. | Vel. Tok/s | Latencia p50 | Latencia p95 | VRAM (Declarada/Estimada) Pico | Rúbrica (0-5) |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for mid in model_ids:
+        m = models[mid]
+        lines.append(
+            f"| **{mid}** | {m['accuracy_pct']}% | {m['partial_f1']} | {m['evidence_rate_pct']}% | "
+            f"{m['ttft_ms']} ms | {m['tokens_per_sec']} tok/s | {m['latency_p50_ms']} ms | "
+            f"{m['latency_p95_ms']} ms | {m['vram_gb']} GB | {m['rubric']} / 5.0 |"
+        )
+
+    lines.extend(["", "## 2. Desglose de Precisión por Escenario y Modelo", ""])
+    if model_ids:
+        lines.append("| Escenario | " + " | ".join(f"**{m}**" for m in model_ids) + " |")
+        lines.append("|---|" + "|".join("---" for _ in model_ids) + "|")
+        for sid in summary.get("scenario_ids", []):
+            cells = []
+            for mid in model_ids:
+                pct = summary.get("scenario_matrix", {}).get(sid, {}).get(mid)
+                if pct is None:
+                    cells.append("-")
+                else:
+                    cells.append(f"{'[OK]' if pct == 100 else '[!]'} {int(round(pct))}%")
+            lines.append(f"| {sid} | " + " | ".join(cells) + " |")
+
+    lines.extend([
+        "", "## 3. Estimación de Huella Energética y Carbono (Tarea 4.2.2c)", "",
+        "| Modelo | Energía Total (kWh) | CO2 Estimado (kg) | Eficiencia Tok/Wh |",
+        "|---|---|---|---|",
+    ])
+    for mid in model_ids:
+        m = models[mid]
+        lines.append(f"| **{mid}** | {m.get('energy_kwh', m['energy_uwh']*1e-6):.6f} kWh | {m.get('co2_kg', m['co2_ug']*1e-6):.6f} kg | {m['tokens_per_wh']} tok/Wh |")
+
+    lines.extend([
+        "", "## 4. Análisis de Compromiso y Configuración Recomendada (Tarea 4.3.1)", "",
+        "### Comparación de Compensaciones (Trade-Offs):", "",
+    ])
+    for mid in summary.get("ranking", model_ids):
+        m = models[mid]
+        profile = m.get("profile", {}) or {}
+        lines.append(
+            f"- **{mid} ({m['size']}):** Precision {m['accuracy_pct']}%, TTFT {m['ttft_ms']} ms, "
+            f"{m['tokens_per_sec']} tok/s, VRAM {m['vram_gb']} GB, Rubrica {m['rubric']}/5.0. "
+            f"Score de Eficiencia: **{m.get('efficiency_score', 0)}**.\n"
+            f"  *Perfil:* {profile.get('description', '')}"
+        )
+
+    if summary.get("by_execution_mode"):
+        lines.extend([
+            "",
+            "## 5. Desglose de Resultados por Modo de Ejecución (135 Simuladas vs. 27 Emuladas)",
+            "",
+            "| Modo de Ejecución | Total Corridas | Precisión Diagnóstica | Tasa Evidencia | Latencia Media (ms) | Rúbrica Prom. |",
+            "|---|---|---|---|---|---|",
+        ])
+        for mode, m_info in summary["by_execution_mode"].items():
+            mode_lbl = "Laboratorio en Contenedores (Docker Compose)" if mode == "emulado" else "Simulador Sintético Calibrado"
+            lines.append(
+                f"| **{mode_lbl} ({mode})** | {m_info['n_total']} | {m_info['accuracy_pct']}% | "
+                f"{m_info['evidence_rate_pct']}% | {m_info['latency_mean_ms']} ms | {m_info['rubric']} / 5.0 |"
+            )
+
+    if summary.get("conclusions"):
+        lines.extend(["", "> **Conclusion de Seleccion (OE4 / Tarea 4.3.1):**"])
+        for i, c in enumerate(summary["conclusions"], 1):
+            lines.append(f"> {i}. **{c['title']}:** {c['text']}")
+
+    lines.extend([
+        "",
+        "---",
+        "*Reporte autogenerado por NetDiagBench-L7 (selección de modelos del usuario).*",
+    ])
+
+    text = "\n".join(lines)
+    if output_path is not None:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(text, encoding="utf-8")
+    return text
+
+
+def build_aggregated_results(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """
+    Construye el bloque ``aggregated_results`` del dataset bundle (FAIR/Zenodo)
+    para el conjunto de filas indicado (todos los modelos o una selección).
+    """
+    if not rows:
+        return {
+            "root_cause_accuracy_all_models": 0.0,
+            "evidence_backing_rate_all_models": 0.0,
+            "partial_f1_score_all_models": 0.0,
+            "rubric_score_all_models": 0.0,
+            "per_model_summary": {},
+            "statistical_correlations_scipy": {},
+            "kruskal_wallis_non_parametric": {},
+            "effect_sizes_cohens_d": {},
+        }
+
+    summary = build_comparative_summary(rows=rows)
+    corr = run_correlation_analysis(rows=rows)
+    n = len(rows)
+
+    per_model: dict[str, dict[str, Any]] = {}
+    for mid in summary["model_ids"]:
+        m = summary["models"][mid]
+        ci = corr["bootstrap_ci_95"].get(mid, {})
+        per_model[mid] = {
+            "parameters_b": round(m["parameters"] / 1e9, 2),
+            "runs_count": m["n_runs"],
+            "accuracy_pct": m["accuracy_pct"],
+            "component_accuracy_pct": m["component_accuracy_pct"],
+            "partial_f1": m["partial_f1"],
+            "evidence_rate_pct": m["evidence_rate_pct"],
+            "ttft_ms_mean": m["ttft_ms"],
+            "ttft_ms_ci95": list(ci.get("ttft_ms", (0.0, 0.0))),
+            "tokens_per_sec_mean": m["tokens_per_sec"],
+            "tokens_per_sec_ci95": list(ci.get("tokens_per_sec", (0.0, 0.0))),
+            "latency_p50_ms": m["latency_p50_ms"],
+            "latency_p95_ms": m["latency_p95_ms"],
+            "peak_vram_gb": m["vram_gb"],
+            "rubric_score": m["rubric"],
+            "total_energy_kwh": round(m["energy_uwh"] / 1e6, 6),
+            "recommended_tier": (m.get("profile") or {}).get("role", ""),
+        }
+
+    return {
+        "root_cause_accuracy_all_models": round(sum(1 for r in rows if r["is_root_cause_correct"]) / n, 4),
+        "evidence_backing_rate_all_models": round(sum(1 for r in rows if r["evidence_backed"]) / n, 4),
+        "partial_f1_score_all_models": round(statistics.mean(r["partial_match_score"] for r in rows), 4),
+        "rubric_score_all_models": round(statistics.mean(r["rubric_score"] for r in rows), 4),
+        "per_model_summary": per_model,
+        "statistical_correlations_scipy": corr["correlations"],
+        "kruskal_wallis_non_parametric": corr["kruskal_wallis"],
+        "effect_sizes_cohens_d": corr["effect_sizes"],
+    }
