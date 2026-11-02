@@ -357,7 +357,7 @@ class LocalInferenceEngine:
         effective_system = system_prompt
         supports_system = getattr(model_def, "supports_system_role", True)
         if system_prompt and not supports_system:
-            effective_prompt = f"### System Instructions:\n{system_prompt}\n\n### Diagnostic Task:\n{prompt}"
+            effective_prompt = f"### Instrucciones del Sistema:\n{system_prompt}\n\n### Tarea de Diagnóstico:\n{prompt}"
             effective_system = None
 
         # Verificacion y recorte determinista por ventana de contexto
