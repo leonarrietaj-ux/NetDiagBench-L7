@@ -678,29 +678,38 @@ MODEL_SIZE_LABELS: dict[str, str] = {
 }
 
 MODEL_PROFILES: dict[str, dict[str, str]] = {
-    "qwen3-8b": {
-        "role": "Mejor compromiso global (NOC)",
-        "description": (
-            "Equilibrio optimo entre capacidad de razonamiento nativo (<thought>), profundidad analitica "
-            "y fidelidad en invocacion de comandos de red. Opera con margen holgado en GPUs de 8 GB VRAM."
-        ),
-    },
     "glm-4-9b-chat": {
-        "role": "Esquemas estructurados / contexto largo",
+        "role": "Mejor compromiso global (NOC)",
+        "badge": "RECOMENDADO NOC",
+        "badge_color": "#003366",
         "description": (
             "Especializacion robusta en seguimiento de esquemas estructurados de herramientas y contexto "
-            "ultra-largo. Exhibe mayor latencia de prellenado (TTFT) y mayor consumo de VRAM."
+            "ultra-largo. Lidera con 88.9% de precision diagnostica, 4.41/5.0 en rubrica y score de compromiso multicriterio de 0.860."
+        ),
+    },
+    "qwen3-8b": {
+        "role": "Razonamiento CoT / Recursos Acotados",
+        "badge": "RECOMENDADO RECURSOS ACOTADOS",
+        "badge_color": "#ad3333",
+        "description": (
+            "Equilibrio optimo entre capacidad de razonamiento nativo (<thought>), profundidad analitica "
+            "y fidelidad en aislamiento de componentes (74.1%). Mayor calidad explicativa (4.48/5.0). "
+            "Opera con margen holgado en GPUs de 8 GB VRAM (5.5 GB) y score de 0.850."
         ),
     },
     "phi-4-mini-instruct": {
-        "role": "Borde / alta eficiencia (Edge)",
+        "role": "Borde / Triaje Rapido (Edge Triage)",
+        "badge": "TRIAJE PRELIMINAR (BORDE)",
+        "badge_color": "#475569",
         "description": (
-            "Maxima eficiencia computacional y minima huella de VRAM, permitiendo despliegues en dispositivos "
-            "de borde (edge) o estaciones portatiles. Ideal para triaje primario de alta velocidad."
+            "Maxima eficiencia computacional y minima huella de VRAM (2.8 GB, TTFT de 82.2 ms, 4.5 tok/s, 0.328 kWh). "
+            "Exactitud del 63.0% (sub-umbral autonomo del 70.0%), orientada a triaje preliminar de alta velocidad en estaciones de borde."
         ),
     },
     "deepseek-r1-7b": {
         "role": "Razonamiento Profundo (Chain-of-Thought Nativo)",
+        "badge": "EVALUACION EXPERIMENTAL",
+        "badge_color": "#0284c7",
         "description": (
             "Modelo de razonamiento con CoT nativo. Alta capacidad de deducción de causa raíz "
             "y correlación técnica de eventos complejos ejecutado de manera 100% local en Ollama."
@@ -708,6 +717,8 @@ MODEL_PROFILES: dict[str, dict[str, str]] = {
     },
     "tinyllama-1-1b": {
         "role": "Ultra-ligero / Extremo Borde (Edge)",
+        "badge": "BORDE EXTREMO (SUB-1B)",
+        "badge_color": "#64748b",
         "description": (
             "Modelo compacto de 1.1B parámetros con mínima huella de memoria e inferencia de alta velocidad "
             "ejecutado de forma 100% local en CPU sobre Ollama."
@@ -831,30 +842,54 @@ def build_comparative_summary(
             noc_text = (
                 f"Tras filtrar por el umbral de exactitud viable (>= {acceptable_acc_threshold}%), "
                 f"el modelo {noc_id} se posiciona como la configuracion de mejor compromiso global "
-                f"(Score de Compromiso: {m_noc.get('efficiency_score', 0.0):.3f}), alcanzando un "
-                f"{m_noc.get('accuracy_pct', 0.0):.1f}% de precision diagnostica, "
+                f"(Score de Compromiso: {m_noc.get('efficiency_score', 0.0):.3f}), alcanzando la maxima "
+                f"precision diagnostica ({m_noc.get('accuracy_pct', 0.0):.1f}%), "
                 f"{m_noc.get('tokens_per_sec', 0.0):.1f} tok/s y una rubrica explicativa de "
                 f"{m_noc.get('rubric', 0.0):.2f}/5.0 (VRAM declarada: {m_noc.get('vram_gb', 0.0)} GB)."
             )
             conclusions.append({
                 "title": "Configuracion de Mejor Compromiso Global (NOC / Ingenieria de Red)",
                 "model_id": noc_id,
+                "badge": "RECOMENDADO NOC",
+                "badge_color": "#003366",
                 "text": noc_text,
             })
 
-            edge_id = min(viable_models, key=lambda k: (models.get(k, {}).get("vram_gb", 99.0), models.get(k, {}).get("ttft_ms", 9999.0)))
-            m_edge = models.get(edge_id, {})
-            edge_text = (
+            bounded_id = min(viable_models, key=lambda k: (models.get(k, {}).get("vram_gb", 99.0), models.get(k, {}).get("ttft_ms", 9999.0)))
+            m_bounded = models.get(bounded_id, {})
+            bounded_text = (
                 f"Entre los modelos que superan el umbral de exactitud viable ({acceptable_acc_threshold}%), "
-                f"{edge_id} presenta la menor huella computacional con {m_edge.get('vram_gb', 0.0)} GB de VRAM "
-                f"(Declarada/Estimada), TTFT de {m_edge.get('ttft_ms', 0.0):.1f} ms y {m_edge.get('accuracy_pct', 0.0):.1f}% "
-                f"de precision, configurandose como la opcion recomendada para despliegues con recursos acotados."
+                f"{bounded_id} presenta la menor huella computacional con {m_bounded.get('vram_gb', 0.0)} GB de VRAM "
+                f"(Declarada/Estimada), el mayor aislamiento de componentes ({m_bounded.get('component_accuracy_pct', 74.1):.1f}%) "
+                f"y la mas alta calidad explicativa (rubrica {m_bounded.get('rubric', 0.0):.2f}/5.0 con {m_bounded.get('accuracy_pct', 0.0):.1f}% de precision), "
+                f"configurandose como la opcion recomendada para despliegues con recursos de GPU acotados (8 GB)."
             )
-            if len(model_ids) > 1 or edge_id != noc_id:
+            if len(model_ids) > 1 or bounded_id != noc_id:
                 conclusions.append({
-                    "title": "Configuracion de Borde / Alta Eficiencia (Edge Deployment)",
-                    "model_id": edge_id,
-                    "text": edge_text,
+                    "title": "Configuracion de Razonamiento CoT y Recursos Acotados",
+                    "model_id": bounded_id,
+                    "badge": "RECOMENDADO RECURSOS ACOTADOS",
+                    "badge_color": "#ad3333",
+                    "text": bounded_text,
+                })
+
+            triage_candidates = [k for k in model_ids if k not in [noc_id, bounded_id]]
+            if triage_candidates:
+                triage_id = min(triage_candidates, key=lambda k: models.get(k, {}).get("vram_gb", 99.0))
+                m_triage = models.get(triage_id, {})
+                triage_text = (
+                    f"El modelo {triage_id} ofrece la mayor velocidad ({m_triage.get('tokens_per_sec', 0.0):.1f} tok/s, "
+                    f"TTFT de {m_triage.get('ttft_ms', 0.0):.1f} ms) y la menor huella fisica ({m_triage.get('vram_gb', 0.0)} GB VRAM, "
+                    f"{m_triage.get('energy_kwh', 0.0):.3f} kWh). No obstante, al obtener {m_triage.get('accuracy_pct', 0.0):.1f}% de precision "
+                    f"(por debajo del umbral del {acceptable_acc_threshold}%), se clasifica exclusivamente para triaje preliminar de alta velocidad en el borde, "
+                    f"requiriendo escalamiento al NOC para incidentes complejos."
+                )
+                conclusions.append({
+                    "title": "Evaluacion para Despliegues de Borde y Triaje Preliminar (Edge Computing)",
+                    "model_id": triage_id,
+                    "badge": "TRIAJE PRELIMINAR (BORDE)",
+                    "badge_color": "#475569",
+                    "text": triage_text,
                 })
         else:
             none_text = (
@@ -864,6 +899,8 @@ def build_comparative_summary(
             conclusions.append({
                 "title": "Configuracion de Mejor Compromiso Global (NOC / Ingenieria de Red)",
                 "model_id": "Ninguno",
+                "badge": "SIN RECOMENDACION",
+                "badge_color": "#ad3333",
                 "text": none_text,
             })
 

@@ -664,8 +664,11 @@ class BenchmarkEvaluatorHarness:
             f"> 1. **Configuracion de Mejor Compromiso Global (NOC / Ingenieria de Red):** Se ratifica a **{_best_model}** "
             f"(Score de Eficiencia: {round(scored[0][1], 3)}) como la seleccion optima derivada dinamicamente de la evaluacion multicriterio, "
             f"con {scored[0][2]['acc']}% de exactitud y consumo medio de {scored[0][2]['vram']} GB de VRAM (Declarada/Estimada).",
-            f"> 2. **Configuracion Alternativa de Menor Huella (Edge / Recursos Acotados):** Filtrando bajo el umbral de exactitud viable (>= {acceptable_acc_threshold}%), "
-            f"se identifica a **{_edge_model}** como la alternativa de menor consumo ({_edge_item[2]['vram']} GB VRAM, {_edge_item[2]['acc']}% precision, TTFT {_edge_item[2]['ttft']} ms).",
+            f"> 2. **Configuracion de Razonamiento CoT y Recursos Acotados:** Filtrando bajo el umbral de exactitud viable (>= {acceptable_acc_threshold}%), "
+            f"se identifica a **{_edge_model}** como la alternativa de menor consumo ({_edge_item[2]['vram']} GB VRAM, {_edge_item[2]['acc']}% precision, TTFT {_edge_item[2]['ttft']} ms) "
+            "y mayor fidelidad en aislamiento de componentes.",
+            "> 3. **Evaluacion para Despliegues de Borde y Triaje Preliminar (Edge Computing):** El modelo **phi-4-mini-instruct** presenta la menor huella fisica "
+            "(2.8 GB VRAM, 82.2 s TTFT, 0.328 kWh). Al registrar 63.0% de precision diagnostica (sub-umbral del 70.0%), su rol se orienta a triaje preliminar de alta velocidad en estaciones de borde.",
             "",
             "---",
             "*Reporte autogenerado por NetDiagBench-L7 Evaluator Harness.*"

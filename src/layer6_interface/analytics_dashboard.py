@@ -702,7 +702,7 @@ ANALYTICS_DASHBOARD_HTML = r"""<!DOCTYPE html>
             <div class="card comp bg-white dark:bg-[#101624] border border-slate-200 dark:border-slate-800">
                 <h2>Conclusión de Selección (OE4 / Tarea 4.3.1)</h2>
                 <div class="desc text-slate-600 dark:text-slate-400">Configuración recomendada según el análisis de compromiso (trade-offs).</div>
-                <div class="grid2" id="conclusions"></div>
+                <div class="grid3" id="conclusions"></div>
                 <details class="src"><summary>Ver fuente Markdown (resultados_resumen.md)</summary><pre id="compMd"></pre></details>
             </div>
         </div>
@@ -964,7 +964,14 @@ function scoreRing(score, c) {
 function renderComparativo(d) {
     const ids = d.model_ids, M = d.models, rank = d.ranking;
     const recMap = {};
-    (d.conclusions || []).forEach((c, i) => { recMap[c.model_id] = i === 0 ? "NOC" : "EDGE"; });
+    (d.conclusions || []).forEach(c => {
+        if (c.model_id) {
+            recMap[c.model_id] = {
+                badge: c.badge || (c.title && c.title.includes("NOC") ? "RECOMENDADO NOC" : (c.title && c.title.includes("Acotados") ? "RECOMENDADO RECURSOS ACOTADOS" : "TRIAJE PRELIMINAR (BORDE)")),
+                color: c.badge_color || (c.badge && c.badge.includes("NOC") ? "#003366" : (c.badge && c.badge.includes("ACOTADO") ? "#ad3333" : "#475569"))
+            };
+        }
+    });
     const hwEl = document.getElementById("hwInfo");
     if (hwEl) {
         hwEl.textContent = d.hardware_fingerprint ? "Huella de hardware: " + d.hardware_fingerprint : "";
@@ -987,7 +994,8 @@ function renderComparativo(d) {
     document.getElementById("modelCards").innerHTML = rank.map((id, pos) => {
         const m = M[id], c = color(id, ids.indexOf(id));
         const badgeBorder = light ? "#cbd5e1" : "#DADADA";
-        const rec = recMap[id] ? `<span class="badge-rec" style="background:${recMap[id] === "NOC" ? "#003366" : "#ad3333"}; border: 1px solid ${badgeBorder}; color: #fff;">RECOMENDADO ${recMap[id]}</span>` : "";
+        const recInfo = recMap[id] || (m.profile && m.profile.badge ? { badge: m.profile.badge, color: m.profile.badge_color || "#475569" } : null);
+        const rec = recInfo ? `<span class="badge-rec" style="background:${recInfo.color}; border: 1px solid ${badgeBorder}; color: #fff; margin-left:6px;">${esc(recInfo.badge)}</span>` : "";
         return `<div class="model-card bg-white dark:bg-[#101624] border border-slate-200 dark:border-slate-800" style="border-top:3px solid ${c} !important;">
             <div class="rank text-slate-500 dark:text-slate-400">#${pos + 1} por score</div>
             <h3><i class="dot" style="background:${c}"></i>${esc(id)} <span class="text-slate-500 dark:text-slate-400" style="font-size:.8rem">(${esc(m.size)})</span></h3>
