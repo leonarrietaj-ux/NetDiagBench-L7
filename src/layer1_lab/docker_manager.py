@@ -176,6 +176,9 @@ STARTUP_LOG_PATTERNS = [
     "15-local-resolvers",
     "20-envsubst-on-templates",
     "30-tune-worker-processes",
+    "healthz",
+    "/healthz",
+    "lab.corp.internal",
 ]
 
 

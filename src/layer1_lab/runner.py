@@ -279,7 +279,10 @@ class ScenarioLabRunner:
                 if not wait_for_service_ready(scenario_id, timeout=10.0):
                     logger.warning(f"Servicio '{scenario_id}' no respondió al sondeo de preparación post-reinicio.")
 
-                # 3. Registrar t0 exacto post-reinicio y servicio listo
+                # Pausa para asegurar que los logs de las sondas de preparación queden asentados antes de t0
+                time.sleep(0.5)
+
+                # 3. Registrar t0 exacto post-reinicio y servicio listo (estrictamente después de sondeo)
                 t0 = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
                 # 4. Generar tráfico de la falla (8 solicitudes desde cliente fuera del contenedor)

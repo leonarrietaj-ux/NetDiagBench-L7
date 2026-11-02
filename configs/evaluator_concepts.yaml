@@ -344,10 +344,10 @@ classes:
         nucleus: ["no route to host", "falta de ruta", "host inalcanzable", "sin ruta al host", "unreachable host"]
       - name: "origin_cluster_down"
         nucleus: ["cluster", "origen", "origin", "cluster upstream", "upstream cluster", "cluster de upstream", "grupo de servidores de origen", "servidores de origen"]
-        modifiers: ["caid*", "inalcanzab*", "no disponible", "fuera de servicio", "down", "unreachable", "unassigned", "offline", "socket inalcanzable"]
+        modifiers: ["caid*", "inalcanzab*", "no disponible", "no esta disponible", "fuera de servicio", "down", "unreachable", "unassigned", "offline", "socket inalcanzable"]
       - name: "upstream_cluster_offline"
         nucleus: ["upstream cluster", "cluster upstream", "servidores de origen", "origin servers", "cluster de upstream"]
-        modifiers: ["caid*", "down", "unreachable", "fuera de servicio", "sin upstream saludable", "no disponible", "offline", "inalcanzable"]
+        modifiers: ["caid*", "down", "unreachable", "fuera de servicio", "sin upstream saludable", "no disponible", "no esta disponible", "offline", "inalcanzable"]
     neighbor_concepts:
       - "deny all"
       - "403"
@@ -420,9 +420,9 @@ classes:
     cause_groups:
       - name: "intermediate_ca_missing"
         nucleus: ["intermedi*", "emisor", "issuer", "cadena", "chain", "autoridad de certificacion", "ca emisora", "intermediate cert*"]
-        modifiers: ["falta", "faltante", "incompleta", "no se pudo obtener", "no se pudo validar", "no valida*", "unable to get", "missing", "incomplete", "rot*", "broken", "mal configurada", "malconfigurad*", "misconfigured"]
+        modifiers: ["falta", "faltante", "incompleta", "no se pudo obtener", "no poder obtener", "falla para obtener", "falla al obtener", "fallo al obtener", "no se pudo validar", "no valida*", "unable to get", "missing", "incomplete", "rot*", "broken", "mal configurada", "malconfigurad*", "no esta correctamente configurada", "no correctamente configurada", "misconfigured"]
       - name: "unable_to_get_issuer"
-        nucleus: ["unable to get local issuer certificate", "no se pudo obtener el certificado del emisor", "cadena intermedia mal configurada", "cadena de certificados incompleta", "missing intermediate certificate"]
+        nucleus: ["unable to get local issuer certificate", "no se pudo obtener el certificado del emisor", "cadena intermedia mal configurada", "cadena intermedia no esta correctamente configurada", "cadena de certificados incompleta", "missing intermediate certificate", "no poder obtener el certificado", "falla para obtener el certificado"]
     neighbor_concepts:
       - "certificate has expired"
       - "certificado expirado"

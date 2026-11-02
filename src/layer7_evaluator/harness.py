@@ -1,11 +1,16 @@
 import subprocess
+from pathlib import Path
 
 def _get_git_status() -> tuple[str, bool]:
     """Obtiene el hash commit y estado dirty de git para trazabilidad MLOps."""
     try:
-        c = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=2)
+        git_bin = "git"
+        mingit = Path(r"C:\Users\USUARIO\.gemini\antigravity\bin\cmd\git.exe")
+        if mingit.exists():
+            git_bin = str(mingit)
+        c = subprocess.run([git_bin, "rev-parse", "HEAD"], capture_output=True, text=True, timeout=2)
         commit = c.stdout.strip() if c.returncode == 0 else "unknown"
-        s = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, timeout=2)
+        s = subprocess.run([git_bin, "status", "--porcelain"], capture_output=True, text=True, timeout=2)
         dirty = bool(s.stdout.strip()) if s.returncode == 0 else False
         return commit, dirty
     except Exception:
