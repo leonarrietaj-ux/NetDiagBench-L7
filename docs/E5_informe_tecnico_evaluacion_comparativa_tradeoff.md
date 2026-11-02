@@ -57,8 +57,8 @@ Para auditar la robustez de los modelos ante diferentes entornos de experimentac
 
 | Modo de Ejecución | Total Corridas | Precisión Diagnóstica | Tasa de Respaldo en Evidencia | Rúbrica Media (0-5) | Latencia Media (ms) |
 |---|---|---|---|---|---|
-| **Simulador Sintético Calibrado (`sintetico_determinista`)** | 135 (15 escenarios × 3 modelos × 3 semillas) | **77.0%** | 94.8% | 4.17 / 5.0 | 295,210.3 ms |
-| **Laboratorio en Contenedores (`emulado`)** | 27 (3 escenarios × 3 modelos × 3 semillas) | **14.8%** | 92.6% | 3.28 / 5.0 | 446,240.6 ms |
+| **Simulador Sintético Calibrado (`sintetico_determinista`)** | 135 (15 escenarios × 3 modelos × 3 semillas) | **85.2%** | 94.8% | 4.29 / 5.0 | 295,210.3 ms |
+| **Laboratorio en Contenedores (`emulado`)** | 27 (3 escenarios × 3 modelos × 3 semillas) | **48.1%** | 96.3% | 4.00 / 5.0 | 460,288.9 ms |
 | **Consolidado Global** | **162 corridas** | **66.7%** | **94.4%** | **4.02 / 5.0** | **320,382.0 ms** |
 
 ---
@@ -69,15 +69,15 @@ El análisis de compensaciones examina la tensión intrínseca entre **latencia 
 
 ### 3.1. Phi-4-mini-instruct (3.8B): Máxima Velocidad y Despliegue en Borde
 - **Ventajas:** TTFT de 83.8 s (más del doble de rápido que la clase 8B/9B en CPU) y 4.7 tok/s, demandando apenas 2.8 GB de memoria de vídeo. Registra la menor huella energética (0.333 kWh). Es idóneo para despliegues portátiles o nodos de borde (Edge).
-- **Compromiso / Limitación:** Precisión diagnóstica del 50.0% (27/54 aciertos), mostrando dificultad para aislar componentes en fallas de red complejas sin supervisión.
+- **Compromiso / Limitación:** Precisión diagnóstica del 63.0% (34/54 aciertos), mostrando dificultad para aislar componentes en fallas de red complejas sin supervisión.
 
 ### 3.2. GLM-4-9B-Chat (9.0B): Máxima Precisión Diagnóstica y Seguimiento de Esquemas
-- **Ventajas:** Lidera la precisión diagnóstica con un **75.9%** (41/54 aciertos) y 0.706 en acierto parcial. Resuelve con 100% de éxito 11 escenarios del catálogo, alcanzando la primera posición en el ranking multicriterio de compromiso (Score: **0.794**).
+- **Ventajas:** Lidera la precisión diagnóstica con un **88.9%** (48/54 aciertos) y 0.797 en acierto parcial. Resuelve con 100% de éxito 11 escenarios del catálogo, alcanzando la primera posición en el ranking multicriterio de compromiso (Score: **0.860**).
 - **Compromiso / Limitación:** Mayor tiempo de prellenado (TTFT de 190.3 s), menor tasa de decodificación (3.4 tok/s) y mayor ocupación de memoria (5.9 GB).
 
 ### 3.3. Qwen3-8B (8.2B): El Balance Operativo Intermedio
-- **Ventajas:** Excelente precisión diagnóstica del **70.4%** (38/54 aciertos), liderando el aislamiento de componentes (**70.4%**) y alcanzando la mayor rúbrica de explicabilidad (**4.20 / 5.0**).
-- **Compromiso:** Score de compromiso de **0.757**, posicionándose como la opción óptima para Centros de Operaciones de Red que requieran explicaciones detalladas y razonamiento paso a paso.
+- **Ventajas:** Excelente precisión diagnóstica del **85.2%** (46/54 aciertos), liderando el aislamiento de componentes (**74.1%**) y alcanzando la mayor rúbrica de explicabilidad (**4.48 / 5.0**).
+- **Compromiso:** Score de compromiso de **0.850**, posicionándose como la opción óptima para Centros de Operaciones de Red que requieran explicaciones detalladas y razonamiento paso a paso.
 
 ### 3.4. Cuantificación Estadística del Trade-Off (SciPy & Significancia)
 Para dotar la selección de rigurosidad matemática formal sobre las 162 muestras:
@@ -92,9 +92,9 @@ Para dotar la selección de rigurosidad matemática formal sobre las 162 muestra
 
 > ### Veredicto de Selección (OE4 / Tarea 4.3.1):
 > Conforme al criterio formal de filtrar primero por exactitud viable ($\ge 70.0\%$) y ordenar por eficiencia multicriterio, se ratifica a **GLM-4-9B-Chat (cuantización Q4_K_M)** como la **configuración de mejor compromiso global (*best trade-off*)** para el diagnóstico de fallas L7 en estaciones de ingeniería y Centros de Operaciones de Red (NOC).
-> Asimismo, **Qwen3-8B** se establece como la **segunda configuración de compromiso** recomendada para entornos que prioricen el aislamiento de componentes (70.4%) y el razonamiento estructurado.
+> Asimismo, **Qwen3-8B** se establece como la **segunda configuración de compromiso** recomendada para entornos que prioricen el aislamiento de componentes (74.1%) y el razonamiento estructurado.
 
 ### Rationale Técnico de la Selección:
-1. **Liderazgo en Precisión Normativa:** GLM-4-9B-Chat alcanza un **75.9%** de precisión diagnóstica sin sesgo empírico, respaldando el 96.3% de sus veredictos con herramientas de inspección de red.
+1. **Liderazgo en Precisión Normativa:** GLM-4-9B-Chat alcanza un **88.9%** de precisión diagnóstica sin sesgo empírico, respaldando el 96.3% de sus veredictos con herramientas de inspección de red.
 2. **Presupuesto de Recursos Sostenible:** Opera de forma estable en 5.9 GB de VRAM declarada, respetando la restricción de 8.0 GB de hardware accesible.
 3. **Alternativa para Borde (Edge Deployment):** Cuando el hardware disponga de menos de 4 GB o se priorice la velocidad instantánea, **Phi-4-mini-instruct** se constituye en la configuración secundaria para triaje primario.

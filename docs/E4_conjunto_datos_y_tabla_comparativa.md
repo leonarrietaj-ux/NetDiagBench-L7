@@ -54,22 +54,22 @@ A continuación se presentan las magnitudes cuantitativas consolidadas obtenidas
 
 | Dimensión de Medición | Métrica Específica | **Phi-4-mini-instruct** (3.8B) | **Qwen3-8B** (8.2B) | **GLM-4-9B-Chat** (9.0B) |
 |---|---|---|---|---|
-| **Eficacia Diagnóstica (OE4)** | Precisión de Causa Raíz (%) | 50.0% (27/54) | 70.4% (38/54) | **75.9%** (41/54) |
-| | Acierto Parcial Promedio ($0-1$) | $0.497$ | **$0.707$** | $0.706$ |
-| | Aislamiento de Componente (%) | 50.0% (27/54) | **68.5%** (37/54) | 55.6% (30/54) |
-| | Tasa Respaldada por Evidencia (%) | 90.7% (49/54) | **96.3%** (52/54) | **96.3%** (52/54) |
-| | Rúbrica de Explicabilidad ($0-5$) | $3.62 \pm 0.89$ | **$4.20 \pm 0.73$** | $4.16 \pm 0.80$ |
-| **Rendimiento Temporal** | TTFT Fase Prefill Prom. (ms) | **$80,547.6$ ms** (~80.5 s) | $157,930.9$ ms (~157.9 s) | $180,634.5$ ms (~180.6 s) |
-| | Velocidad Decodificación (tok/s) | **$4.7$ tok/s** | $3.6$ tok/s | $3.4$ tok/s |
-| | Latencia Mediana ($p_{50}$) (ms) | **$163,488.7$ ms** (~2.72 min) | $346,039.8$ ms (~5.77 min) | $369,214.5$ ms (~6.15 min) |
-| | Latencia Percentil 95 ($p_{95}$) (ms) | **$324,195.7$ ms** (~5.40 min) | $804,820.4$ ms (~13.41 min) | $700,036.9$ ms (~11.67 min) |
+| **Eficacia Diagnóstica (OE4)** | Precisión de Causa Raíz (%) | 63.0% (34/54) | 85.2% (46/54) | **88.9%** (48/54) |
+| | Acierto Parcial Promedio ($0-1$) | $0.555$ | **$0.805$** | $0.797$ |
+| | Aislamiento de Componente (%) | 46.3% (25/54) | **74.1%** (40/54) | 61.1% (33/54) |
+| | Tasa Respaldada por Evidencia (%) | 92.6% (50/54) | **96.3%** (52/54) | **96.3%** (52/54) |
+| | Rúbrica de Explicabilidad ($0-5$) | $3.83 \pm 0.90$ | **$4.48 \pm 0.60$** | $4.41 \pm 0.76$ |
+| **Rendimiento Temporal** | TTFT Fase Prefill Prom. (ms) | **$82,190.0$ ms** (~82.2 s) | $161,080.5$ ms (~161.1 s) | $182,836.0$ ms (~182.8 s) |
+| | Velocidad Decodificación (tok/s) | **$4.5$ tok/s** | $3.5$ tok/s | $3.4$ tok/s |
+| | Latencia Mediana ($p_{50}$) (ms) | **$172,380.2$ ms** (~2.87 min) | $353,103.5$ ms (~5.89 min) | $379,153.6$ ms (~6.32 min) |
+| | Latencia Percentil 95 ($p_{95}$) (ms) | **$264,736.0$ ms** (~4.41 min) | $637,374.2$ ms (~10.62 min) | $609,063.1$ ms (~10.15 min) |
 | **Huella Computacional** | Memoria VRAM Declarada Pico (GB) | **$2.8$ GB** | $5.5$ GB | $5.9$ GB |
-| | Energía Total Acumulada (kWh) | **$0.325$ kWh** | $0.825$ kWh | $0.880$ kWh |
-| | Emisiones CO₂e Estimadas (kg) | **$0.091$ kg** | $0.231$ kg | $0.246$ kg |
-| | Eficiencia Energética (Tokens/Wh) | **$132,564.3$ tok/Wh** | $85,082.1$ tok/Wh | $81,241.9$ tok/Wh |
-| **Score Compuesto de Compromiso**| Índice Normalizado Multicriterio (Auditoría A3) | 0.667 (Rango 3 - Edge) | 0.757 (Rango 2 - Compromiso) | **0.774 (Óptimo Global / NOC)** |
+| | Energía Total Acumulada (kWh) | **$0.328$ kWh** | $0.863$ kWh | $0.911$ kWh |
+| | Emisiones CO₂e Estimadas (kg) | **$0.092$ kg** | $0.242$ kg | $0.255$ kg |
+| | Eficiencia Energética (Tokens/Wh) | **$128,401.8$ tok/Wh** | $82,286.7$ tok/Wh | $79,189.3$ tok/Wh |
+| **Score Compuesto de Compromiso**| Índice Normalizado Multicriterio (Auditoría A3) | 0.745 (Rango 3 - Borde) | 0.850 (Rango 2 - Compromiso / Borde Recurso Acotado) | **0.860 (Óptimo Global / NOC)** |
 
-*Nota Metodológica:* El score de compromiso filtra primero por umbral de exactitud ($\ge 70.0\%$) y evalúa las dimensiones computacionales excluyendo la VRAM declarada. Bajo este criterio, **GLM-4-9B-Chat** alcanza la primera posición con 75.9% de precisión y score de 0.774, mientras que **Qwen3-8B** se establece como la segunda configuración viable con 70.4% de precisión y menor consumo de memoria.
+*Nota Metodológica:* El score de compromiso filtra primero por umbral de exactitud ($\ge 70.0\%$) y evalúa las dimensiones computacionales excluyendo la VRAM declarada. Bajo este criterio, **GLM-4-9B-Chat** alcanza la primera posición con 88.9% de precisión y score de 0.860, mientras que **Qwen3-8B** se establece como la segunda configuración viable con 85.2% de precisión, mayor puntuación en rúbrica explicativa ($4.48/5.0$) y menor consumo de memoria ($5.5\text{ GB}$).
 
 ---
 
@@ -77,7 +77,7 @@ A continuación se presentan las magnitudes cuantitativas consolidadas obtenidas
 
 El marco de evaluación de causa raíz de NetDiagBench-L7 opera bajo un principio determinista de cero fuga de datos y cero calibración empírica sobre respuestas de modelos:
 
-- **Origen de Criterios:** Criterios derivados estrictamente de fuentes normativas oficiales, versionados en `configs/evaluator_concepts.yaml` (v3.0.0, SHA-256: `fa50b8892787`).
+- **Origen de Criterios:** Criterios derivados estrictamente de fuentes normativas oficiales, versionados en `configs/evaluator_concepts.yaml` (v3.0.0, SHA-256: `1f8c1a7e3a9d`).
 - **Fuentes Normativas Estándar:** RFC 1034 / RFC 1035 (DNS RCODE 2/3/5, TC-bit), RFC 2308, RFC 6891 (EDNS0), BIND 9 Administrator Reference Manual §6.2, RFC 9110 (HTTP Semantics), RFC 9112, RFC 6585 (429 Rate Limiting), RFC 8446 (TLS 1.3), RFC 5280 (X.509 PKI notAfter/Chains), RFC 6066 (SNI), y manual de Linux Traffic Control (`tc-netem`).
 - **Regla Única Universal:**
   $$\text{is\_correct} = (\text{cumple} \ge 1\ \text{cause\_group}) \land (\neg \text{clase vecina no-negada en 1ra oración}) \land (\neg \text{solo síntoma})$$
@@ -151,8 +151,8 @@ Conforme a los datos consolidados y auditados directamente desde el archivo `res
 
 | Modo de Ejecución | Total Corridas | Precisión Diagnóstica | Tasa Evidencia | Latencia Media (ms) | Rúbrica Prom. |
 |---|---|---|---|---|---|
-| **Laboratorio en Contenedores (Docker Compose) (emulado)** | 27 | **14.8%** | 92.6% | 446,240.6 ms (~7.44 min) | 3.28 / 5.0 |
-| **Simulador Sintético Calibrado (sintetico_determinista)** | 135 | **77.0%** | 94.8% | 295,210.3 ms (~4.92 min) | 4.17 / 5.0 |
+| **Laboratorio en Contenedores (Docker Compose) (emulado)** | 27 | **48.1%** | 96.3% | 460,288.9 ms (~7.67 min) | 4.00 / 5.0 |
+| **Simulador Sintético Calibrado (sintetico_determinista)** | 135 | **85.2%** | 94.8% | 295,210.3 ms (~4.92 min) | 4.29 / 5.0 |
 
 *Observación Metodológica:* El modo emulado impone el desafío de lidiar con telemetría de red real, tiempos de respuesta dinámicos y registros crudos de servicios vivos (BIND9, Nginx), lo que evidencia una brecha respecto al entorno controlado del simulador sintético, demostrando la necesidad de pruebas en contenedores reales para evaluar la robustez práctica de los SLM.
 
@@ -164,5 +164,5 @@ Conforme al rigor experimental exigido por la Cuarta Auditoría, se declaran exp
 
 1. **Repeticiones por Configuración:** Se ejecutó $R = 1$ repetición por cada una de las 3 semillas deterministas fijadas (`42`, `1337`, `2026`) con temperatura 0.0 ($3 \text{ modelos} \times 18 \text{ escenarios} \times 3 \text{ semillas} = 162 \text{ corridas}$). Esto garantiza cobertura del espacio estocástico sin duplicación redundante de cómputo determinista.
 2. **Desviación de Tiempo Límite de Inferencia:** Debido a la ejecución sobre CPU host accesible (sin GPU dedicada), **158 de las 162 corridas** superaron la cota nominal de 120 segundos. El timeout de inferencia en `engine.py` fue ajustado formalmente a 900.0 segundos con mecanismo de reintento, asegurando la finalización completa de las cadenas CoT y evitando sesgos por truncamiento forzado.
-3. **Trazabilidad Git del Entorno Local:** Al ejecutarse el proyecto sobre un entorno de sincronización directa sin repositorio git inicializado en el host, los campos `git_commit_hash` y `git_dirty` se registran formalmente como `"desconocido"`. La inmutabilidad del código se asegura mediante el hash criptográfico del evaluador normativo (`fa50b8892787`) y los paquetes de control en `dataset_bundle.json`.
+3. **Trazabilidad Git del Entorno Local:** Al ejecutarse el proyecto sobre un entorno de sincronización directa sin repositorio git inicializado en el host, los campos `git_commit_hash` y `git_dirty` se registran formalmente como `"desconocido"`. La inmutabilidad del código se asegura mediante el hash criptográfico del evaluador normativo (`1f8c1a7e3a9d`) y los paquetes de control en `dataset_bundle.json`.
 4. **Memoria VRAM Reportada:** Las métricas de memoria de vídeo corresponden a la memoria declarada/estimada por Ollama para el cargue de capas GGUF y se excluyen del cálculo del score compuesto de compromiso.
