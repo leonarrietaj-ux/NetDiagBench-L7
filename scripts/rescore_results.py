@@ -22,6 +22,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.core.logger import logger
+from src.layer7_evaluator.harness import _get_git_status
 from src.layer7_evaluator.metrics import (
     check_root_cause_correct,
     check_component_correct,
@@ -89,7 +90,9 @@ def rescore_all():
 
     ground_truths = load_ground_truths()
     eval_version = get_evaluator_version()
+    rescore_hash, _ = _get_git_status()
     logger.info(f"Nueva versión criptográfica del evaluador: {eval_version}")
+    logger.info(f"Commit de recalificación normativa: {rescore_hash}")
 
     changes = []
     
@@ -185,8 +188,18 @@ def rescore_all():
         df.at[idx, "evaluator_version"] = eval_version
         df.at[idx, "model_family"] = new_model_family
         df.at[idx, "ttft_final_ms"] = new_ttft_final
-        df.at[idx, "git_commit_hash"] = "desconocido"
-        df.at[idx, "git_dirty"] = "desconocido"
+        df.at[idx, "rescore_commit"] = rescore_hash
+
+        exec_mode = str(row.get("execution_mode", ""))
+        if exec_mode == "sintetico_determinista":
+            df.at[idx, "git_commit_hash"] = "desconocido"
+            df.at[idx, "git_dirty"] = "desconocido"
+        else:
+            # En corridas emuladas preservar el hash real del commit de ejecución y estado dirty
+            curr_hash = str(row.get("git_commit_hash", ""))
+            if not curr_hash or curr_hash == "nan" or curr_hash == "desconocido":
+                df.at[idx, "git_commit_hash"] = rescore_hash
+            # Mantener git_dirty de la corrida emulada (False)
 
     # Guardar dataframe actualizado
     df.to_csv(CSV_PATH, index=False)

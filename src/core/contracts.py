@@ -203,6 +203,7 @@ class DiagnosticoFinalContract(BaseModel):
     context_truncated: bool = Field(False, description="Indica si el contexto fue recortado")
     reasoning_tokens: int = Field(0, description="Tokens de razonamiento")
     ttft_final_ms: float = Field(0.0, description="TTFT hasta el primer token de respuesta final")
+    rescore_commit: str = Field("", description="Hash commit SHA de git utilizado durante la recalificación normativa")
 
 
 # ---------------------------------------------------------------------------
@@ -262,3 +263,4 @@ class ResultadoEvaluacionContract(BaseModel):
     context_truncated: bool = Field(False, description="Indica si el contexto fue recortado")
     reasoning_tokens: int = Field(0, description="Tokens de razonamiento")
     ttft_final_ms: float = Field(0.0, description="TTFT hasta el primer token de respuesta final")
+    rescore_commit: str = Field("", description="Hash commit SHA de git utilizado durante la recalificación normativa")
