@@ -25,6 +25,7 @@ from src.layer1_lab.docker_manager import (
     isolate_emulated_scenario,
     restore_emulated_containers,
     generate_scenario_traffic,
+    wait_for_service_ready,
 )
 
 
@@ -271,18 +272,34 @@ class ScenarioLabRunner:
             # Aislar escenario emulado (detener los otros dos para evitar crosstalk)
             isolate_emulated_scenario(scenario_id)
             try:
-                # Timestamp exacto de reinicio para capturar exclusivamente logs posteriores (Auditoría A2)
-                restart_ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                # 1. Reiniciar contenedor antes de cada corrida para asegurar estado basal limpio
+                restart_container(c_name, wait_seconds=1.0)
 
-                # Reiniciar contenedor antes de cada corrida emulada para asegurar estado basal limpio
-                restart_container(c_name, wait_seconds=1.5)
+                # 2. Esperar deterministamente a que el servicio responda
+                if not wait_for_service_ready(scenario_id, timeout=10.0):
+                    logger.warning(f"Servicio '{scenario_id}' no respondió al sondeo de preparación post-reinicio.")
 
-                # Generar tráfico real de falla específico del escenario antes de capturar logs
+                # 3. Registrar t0 exacto post-reinicio y servicio listo
+                t0 = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+                # 4. Generar tráfico de la falla (8 solicitudes desde cliente fuera del contenedor)
                 generate_scenario_traffic(scenario_id)
-                time.sleep(1.0)
 
-                # Extraer únicamente los logs posteriores al reinicio y computar telemetría
-                logs = fetch_container_logs(c_name, since_ts=restart_ts)
+                # 5. Esperar 2 s para vaciado de buffers de logs del daemon
+                time.sleep(2.0)
+
+                # 6. Extraer logs reales posteriores a t0 (filtrando líneas de arranque)
+                logs = fetch_container_logs(c_name, since_ts=t0)
+
+                # 7. Validar presencia del síntoma en la ventana filtrada
+                raw_all = " ".join(e.get("raw_message", "") for e in logs).lower()
+                if scenario_id == "DNS-SRV-01" and not any(k in raw_all for k in ("timed out", "servfail", "partner")):
+                    logger.warning(f"Ventana de logs de {scenario_id} no contiene trazas de SERVFAIL/timed out.")
+                elif scenario_id == "HTTP-502-01" and "111: connection refused" not in raw_all and "502" not in raw_all:
+                    logger.warning(f"Ventana de logs de {scenario_id} no contiene trazas de conexión rechazada.")
+                elif scenario_id == "TLS-EXP-01" and not any(k in raw_all for k in ("closed", "client", "200")):
+                    logger.warning(f"Ventana de logs de {scenario_id} no contiene trazas de conexión de handshake.")
+
                 telemetry = calculate_container_telemetry(logs, scenario_id)
                 return scenario, logs, telemetry
             finally:

@@ -129,14 +129,14 @@ classes:
     source: "RFC 1035 §4.1.1 (TC bit), RFC 6891 (EDNS0), catalog scenarios/catalog/dns/scenario_dns_truncation.yaml, knowledge/docs/sop_dns_troubleshooting.md"
     cause_groups:
       - name: "tc_flag_truncation"
-        nucleus: ["truncad*", "truncat*", "tc=1", "tc flag", "bandera tc", "bit tc"]
-        modifiers: ["buffer", "bufer", "desbord*", "512", "edns*", "tcp", "firewall", "overflow", "limite", "udp"]
+        nucleus: ["truncam*", "truncad*", "truncat*", "tc=1", "tc flag", "bandera tc", "bit tc"]
+        modifiers: ["buffer", "bufer", "desbord*", "512", "edns*", "edns0", "limite udp", "limite", "udp", "tcp", "firewall", "overflow", "tamano"]
       - name: "udp_buffer_overflow"
-        nucleus: ["desbord*", "overflow", "limite de 512", "512 bytes", "512 octetos"]
-        modifiers: ["udp", "edns*", "buffer", "bufer"]
+        nucleus: ["desbord*", "overflow", "limite de 512", "512 bytes", "512 octetos", "limite udp", "buffer udp 512"]
+        modifiers: ["udp", "edns*", "edns0", "buffer", "bufer", "truncam*", "truncad*", "truncat*"]
       - name: "edns_unsupported_or_blocked"
         nucleus: ["edns0", "edns"]
-        modifiers: ["bloquead*", "no soportad*", "sin soporte", "filtrado", "not supported", "lacking", "firewall"]
+        modifiers: ["bloquead*", "no soportad*", "sin soporte", "filtrado", "not supported", "lacking", "firewall", "truncam*", "limite udp"]
     neighbor_concepts:
       - "allow-query"
       - "match-clients"
@@ -156,10 +156,10 @@ classes:
     source: "RFC 9110 §15.5.4 (HTTP 403 Forbidden), Nginx ngx_http_access_module, catalog scenarios/catalog/http/scenario_http_403.yaml, knowledge/docs/sop_http_troubleshooting.md"
     cause_groups:
       - name: "acl_waf_deny_rule"
-        nucleus: ["regla", "rule", "waf", "deny", "lista negra", "blacklist", "acceso denegado", "control de acceso", "access control", "politica de acceso"]
-        modifiers: ["ip", "cliente", "client", "location", "ruta", "path", "directiva", "admin", "bloque", "origen"]
+        nucleus: ["regla*", "rule*", "waf", "deny", "lista negra", "blacklist", "acceso denegado", "control de acceso", "access control", "politica de acceso"]
+        modifiers: ["ip", "cliente", "client", "location", "ruta", "path", "directiva", "admin", "bloque*", "origen", "denegad*", "denied", "prohibid*", "waf"]
       - name: "explicit_deny_all"
-        nucleus: ["deny all", "ip blacklist", "forbidden access rule", "lista negra de ip"]
+        nucleus: ["deny all", "ip blacklist", "forbidden access rule", "lista negra de ip", "regla* waf", "regla* de acceso denegado", "access denied rule*"]
     neighbor_concepts:
       - "rate limit*"
       - "limit_req*"
@@ -183,10 +183,10 @@ classes:
     source: "RFC 6585 §4 (HTTP 429 Too Many Requests), Nginx ngx_http_limit_req_module, catalog scenarios/catalog/http/scenario_http_429.yaml, knowledge/docs/sop_http_troubleshooting.md"
     cause_groups:
       - name: "rate_limit_exceeded"
-        nucleus: ["limit_req*", "rate limit*", "leaky bucket", "tasa de peticiones", "limite de tasa", "request rate", "umbral de peticiones", "token bucket"]
-        modifiers: ["exced*", "super*", "exceed*", "alcanzad*", "agotad*", "activ*", "triggered", "limit", "politica", "umbral"]
+        nucleus: ["limite de tasa", "limite de peticiones", "leaky bucket", "token bucket", "limit_req*", "rate limit*", "tasa de peticiones", "request rate", "umbral de peticiones"]
+        modifiers: ["sobrepasad*", "exced*", "super*", "exceed*", "alcanzad*", "agotad*", "activ*", "triggered", "limit*", "politica", "umbral", "restriccion"]
       - name: "rate_limiter_module"
-        nucleus: ["rate_limit", "rate-limiting", "limitador de tasa", "rate limiter", "rate limiting"]
+        nucleus: ["rate_limit*", "rate-limiting", "limitador de tasa", "rate limiter", "rate limiting", "leaky bucket", "token bucket"]
     neighbor_concepts:
       - "deny all"
       - "lista negra"
@@ -234,10 +234,10 @@ classes:
     source: "RFC 9110 §15.6.3 (HTTP 502 Bad Gateway), Nginx Upstream Reverse Proxy, catalog scenarios/catalog/http/scenario_http_502.yaml, knowledge/docs/sop_http_troubleshooting.md"
     cause_groups:
       - name: "upstream_service_down"
-        nucleus: ["upstream", "backend", "fastapi", "fast_api", "servicio interno", "puerto 8080", "port 8080"]
-        modifiers: ["caid*", "down", "inalcanzable", "inaccesib*", "unreachable", "connection refused", "conexion rechazada", "no responde", "stopped", "detenido", "socket", "offline"]
+        nucleus: ["upstream", "backend", "fastapi", "fast_api", "servicio interno", "puerto 8080", "port 8080", "conexion upstream", "conexion backend"]
+        modifiers: ["caid*", "down", "inalcanzable", "inaccesib*", "unreachable", "connection refused", "conexion rechazada", "rechazad*", "no responde", "stopped", "detenido", "socket", "offline", "no escucha", "not listening"]
       - name: "connection_refused_upstream"
-        nucleus: ["connection refused", "conexion rechazada", "refused connection"]
+        nucleus: ["connection refused", "conexion rechazada", "refused connection", "backend no escucha", "upstream rechazo"]
         modifiers: ["upstream", "backend", "proxy", "8080", "puerto", "socket"]
     neighbor_concepts:
       - "proxy_read_timeout"
@@ -343,11 +343,11 @@ classes:
       - name: "no_route_to_host"
         nucleus: ["no route to host", "falta de ruta", "host inalcanzable", "sin ruta al host", "unreachable host"]
       - name: "origin_cluster_down"
-        nucleus: ["cluster", "origen", "origin", "grupo de servidores de origen"]
+        nucleus: ["cluster", "origen", "origin", "cluster upstream", "upstream cluster", "cluster de upstream", "grupo de servidores de origen", "servidores de origen"]
         modifiers: ["caid*", "inalcanzab*", "no disponible", "fuera de servicio", "down", "unreachable", "unassigned", "offline", "socket inalcanzable"]
       - name: "upstream_cluster_offline"
-        nucleus: ["upstream cluster", "servidores de origen", "origin servers"]
-        modifiers: ["caid*", "down", "unreachable", "fuera de servicio", "sin upstream saludable"]
+        nucleus: ["upstream cluster", "cluster upstream", "servidores de origen", "origin servers", "cluster de upstream"]
+        modifiers: ["caid*", "down", "unreachable", "fuera de servicio", "sin upstream saludable", "no disponible", "offline", "inalcanzable"]
     neighbor_concepts:
       - "deny all"
       - "403"
@@ -420,9 +420,9 @@ classes:
     cause_groups:
       - name: "intermediate_ca_missing"
         nucleus: ["intermedi*", "emisor", "issuer", "cadena", "chain", "autoridad de certificacion", "ca emisora", "intermediate cert*"]
-        modifiers: ["falta", "faltante", "incompleta", "no se pudo obtener", "no se pudo validar", "no valida*", "unable to get", "missing", "incomplete", "rot*", "broken"]
+        modifiers: ["falta", "faltante", "incompleta", "no se pudo obtener", "no se pudo validar", "no valida*", "unable to get", "missing", "incomplete", "rot*", "broken", "mal configurada", "malconfigurad*", "misconfigured"]
       - name: "unable_to_get_issuer"
-        nucleus: ["unable to get local issuer certificate", "cadena de certificados incompleta", "missing intermediate certificate"]
+        nucleus: ["unable to get local issuer certificate", "no se pudo obtener el certificado del emisor", "cadena intermedia mal configurada", "cadena de certificados incompleta", "missing intermediate certificate"]
     neighbor_concepts:
       - "certificate has expired"
       - "certificado expirado"

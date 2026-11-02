@@ -296,10 +296,31 @@ class ReadOnlyNetworkTools:
             return None
 
     def _probe_live_tls(self, host: str = "127.0.0.1", port: int = 8443, timeout: float = 3.0) -> str | None:
-        """Intenta realizar un handshake TLS real contra el terminador HTTPS emulado (puerto 8443)."""
+        """Intenta realizar un handshake TLS real con OpenSSL contra el terminador HTTPS emulado (puerto 8443)."""
         from src.layer1_lab.docker_manager import is_docker_available, check_container_active
         if not is_docker_available() or not check_container_active("netdiag-tls-expired"):
             return None
+        # 1. Ejecutar alpine/openssl s_client real desde fuera del contenedor (Auditoría A2)
+        try:
+            import subprocess
+            res = subprocess.run(
+                [
+                    "docker", "run", "-i", "--rm", "alpine/openssl",
+                    "s_client", "-connect", "host.docker.internal:8443",
+                    "-servername", "secure.corp.internal"
+                ],
+                input=b"",
+                capture_output=True,
+                text=True,
+                timeout=timeout + 4.0
+            )
+            out = (res.stdout or "") + "\n" + (res.stderr or "")
+            if "certificate has expired" in out or "verify error:num=10" in out or "CONNECTED" in out:
+                return out.strip()
+        except Exception:
+            pass
+
+        # 2. Fallback con socket / ssl
         try:
             import socket
             import ssl

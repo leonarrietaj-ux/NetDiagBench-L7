@@ -158,10 +158,69 @@ def get_container_image_digest(container_name: str) -> str:
     return "desconocido"
 
 
+STARTUP_LOG_PATTERNS = [
+    "docker-entrypoint",
+    "zoneload",
+    "automatic empty zone",
+    "rndc",
+    "start worker process",
+    "worker process",
+    "command channel",
+    "all zones loaded",
+    "ready for start up",
+    "envsubst",
+    "managed-keys-zone",
+    "listening on",
+    "listen-on",
+    "10-listen-on-ipv6-by-default",
+    "15-local-resolvers",
+    "20-envsubst-on-templates",
+    "30-tune-worker-processes",
+]
+
+
+def wait_for_service_ready(scenario_id: str, timeout: float = 10.0) -> bool:
+    """
+    Espera deterministamente a que el servicio reiniciado esté respondiendo antes de registrar t0.
+    """
+    start_t = time.time()
+    while time.time() - start_t < timeout:
+        try:
+            if scenario_id == "DNS-SRV-01":
+                res = subprocess.run(
+                    ["docker", "exec", "netdiag-dns-bind9", "dig", "@127.0.0.1", "lab.corp.internal", "SOA", "+time=1", "+tries=1"],
+                    capture_output=True,
+                    text=True,
+                    timeout=2
+                )
+                if "NOERROR" in (res.stdout or ""):
+                    return True
+            elif scenario_id == "HTTP-502-01":
+                import urllib.request
+                try:
+                    with urllib.request.urlopen("http://127.0.0.1:8080/healthz", timeout=1.0) as r:
+                        if r.status == 200:
+                            return True
+                except Exception:
+                    pass
+            elif scenario_id == "TLS-EXP-01":
+                import socket
+                try:
+                    with socket.create_connection(("127.0.0.1", 8443), timeout=1.0):
+                        return True
+                except Exception:
+                    pass
+        except Exception:
+            pass
+        time.sleep(0.2)
+    return False
+
+
 def fetch_container_logs(container_name: str, tail: int = 50, since_ts: str | None = None) -> list[dict[str, Any]]:
     """
     Extrae los logs reales emitidos por el contenedor Docker en la ventana de observación.
     Si se suministra since_ts, captura exclusivamente logs posteriores a dicha marca temporal.
+    Filtra rigurosamente las líneas de arranque para mantener una ventana limpia de diagnóstico.
     """
     if not is_docker_available():
         raise RuntimeError(f"Docker no disponible para consultar logs de '{container_name}'.")
@@ -198,6 +257,11 @@ def fetch_container_logs(container_name: str, tail: int = 50, since_ts: str | No
 
         logs = []
         for line in lines:
+            # Filtrar líneas de arranque del servicio
+            line_low = line.lower()
+            if any(p in line_low for p in STARTUP_LOG_PATTERNS):
+                continue
+
             ts_str = datetime.now(timezone.utc).isoformat()
             msg = line
             # Separar timestamp de Docker si existe
@@ -267,43 +331,77 @@ def calculate_container_telemetry(logs: list[dict[str, Any]], scenario_id: str) 
 def generate_scenario_traffic(scenario_id: str) -> None:
     """
     Genera tráfico real específico del escenario contra el contenedor emulado activo
-    para asegurar que la ventana de logs contenga el síntoma exacto post-reinicio.
+    (8 solicitudes desde un cliente fuera del contenedor del servicio) para asegurar
+    que la ventana de logs contenga el síntoma exacto post-reinicio.
     """
-    import socket
-    import ssl
-    import http.client
-
     if scenario_id == "TLS-EXP-01":
-        try:
-            ctx = ssl.create_default_context()
-            ctx.check_hostname = False
-            ctx.verify_mode = ssl.CERT_NONE
-            with socket.create_connection(("127.0.0.1", 8443), timeout=3) as sock:
-                with ctx.wrap_socket(sock, server_hostname="127.0.0.1") as ssock:
-                    ssock.sendall(b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
-                    _ = ssock.recv(1024)
-        except Exception:
-            pass
+        # 8 solicitudes con OpenSSL real (alpine/openssl s_client) desde fuera del contenedor
+        for _ in range(8):
+            try:
+                subprocess.run(
+                    [
+                        "docker", "run", "-i", "--rm", "alpine/openssl",
+                        "s_client", "-connect", "host.docker.internal:8443",
+                        "-servername", "secure.corp.internal"
+                    ],
+                    input=b"",
+                    capture_output=True,
+                    timeout=5
+                )
+            except Exception:
+                pass
 
     elif scenario_id == "HTTP-502-01":
-        try:
-            conn = http.client.HTTPConnection("127.0.0.1", 8080, timeout=3)
-            conn.request("GET", "/api/v1/orders", headers={"Host": "api.corp.internal", "User-Agent": "NetDiagBench-L7-Agent/1.0"})
-            _ = conn.getresponse()
-            conn.close()
-        except Exception:
-            pass
+        # 8 solicitudes con curl desde el host fuera del contenedor
+        endpoints = [
+            "/api/v1/orders", "/api/v1/orders", "/api/v1/orders", "/api/v1/orders",
+            "/api/v1/users", "/api/v1/users", "/health", "/health"
+        ]
+        for ep in endpoints:
+            try:
+                subprocess.run(
+                    [
+                        "curl.exe", "-s", "-o", "NUL", f"http://127.0.0.1:8080{ep}",
+                        "-H", "Host: api.corp.internal",
+                        "-H", "User-Agent: NetDiagBench-L7-TrafficGen/1.0"
+                    ],
+                    capture_output=True,
+                    timeout=3
+                )
+            except Exception:
+                # Fallback con urllib si curl.exe no está disponible
+                try:
+                    import urllib.request
+                    req = urllib.request.Request(
+                        f"http://127.0.0.1:8080{ep}",
+                        headers={"Host": "api.corp.internal", "User-Agent": "NetDiagBench-L7-TrafficGen/1.0"}
+                    )
+                    with urllib.request.urlopen(req, timeout=2):
+                        pass
+                except Exception:
+                    pass
 
     elif scenario_id == "DNS-SRV-01":
-        try:
-            # Enviar consulta a partner.external.org (provoca recursión a autoritativo inalcanzable y SERVFAIL)
-            subprocess.run(
-                ["docker", "exec", "netdiag-dns-bind9", "dig", "@127.0.0.1", "partner.external.org", "A", "+time=2", "+tries=1"],
-                capture_output=True,
-                timeout=5
-            )
-        except Exception:
-            pass
+        # 8 solicitudes dig desde un cliente fuera del contenedor del servicio (A, AAAA, MX)
+        queries = [
+            ("partner.external.org", "A"), ("partner.external.org", "A"),
+            ("partner.external.org", "A"), ("partner.external.org", "A"),
+            ("partner.external.org", "AAAA"), ("partner.external.org", "AAAA"),
+            ("partner.external.org", "MX"), ("partner.external.org", "MX")
+        ]
+        for fqdn, qtype in queries:
+            try:
+                subprocess.run(
+                    [
+                        "docker", "run", "--rm", "--network", "infra_default",
+                        "--entrypoint", "dig", "internetsystemsconsortium/bind9:9.18",
+                        "@netdiag-dns-bind9", fqdn, qtype, "+time=1", "+tries=1"
+                    ],
+                    capture_output=True,
+                    timeout=3
+                )
+            except Exception:
+                pass
 
 
 def isolate_emulated_scenario(scenario_id: str) -> None:

@@ -208,7 +208,8 @@ def run_benchmark_cmd(
     resume: bool = typer.Option(True, "--resume/--no-resume", help="Reanudar corridas previas si existen"),
     quick: bool = typer.Option(False, "--quick", "-q", help="Modo rápido de verificación (1 repetición, 1 semilla)"),
     simulate: bool = typer.Option(True, "--simulate/--live", help="Modo simulación determinista o inferencia en vivo con Ollama"),
-    replace: bool = typer.Option(False, "--replace", help="Reemplazar filas existentes en el CSV en lugar de omitirlas preservando el resto del archivo")
+    replace: bool = typer.Option(False, "--replace", help="Reemplazar filas existentes en el CSV en lugar de omitirlas preservando el resto del archivo"),
+    solo_emulados: bool = typer.Option(False, "--solo-emulados", help="Ejecuta únicamente DNS-SRV-01, HTTP-502-01 y TLS-EXP-01 x 3 modelos x 3 semillas reemplazando las 27 filas en resultados.csv")
 ):
     """Ejecuta la batería automatizada de evaluación del benchmark (OE4)."""
     from src.layer7_evaluator.harness import BenchmarkEvaluatorHarness
@@ -216,6 +217,15 @@ def run_benchmark_cmd(
     mod_list = [m.strip() for m in models.split(",")] if models else None
     sc_list = [s.strip() for s in scenarios.split(",")] if scenarios else None
     seed_list = [int(s.strip()) for s in seeds.split(",")] if seeds else None
+
+    if solo_emulados:
+        sc_list = ["DNS-SRV-01", "HTTP-502-01", "TLS-EXP-01"]
+        if not mod_list:
+            mod_list = ["qwen3-8b", "phi-4-mini-instruct", "glm-4-9b-chat"]
+        if not seed_list:
+            seed_list = [42, 1337, 2026]
+        replace = True
+        resume = False
 
     if quick:
         repetitions = 1
