@@ -1,8 +1,1 @@
-{
-  "models": [
-    "glm-4-9b-chat",
-    "phi-4-mini-instruct",
-    "qwen3-8b"
-  ],
-  "updated_at": "2026-10-31T22:32:00.000000+00:00"
-}
+{"models": []}

@@ -14,9 +14,14 @@ def client():
     from src.layer6_interface.web import system_config
     dynamic_file = PROJECT_ROOT / "configs" / "dynamic_models.json"
     dynamic_file.write_text("[]\n", encoding="utf-8")
+    sel_file = PROJECT_ROOT / "configs" / "report_selection.json"
+    if sel_file.exists():
+        sel_file.write_text('{"models": []}\n', encoding="utf-8")
     system_config.dynamic_models = []
     yield TestClient(app)
     dynamic_file.write_text("[]\n", encoding="utf-8")
+    if sel_file.exists():
+        sel_file.write_text('{"models": []}\n', encoding="utf-8")
     system_config.dynamic_models = []
 
 
@@ -531,6 +536,13 @@ def test_contextual_header_buttons_and_exports(client):
     assert "Descargar Log (JSON/MD)" in html
     assert "Exportar Diagnóstico (PDF)" in html
     assert "Reporte de la Suite (PDF)" in html
+    assert 'id="btnDownloadCsv"' in html
+    assert "/api/export/csv" in html
+
+    # 1.1 Endpoint /api/export/csv
+    resp_csv = client.get("/api/export/csv")
+    assert resp_csv.status_code == 200
+    assert "text/csv" in resp_csv.headers["content-type"]
 
     # 2. Endpoint /api/export/pdf/suite
     resp_suite = client.get("/api/export/pdf/suite")

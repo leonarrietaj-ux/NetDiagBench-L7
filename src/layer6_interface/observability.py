@@ -864,9 +864,9 @@ def _render_subtle_system_line(
 
             is_anomaly = (r["code"] != normal_code and r["code"] != "QUERY")
 
-            badge_cls = "bg-[#3A2A0E] text-amber-300 border border-amber-800/60" if is_anomaly else "bg-[#0E2E24] text-emerald-400 border border-emerald-800/60"
+            badge_cls = "drain-badge-anomaly bg-[#3A2A0E] text-amber-300 border border-amber-800/60" if is_anomaly else "drain-badge-normal bg-[#0E2E24] text-emerald-400 border border-emerald-800/60"
 
-            row_bg = "hover:bg-slate-800/40 bg-[#14110A]" if is_anomaly else "hover:bg-slate-800/40"
+            row_bg = "hover:bg-slate-800/40 drain-log-anomaly" if is_anomaly else "hover:bg-slate-800/40 drain-log-normal"
 
             esc_msg = html.escape(r["raw"], quote=True)
 
@@ -2654,7 +2654,7 @@ def _render_final_verdict(
 
                 <div class="flex items-center gap-2 flex-wrap">
 
-                    <button type="button" onclick="copyTicketToClipboard(this)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm">
+                    <button type="button" onclick="copyTicketToClipboard(this)" class="btn-copy-ticket px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm">
 
                         <span>📋</span>
 
@@ -2662,7 +2662,7 @@ def _render_final_verdict(
 
                     </button>
 
-                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 font-bold">
+                    <span class="evidence-confidence-badge text-xs px-2.5 py-0.5 rounded-full bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 font-bold">
 
                         {int(confidence_score * 100)}% CONFIANZA &bull; RESPALDADO EN EVIDENCIA
 
@@ -3398,24 +3398,24 @@ async def generate_langgraph_sse_events(
         # ── ETAPA 3: INICIO DE INFERENCIA SLM LOCAL (Tarjeta de actividad y keep-alives) ──
         cot_interim_id = f"cot-node-{sc.scenario_id}-{int(time.time()*1000)}"
         card_cot_interim = f"""
-        <div id="{cot_interim_id}" class="relative pl-8 pb-5 transition-all duration-300 animate-fadeIn" data-node="formulate_hypothesis">
-            <div class="absolute -left-[11px] top-1.5 w-6 h-6 rounded-full border border-purple-500/50 bg-[#0e1b2e] flex items-center justify-center shadow-md shadow-purple-900/30">
+        <div id="{cot_interim_id}" class="relative pl-8 pb-5 transition-all duration-300 animate-fadeIn cot-interim-card" data-node="formulate_hypothesis">
+            <div class="absolute -left-[11px] top-1.5 w-6 h-6 rounded-full border border-purple-500/50 bg-[#0e1b2e] flex items-center justify-center shadow-md shadow-purple-900/30 cot-interim-circle">
                 <svg class="w-3.5 h-3.5 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z"/></svg>
             </div>
-            <div class="bg-[#0e1b2e] border border-purple-500/60 rounded-xl p-4 shadow-lg">
-                <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-800">
+            <div class="bg-[#0e1b2e] border border-purple-500/60 rounded-xl p-4 shadow-lg cot-interim-box">
+                <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-800 cot-interim-header">
                     <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-slate-100 flex items-center gap-1.5">🧠 Razonamiento del Agente SLM</span>
-                        <span class="font-mono text-[10px] text-purple-300 px-1.5 py-0.5 rounded bg-purple-950/60 border border-purple-800/40 font-semibold">[formulate_hypothesis]</span>
+                        <span class="text-xs font-bold text-slate-100 flex items-center gap-1.5 cot-interim-title">🧠 Razonamiento del Agente SLM</span>
+                        <span class="font-mono text-[10px] text-purple-300 px-1.5 py-0.5 rounded bg-purple-950/60 border border-purple-800/40 font-semibold cot-interim-tag">[formulate_hypothesis]</span>
                     </div>
-                    <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold border bg-purple-900/40 text-purple-300 border-purple-500/30 animate-pulse">INFERENCIA EN CURSO</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold border bg-purple-900/40 text-purple-300 border-purple-500/30 animate-pulse cot-interim-status">INFERENCIA EN CURSO</span>
                 </div>
-                <p class="text-xs text-slate-200 leading-relaxed font-sans mb-3">
+                <p class="text-xs text-slate-200 leading-relaxed font-sans mb-3 cot-interim-desc">
                     El modelo local <strong>{model_id}</strong> (Seed {seed}) está procesando la telemetría y contrastando contra especificaciones RFC para sintetizar la causa raíz técnica...
                 </p>
-                <div class="flex items-center gap-2 text-[11px] font-mono text-purple-300 bg-purple-950/40 p-2.5 rounded-lg border border-purple-900/40">
-                    <svg class="animate-spin h-3.5 w-3.5 text-purple-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                    <span id="{cot_interim_id}-timer">Inferencia activa en hardware local... (0s)</span>
+                <div class="flex items-center gap-2 text-[11px] font-mono text-purple-300 bg-purple-950/40 p-2.5 rounded-lg border border-purple-900/40 cot-interim-progress">
+                    <svg class="animate-spin h-3.5 w-3.5 text-purple-400 cot-interim-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                    <span id="{cot_interim_id}-timer" class="cot-interim-timer">Inferencia activa en hardware local... (0s)</span>
                 </div>
             </div>
         </div>
@@ -5446,6 +5446,181 @@ async def observabilidad_page(request: Request):
 
             max-width: 100% !important;
 
+        }
+
+
+        /* ==========================================================================
+           CORRECCIONES DE CONTRASTE EN MODO CLARO (LIGHT MODE) - NETDIAGBENCH-L7
+           ========================================================================== */
+
+        /* 1. Drain3 Tabla de logs L7 y badges de anomalía en Light Mode (Imagen 2) */
+        [data-theme="light"] tr.drain-log-anomaly {
+            background-color: #fffbeb !important;
+            border-color: #fde68a !important;
+        }
+        [data-theme="light"] tr.drain-log-anomaly:hover {
+            background-color: #fef3c7 !important;
+        }
+        [data-theme="light"] tr.drain-log-anomaly td {
+            color: #78350f !important;
+        }
+        [data-theme="light"] tr.drain-log-anomaly td:nth-child(3) {
+            color: #92400e !important;
+            font-weight: 700 !important;
+        }
+        [data-theme="light"] tr.drain-log-normal {
+            background-color: #ffffff !important;
+        }
+        [data-theme="light"] tr.drain-log-normal:hover {
+            background-color: #f8fafc !important;
+        }
+        [data-theme="light"] tr.drain-log-normal td {
+            color: #1e293b !important;
+        }
+        [data-theme="light"] tr.drain-log-normal td:nth-child(3) {
+            color: #0369a1 !important;
+        }
+        [data-theme="light"] .drain-badge-anomaly {
+            background-color: #fef08a !important;
+            color: #854d0e !important;
+            border-color: #eab308 !important;
+        }
+        [data-theme="light"] .drain-badge-normal {
+            background-color: #dcfce7 !important;
+            color: #166534 !important;
+            border-color: #86efac !important;
+        }
+
+        /* 2. Interim Reasoning Card (CoT) en Light Mode (Imagen 1) */
+        [data-theme="light"] .cot-interim-box {
+            background-color: #ffffff !important;
+            border-color: #c084fc !important;
+            box-shadow: 0 4px 16px rgba(168, 85, 247, 0.12) !important;
+        }
+        [data-theme="light"] .cot-interim-circle {
+            background-color: #faf5ff !important;
+            border-color: #a855f7 !important;
+            box-shadow: 0 2px 8px rgba(168, 85, 247, 0.2) !important;
+        }
+        [data-theme="light"] .cot-interim-circle svg {
+            color: #7c3aed !important;
+        }
+        [data-theme="light"] .cot-interim-header {
+            border-color: #f3e8ff !important;
+        }
+        [data-theme="light"] .cot-interim-title {
+            color: #581c87 !important;
+        }
+        [data-theme="light"] .cot-interim-tag {
+            background-color: #f3e8ff !important;
+            border-color: #d8b4fe !important;
+            color: #6b21a8 !important;
+        }
+        [data-theme="light"] .cot-interim-status {
+            background-color: #fae8ff !important;
+            border-color: #f0abfc !important;
+            color: #86198f !important;
+        }
+        [data-theme="light"] .cot-interim-desc {
+            color: #334155 !important;
+        }
+        [data-theme="light"] .cot-interim-desc strong {
+            color: #003366 !important;
+        }
+        [data-theme="light"] .cot-interim-progress {
+            background-color: #faf5ff !important;
+            border-color: #d8b4fe !important;
+            color: #6b21a8 !important;
+            font-weight: 600 !important;
+        }
+        [data-theme="light"] .cot-interim-spinner {
+            color: #7c3aed !important;
+        }
+        [data-theme="light"] .cot-interim-timer {
+            color: #6b21a8 !important;
+        }
+
+        /* 3. Botón Copiar Ficha para Ticket en Light Mode (Imagen 4) */
+        [data-theme="light"] .btn-copy-ticket,
+        [data-theme="light"] #btnCopyTicketHeader {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+        }
+        [data-theme="light"] .btn-copy-ticket:hover,
+        [data-theme="light"] #btnCopyTicketHeader:hover {
+            background-color: #f1f5f9 !important;
+            border-color: #94a3b8 !important;
+            color: #003366 !important;
+        }
+        [data-theme="light"] .evidence-confidence-badge {
+            background-color: #ecfdf5 !important;
+            border-color: #a7f3d0 !important;
+            color: #047857 !important;
+        }
+
+        /* 4. Badges de Etapas y Cabeceras en Light Mode (Imagen 5) */
+        [data-theme="light"] .bg-emerald-950\/60,
+        [data-theme="light"] .bg-emerald-950\/80 {
+            background-color: #ecfdf5 !important;
+            border-color: #a7f3d0 !important;
+            color: #047857 !important;
+            font-weight: 700 !important;
+        }
+        [data-theme="light"] .bg-blue-950\/60,
+        [data-theme="light"] .bg-blue-950\/70 {
+            background-color: #eff6ff !important;
+            border-color: #bfdbfe !important;
+            color: #1d4ed8 !important;
+            font-weight: 700 !important;
+        }
+        [data-theme="light"] .bg-purple-950\/60,
+        [data-theme="light"] .bg-purple-950\/40,
+        [data-theme="light"] .bg-purple-900\/40 {
+            background-color: #f5f3ff !important;
+            border-color: #ddd6fe !important;
+            color: #6b21a8 !important;
+            font-weight: 700 !important;
+        }
+
+        /* 5. Bitácora de Sesión (RAM) en Light Mode (Imagen 3) */
+        [data-theme="light"] #sidebarHistorySection .bg-\[\#003366\],
+        [data-theme="light"] #cardSessionHistory .bg-\[\#003366\] {
+            background-color: #e0f2fe !important;
+            border-color: #7dd3fc !important;
+            color: #0369a1 !important;
+            font-weight: 700 !important;
+        }
+        [data-theme="light"] #sidebarHistorySection button[onclick*="clearHistoryWithUndo"],
+        [data-theme="light"] #cardSessionHistory button[onclick*="clearHistoryWithUndo"] {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #64748b !important;
+        }
+        [data-theme="light"] #sidebarHistorySection button[onclick*="clearHistoryWithUndo"]:hover,
+        [data-theme="light"] #cardSessionHistory button[onclick*="clearHistoryWithUndo"]:hover {
+            background-color: #fee2e2 !important;
+            border-color: #f87171 !important;
+            color: #dc2626 !important;
+        }
+        [data-theme="light"] #executionHistoryContainer .bg-\[\#070e18\] {
+            background-color: #f8fafc !important;
+            border-color: #e2e8f0 !important;
+            color: #475569 !important;
+        }
+        [data-theme="light"] #executionHistoryContainer .text-sky-300 {
+            color: #0284c7 !important;
+        }
+        [data-theme="light"] #historyFilterChips .hist-filter-chip:not(.active-hist-chip) {
+            background-color: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            color: #475569 !important;
+        }
+        [data-theme="light"] #historyFilterChips .active-hist-chip {
+            background-color: #003366 !important;
+            color: #ffffff !important;
+            border-color: #003366 !important;
         }
 
     </style>

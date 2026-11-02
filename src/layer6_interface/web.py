@@ -44,7 +44,7 @@ from starlette.staticfiles import StaticFiles
 
 
 
-from src.core.config import ModelDefinition, SystemConfig
+from src.core.config import ModelDefinition, SystemConfig, PROJECT_ROOT
 
 from src.core.logger import logger
 
@@ -3088,6 +3088,40 @@ def download_excel_benchmark(run_id: str | None = None, models: str | None = Non
 
 
 
+@app.get("/api/export/csv")
+def download_csv_benchmark(run_id: str | None = None, models: str | None = None):
+    """Descarga el dataset consolidado de benchmark en CSV (resultados.csv) o el subconjunto filtrado."""
+    csv_path = PROJECT_ROOT / "data" / "benchmark_results" / "resultados.csv"
+    if not csv_path.exists():
+        raise HTTPException(status_code=404, detail="Dataset resultados.csv no encontrado.")
+
+    if not models:
+        return FileResponse(
+            path=csv_path,
+            filename="resultados.csv",
+            media_type="text/csv",
+            content_disposition_type="attachment",
+        )
+
+    from src.layer7_evaluator.model_management import load_selected_rows, selection_signature
+    import io, csv
+    filtered, _ = load_selected_rows(models)
+    output = io.StringIO()
+    if filtered:
+        fieldnames = list(filtered[0].keys())
+        writer = csv.DictWriter(output, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(filtered)
+    body = output.getvalue()
+    sig = selection_signature(models)
+    fn = f"resultados_{sig}.csv" if sig != "ALL" else "resultados.csv"
+    return Response(
+        content=body,
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{fn}"'}
+    )
+
+
 @app.get("/api/export/pdf/comparative")
 
 @app.get("/api/export/comparativo/pdf")
@@ -4625,6 +4659,15 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
                         </div>
 
 
+
+                        <!-- Botón Descargar CSV Consolidado -->
+                        <div class="relative group inline-flex" id="groupDownloadCsv" style="display: none;">
+                            <a id="btnDownloadCsv" href="/api/export/csv" class="view-header-btn btn-export-excel-header">
+                                <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <span id="btnDownloadCsvText" class="sr-only">Descargar CSV</span>
+                            </a>
+                            <div class="header-action-tooltip" id="tooltipDownloadCsv">Descargar CSV</div>
+                        </div>
 
                         <!-- Botón Descargar JSON Consolidado -->
 
@@ -8007,6 +8050,7 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
             const badge = document.getElementById('streamStatusBadge');
 
             const excelBtn = document.getElementById('btnDownloadExcel');
+            const csvBtn = document.getElementById('btnDownloadCsv');
 
             const excelBtnText = document.getElementById('btnDownloadExcelText');
 
@@ -8105,6 +8149,8 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
 
                 setBtnDisplay(excelBtn, 'groupDownloadExcel', 'inline-flex');
+                setBtnDisplay(csvBtn, 'groupDownloadCsv', 'inline-flex');
+                if (csvBtn) csvBtn.href = '/api/export/csv';
 
                 if (excelBtn) excelBtn.href = '/api/export/excel';
 
@@ -8239,6 +8285,8 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
 
                 setBtnDisplay(excelBtn, 'groupDownloadExcel', 'inline-flex');
+                setBtnDisplay(csvBtn, 'groupDownloadCsv', 'inline-flex');
+                if (csvBtn) csvBtn.href = '/api/export/csv';
 
                 if (excelBtn) excelBtn.href = '/api/export/excel' + runParam;
 
@@ -8343,6 +8391,7 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
             const pdfBtn = document.getElementById('btnDownloadPdf');
 
             const excelBtn = document.getElementById('btnDownloadExcel');
+            const csvBtn = document.getElementById('btnDownloadCsv');
 
             const jsonBtn = document.getElementById('btnDownloadJson');
 
@@ -8371,6 +8420,7 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
             const pdfBtn = document.getElementById('btnDownloadPdf');
 
             const excelBtn = document.getElementById('btnDownloadExcel');
+            const csvBtn = document.getElementById('btnDownloadCsv');
 
             const jsonBtn = document.getElementById('btnDownloadJson');
 

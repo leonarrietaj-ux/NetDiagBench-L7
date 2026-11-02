@@ -2325,3 +2325,178 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     color: #0f172a !important;
     border-color: #94a3b8 !important;
 }
+
+
+        /* ==========================================================================
+           CORRECCIONES DE CONTRASTE EN MODO CLARO (LIGHT MODE) - NETDIAGBENCH-L7
+           ========================================================================== */
+
+        /* 1. Drain3 Tabla de logs L7 y badges de anomalía en Light Mode (Imagen 2) */
+        [data-theme="light"] tr.drain-log-anomaly {
+            background-color: #fffbeb !important;
+            border-color: #fde68a !important;
+        }
+        [data-theme="light"] tr.drain-log-anomaly:hover {
+            background-color: #fef3c7 !important;
+        }
+        [data-theme="light"] tr.drain-log-anomaly td {
+            color: #78350f !important;
+        }
+        [data-theme="light"] tr.drain-log-anomaly td:nth-child(3) {
+            color: #92400e !important;
+            font-weight: 700 !important;
+        }
+        [data-theme="light"] tr.drain-log-normal {
+            background-color: #ffffff !important;
+        }
+        [data-theme="light"] tr.drain-log-normal:hover {
+            background-color: #f8fafc !important;
+        }
+        [data-theme="light"] tr.drain-log-normal td {
+            color: #1e293b !important;
+        }
+        [data-theme="light"] tr.drain-log-normal td:nth-child(3) {
+            color: #0369a1 !important;
+        }
+        [data-theme="light"] .drain-badge-anomaly {
+            background-color: #fef08a !important;
+            color: #854d0e !important;
+            border-color: #eab308 !important;
+        }
+        [data-theme="light"] .drain-badge-normal {
+            background-color: #dcfce7 !important;
+            color: #166534 !important;
+            border-color: #86efac !important;
+        }
+
+        /* 2. Interim Reasoning Card (CoT) en Light Mode (Imagen 1) */
+        [data-theme="light"] .cot-interim-box {
+            background-color: #ffffff !important;
+            border-color: #c084fc !important;
+            box-shadow: 0 4px 16px rgba(168, 85, 247, 0.12) !important;
+        }
+        [data-theme="light"] .cot-interim-circle {
+            background-color: #faf5ff !important;
+            border-color: #a855f7 !important;
+            box-shadow: 0 2px 8px rgba(168, 85, 247, 0.2) !important;
+        }
+        [data-theme="light"] .cot-interim-circle svg {
+            color: #7c3aed !important;
+        }
+        [data-theme="light"] .cot-interim-header {
+            border-color: #f3e8ff !important;
+        }
+        [data-theme="light"] .cot-interim-title {
+            color: #581c87 !important;
+        }
+        [data-theme="light"] .cot-interim-tag {
+            background-color: #f3e8ff !important;
+            border-color: #d8b4fe !important;
+            color: #6b21a8 !important;
+        }
+        [data-theme="light"] .cot-interim-status {
+            background-color: #fae8ff !important;
+            border-color: #f0abfc !important;
+            color: #86198f !important;
+        }
+        [data-theme="light"] .cot-interim-desc {
+            color: #334155 !important;
+        }
+        [data-theme="light"] .cot-interim-desc strong {
+            color: #003366 !important;
+        }
+        [data-theme="light"] .cot-interim-progress {
+            background-color: #faf5ff !important;
+            border-color: #d8b4fe !important;
+            color: #6b21a8 !important;
+            font-weight: 600 !important;
+        }
+        [data-theme="light"] .cot-interim-spinner {
+            color: #7c3aed !important;
+        }
+        [data-theme="light"] .cot-interim-timer {
+            color: #6b21a8 !important;
+        }
+
+        /* 3. Botón Copiar Ficha para Ticket en Light Mode (Imagen 4) */
+        [data-theme="light"] .btn-copy-ticket,
+        [data-theme="light"] #btnCopyTicketHeader {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+        }
+        [data-theme="light"] .btn-copy-ticket:hover,
+        [data-theme="light"] #btnCopyTicketHeader:hover {
+            background-color: #f1f5f9 !important;
+            border-color: #94a3b8 !important;
+            color: #003366 !important;
+        }
+        [data-theme="light"] .evidence-confidence-badge {
+            background-color: #ecfdf5 !important;
+            border-color: #a7f3d0 !important;
+            color: #047857 !important;
+        }
+
+        /* 4. Badges de Etapas y Cabeceras en Light Mode (Imagen 5) */
+        [data-theme="light"] .bg-emerald-950\/60,
+        [data-theme="light"] .bg-emerald-950\/80 {
+            background-color: #ecfdf5 !important;
+            border-color: #a7f3d0 !important;
+            color: #047857 !important;
+            font-weight: 700 !important;
+        }
+        [data-theme="light"] .bg-blue-950\/60,
+        [data-theme="light"] .bg-blue-950\/70 {
+            background-color: #eff6ff !important;
+            border-color: #bfdbfe !important;
+            color: #1d4ed8 !important;
+            font-weight: 700 !important;
+        }
+        [data-theme="light"] .bg-purple-950\/60,
+        [data-theme="light"] .bg-purple-950\/40,
+        [data-theme="light"] .bg-purple-900\/40 {
+            background-color: #f5f3ff !important;
+            border-color: #ddd6fe !important;
+            color: #6b21a8 !important;
+            font-weight: 700 !important;
+        }
+
+        /* 5. Bitácora de Sesión (RAM) en Light Mode (Imagen 3) */
+        [data-theme="light"] #sidebarHistorySection .bg-\[\#003366\],
+        [data-theme="light"] #cardSessionHistory .bg-\[\#003366\] {
+            background-color: #e0f2fe !important;
+            border-color: #7dd3fc !important;
+            color: #0369a1 !important;
+            font-weight: 700 !important;
+        }
+        [data-theme="light"] #sidebarHistorySection button[onclick*="clearHistoryWithUndo"],
+        [data-theme="light"] #cardSessionHistory button[onclick*="clearHistoryWithUndo"] {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #64748b !important;
+        }
+        [data-theme="light"] #sidebarHistorySection button[onclick*="clearHistoryWithUndo"]:hover,
+        [data-theme="light"] #cardSessionHistory button[onclick*="clearHistoryWithUndo"]:hover {
+            background-color: #fee2e2 !important;
+            border-color: #f87171 !important;
+            color: #dc2626 !important;
+        }
+        [data-theme="light"] #executionHistoryContainer .bg-\[\#070e18\] {
+            background-color: #f8fafc !important;
+            border-color: #e2e8f0 !important;
+            color: #475569 !important;
+        }
+        [data-theme="light"] #executionHistoryContainer .text-sky-300 {
+            color: #0284c7 !important;
+        }
+        [data-theme="light"] #historyFilterChips .hist-filter-chip:not(.active-hist-chip) {
+            background-color: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            color: #475569 !important;
+        }
+        [data-theme="light"] #historyFilterChips .active-hist-chip {
+            background-color: #003366 !important;
+            color: #ffffff !important;
+            border-color: #003366 !important;
+        }

@@ -259,6 +259,18 @@ TOOLTIP_JS = """
         tip.innerHTML = formatTooltipContent(text);
         tip.style.display = 'block';
 
+        // Gestión obligatoria y robusta de pérdida de foco (mouseleave / pointerleave)
+        function onTargetLeave() {
+            hideTooltip();
+            if (currentTarget === target) {
+                currentTarget = null;
+            }
+            target.removeEventListener('mouseleave', onTargetLeave);
+            target.removeEventListener('pointerleave', onTargetLeave);
+        }
+        target.addEventListener('mouseleave', onTargetLeave, { once: true });
+        target.addEventListener('pointerleave', onTargetLeave, { once: true });
+
         showTimer = setTimeout(() => {
             if (currentTarget === target) {
                 positionTooltip(target, tip);
@@ -267,19 +279,16 @@ TOOLTIP_JS = """
                     tip.setAttribute('aria-hidden', 'false');
                 });
             }
-        }, 30);
+        }, 25);
     }
 
     function hideTooltip() {
         clearTimeout(showTimer);
+        clearTimeout(hideTimer);
         if (!tooltipEl) return;
         tooltipEl.classList.remove('tooltip-visible');
         tooltipEl.setAttribute('aria-hidden', 'true');
-        hideTimer = setTimeout(() => {
-            if (tooltipEl && !tooltipEl.classList.contains('tooltip-visible')) {
-                tooltipEl.style.display = 'none';
-            }
-        }, 120);
+        tooltipEl.style.display = 'none';
     }
 
     function findEligibleTarget(rawTarget) {
@@ -296,38 +305,78 @@ TOOLTIP_JS = """
 
     document.addEventListener('mouseover', function(e) {
         const target = findEligibleTarget(e.target);
-        if (!target) return;
-
-        if (!isEligibleForTooltip(target)) {
-            if (target.getAttribute && target.getAttribute('title')) {
+        if (!target || !isEligibleForTooltip(target)) {
+            if (currentTarget) {
+                hideTooltip();
+                currentTarget = null;
+            }
+            if (target && target.getAttribute && target.getAttribute('title')) {
                 const nativeTitle = target.getAttribute('title');
                 if (nativeTitle && nativeTitle.trim()) {
                     target.setAttribute('aria-label', nativeTitle.trim());
                     target.removeAttribute('title');
                 }
             }
-            hideTooltip();
             return;
         }
 
+        if (currentTarget === target) return;
+
+        if (currentTarget && currentTarget !== target) {
+            hideTooltip();
+        }
+
         const text = getTooltipText(target);
-        if (!text) return;
+        if (!text) {
+            hideTooltip();
+            currentTarget = null;
+            return;
+        }
 
         currentTarget = target;
         showTooltip(target, text);
     }, true);
 
     document.addEventListener('mouseout', function(e) {
-        if (currentTarget && (!e.relatedTarget || !currentTarget.contains(e.relatedTarget))) {
-            hideTooltip();
-            currentTarget = null;
+        if (currentTarget) {
+            if (!e.relatedTarget || (e.target === currentTarget && !currentTarget.contains(e.relatedTarget)) || (!currentTarget.contains(e.relatedTarget))) {
+                hideTooltip();
+                currentTarget = null;
+            }
         }
     }, true);
 
-    window.addEventListener('scroll', hideTooltip, { passive: true });
+    document.documentElement.addEventListener('mouseleave', function() {
+        hideTooltip();
+        currentTarget = null;
+    });
+
+    window.addEventListener('blur', function() {
+        hideTooltip();
+        currentTarget = null;
+    });
+
+    document.addEventListener('pointerdown', function() {
+        hideTooltip();
+        currentTarget = null;
+    }, true);
+
+    window.addEventListener('scroll', function() {
+        hideTooltip();
+        currentTarget = null;
+    }, { passive: true });
+
     document.addEventListener('keydown', function(ev) {
         if (ev.key === 'Escape') {
             hideTooltip();
+            currentTarget = null;
+        }
+    });
+
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            hideTooltip();
+            currentTarget = null;
         }
     });
 })();
