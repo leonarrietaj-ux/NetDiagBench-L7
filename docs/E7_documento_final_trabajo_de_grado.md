@@ -84,19 +84,19 @@ La batería de evaluación controlada con 3 modelos × 18 escenarios × 3 semill
 
 | Dimensión Evaluada | Phi-4-mini-instruct (3.8B) | Qwen3-8B (8.2B) | GLM-4-9B-Chat (9.0B) |
 |---|---|---|---|
-| **Precisión Diagnóstica** | 50.0% (27/54) | 70.4% (38/54) | **75.9%** (41/54) |
-| **Acierto Parcial Promedio** | $0.495$ | $0.709$ | **$0.719$** |
-| **Aislamiento de Componente** | 50.0% (27/54) | **68.5%** (37/54) | 55.6% (30/54) |
-| **Tasa Sustentada en Evidencia** | 92.6% (50/54) | 94.4% (51/54) | **96.3%** (52/54) |
-| **Rúbrica de Explicabilidad (0-5)** | $3.68 / 5.0$ | **$4.20 / 5.0$** | $4.18 / 5.0$ |
-| **TTFT Fase Prefill Promedio (ms)** | **$83,805.2$ ms** (~83.8 s) | $162,629.0$ ms (~162.6 s) | $190,279.2$ ms (~190.3 s) |
-| **Velocidad de Decodificación (tok/s)** | **$4.7$ tok/s** | $3.6$ tok/s | $3.4$ tok/s |
-| **Latencia Total Mediana ($p_{50}$)** | **$164,035.3$ ms** (~2.73 min) | $350,035.8$ ms (~5.83 min) | $369,214.5$ ms (~6.15 min) |
-| **Latencia Percentil 95 ($p_{95}$)** | **$367,164.2$ ms** (~6.12 min) | $834,174.4$ ms (~13.90 min) | $672,678.7$ ms (~11.21 min) |
+| **Precisión Diagnóstica** | 63.0% (34/54) | 85.2% (46/54) | **88.9%** (48/54) |
+| **Acierto Parcial Promedio** | $0.555$ | **$0.805$** | $0.797$ |
+| **Aislamiento de Componente** | 46.3% (25/54) | **74.1%** (40/54) | 61.1% (33/54) |
+| **Tasa Sustentada en Evidencia** | 92.6% (50/54) | **96.3%** (52/54) | **96.3%** (52/54) |
+| **Rúbrica de Explicabilidad (0-5)** | $3.83 / 5.0$ | **$4.48 / 5.0$** | $4.41 / 5.0$ |
+| **TTFT Fase Prefill Promedio (ms)** | **$82,190.0$ ms** (~82.2 s) | $161,080.5$ ms (~161.1 s) | $182,836.0$ ms (~182.8 s) |
+| **Velocidad de Decodificación (tok/s)** | **$4.5$ tok/s** | $3.5$ tok/s | $3.4$ tok/s |
+| **Latencia Total Mediana ($p_{50}$)** | **$171,572.7$ ms** (~2.86 min) | $352,490.9$ ms (~5.87 min) | $378,576.0$ ms (~6.31 min) |
+| **Latencia Percentil 95 ($p_{95}$)** | **$259,149.9$ ms** (~4.32 min) | $607,141.2$ ms (~10.12 min) | $586,713.7$ ms (~9.78 min) |
 | **Consumo Declarado de VRAM** | **$2.8$ GB** | $5.5$ GB | $5.9$ GB |
-| **Energía Total Acumulada** | **$0.333$ kWh** | $0.836$ kWh | $0.897$ kWh |
-| **Eficiencia Tok/Wh** | **$129,049.2$ tok/Wh** | $83,229.5$ tok/Wh | $80,669.2$ tok/Wh |
-| **Score Compuesto de Compromiso (Auditoría A3)** | 0.671 (Rango 3 - Edge) | 0.757 (Rango 2 - Balance) | **0.794 (Óptimo / NOC)** |
+| **Energía Total Acumulada** | **$0.328$ kWh** | $0.863$ kWh | $0.911$ kWh |
+| **Eficiencia Tok/Wh** | **$128,401.8$ tok/Wh** | $82,286.7$ tok/Wh | $79,189.3$ tok/Wh |
+| **Score Compuesto de Compromiso (Auditoría A3)** | 0.745 (Rango 3 - Edge) | 0.850 (Rango 2 - Balance) | **0.860 (Óptimo / NOC)** |
 
 ### 4.1. Análisis Correlacional y Significancia Estadística (Tarea 4.1.2)
 - **Correlación de Pearson ($r$) y Spearman ($\rho$):** La velocidad de decodificación guarda una correlación inversa significativa con el tamaño del modelo ($r = -0.6755, \rho = -0.6863, p < 0.0001$). El tiempo al primer token (TTFT), la energía y la latencia total correlacionan fuertemente de forma positiva ($r = +0.5382$, $r = +0.7144$ y $r = +0.6667$, respectivamente).
@@ -108,7 +108,7 @@ La batería de evaluación controlada con 3 modelos × 18 escenarios × 3 semill
 ## 5. Conclusiones y Selección de la Configuración de Mejor Compromiso
 
 1. **Cumplimiento Integral de Objetivos:** Se demostró la viabilidad técnica y computacional de ejecutar autodiagnóstico agéntico en Capa 7 con modelos de lenguaje ligeros de pesos abiertos, garantizando cero fuga de información y reproducibilidad absoluta.
-2. **Mejor Compromiso Global (NOC / Operaciones Centrales):** **GLM-4-9B-Chat (Q4_K_M)** alcanza el mayor score de compromiso global (**0.794**), liderando con un **79.6%** de precisión diagnóstica, 4.18 / 5.0 en rúbrica, 96.3% de respaldo en evidencia empírica y 5.9 GB VRAM declarada.
+2. **Mejor Compromiso Global (NOC / Operaciones Centrales):** **GLM-4-9B-Chat (Q4_K_M)** alcanza el mayor score de compromiso global (**0.860**), liderando con un **88.9%** de precisión diagnóstica, 4.41 / 5.0 en rúbrica, 96.3% de respaldo en evidencia empírica y 5.9 GB VRAM declarada.
 3. **Configuración de Razonamiento CoT:** **Qwen3-8B (Q4_K_M)** se consolida como la segunda opción con score de **0.850**, liderando el aislamiento de componentes (**74.1%**) y la mayor rúbrica de explicabilidad (**4.48 / 5.0**).
 4. **Máxima Eficiencia y Selección para Borde (Edge / Triaje Rápido):** **Phi-4-mini-instruct (Q4_K_M)** obtiene un score de **0.745**. Con 2.8 GB VRAM, TTFT de 82.2 s y el menor consumo de energía (0.328 kWh), resulta idóneo para estaciones portátiles o nodos remotos.
 5. **Declaración Formal de Desviaciones y Trazabilidad MLOps:** Se formalizan como adaptaciones metodológicas: $R = 1$ con 3 semillas fijadas deterministas ($N=162$), timeout de inferencia ampliado a 900 s por ejecución en CPU host (158/162 corridas > 120 s), exclusión de la VRAM declarada del score de compromiso, inferencia de las 135 corridas simuladas sin repositorio git (`git_commit_hash = "desconocido"`), 27 corridas emuladas bajo commit de ejecución $X$ (`ca6e7fd`, `git_dirty = False`), recalificación normativa completa de las 162 filas bajo commit $Y$ (`4a4ef77`), y hash inmutable del evaluador normativo único `1f8c1a7e3a9d`.
