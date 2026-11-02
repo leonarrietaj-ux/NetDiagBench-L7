@@ -174,6 +174,60 @@ def generate_html_benchmark_report(
             --text-dim: #334155;
             --border: #cbd5e1;
             --border-solid: #cbd5e1;
+            --inst-gray: #334155;
+        }}
+        .normative-card {{
+            background: rgba(14, 27, 46, 0.85);
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: #cbd5e1;
+        }}
+        .normative-card h3 {{
+            margin-top: 0;
+            color: #38bdf8;
+            font-size: 1.1rem;
+            border: none;
+            padding: 0;
+            font-weight: 700;
+        }}
+        .normative-card p, .normative-card li {{
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            line-height: 1.7;
+        }}
+        .normative-card strong {{
+            color: #ffffff;
+        }}
+        .normative-card code {{
+            background: rgba(0, 0, 0, 0.4);
+            color: #7dd3fc;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }}
+        [data-theme="light"] .normative-card {{
+            background: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: 0 1px 3px rgba(0, 51, 102, 0.06) !important;
+            color: #1e293b !important;
+        }}
+        [data-theme="light"] .normative-card h3 {{
+            color: #003366 !important;
+        }}
+        [data-theme="light"] .normative-card p, [data-theme="light"] .normative-card li {{
+            color: #334155 !important;
+        }}
+        [data-theme="light"] .normative-card strong {{
+            color: #0f172a !important;
+        }}
+        [data-theme="light"] .normative-card code {{
+            background: #e0f2fe !important;
+            color: #0369a1 !important;
+            border: 1px solid #bae6fd !important;
+        }}
+        [data-theme="light"] .section-subtext {{
+            color: #334155 !important;
         }}
         [data-theme="light"] header {{
             background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
@@ -465,27 +519,27 @@ def generate_html_benchmark_report(
         <!-- 5. VALIDACIÓN METODOLÓGICA: CRITERIOS NORMATIVOS OFICIALES -->
         <section class="card">
             <h2>5. Validación Normativa: Criterios Derivados de Estándares IETF (RFC 1035 / RFC 9110 / RFC 8446)</h2>
-            <p style="color: var(--inst-gray); font-size: 0.9rem; margin-bottom: 1.25rem;">
+            <p class="section-subtext" style="color: var(--inst-gray); font-size: 0.9rem; margin-bottom: 1.25rem; line-height: 1.6;">
                 Evaluación formal determinista sin sesgo empírico ni golden set. Los criterios de aceptación diagnóstica se derivan
                 exclusivamente de especificaciones estándar oficiales (RFC 1035, RFC 9110, RFC 8446, RFC 5280, RFC 6066, Linux tc-netem y BIND9 ARM),
                 versionados mediante resumen criptográfico SHA-256 (<code>configs/evaluator_concepts.yaml</code>).
             </p>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; align-items: start;">
-                <div style="background: rgba(14, 27, 46, 0.6); padding: 1.25rem; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.2);">
-                    <h3 style="margin-top: 0; color: #38bdf8; font-size: 1.1rem; border: none; padding: 0;">Regla de Decisión Normativa Universal</h3>
-                    <p style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.6; margin-top: 0.5rem;">
+                <div class="normative-card">
+                    <h3>Regla de Decisión Normativa Universal</h3>
+                    <p style="margin-top: 0.5rem;">
                         <strong>Condición de Éxito:</strong> <code>is_correct = (nombra &ge; 1 concepto de causa_raiz) &and; (&not;concluye clase vecina) &and; (&not;solo síntoma)</code>
                     </p>
-                    <ul style="list-style: none; padding: 0; margin: 0.75rem 0 0 0; font-size: 0.85rem; line-height: 1.8;">
+                    <ul style="list-style: none; padding: 0; margin: 0.75rem 0 0 0; line-height: 1.8;">
                         <li><strong>Versión del Evaluador:</strong> <span style="font-family: monospace; color: #10b981; font-weight: 700;">{eval_version}</span></li>
                         <li><strong>Total Clases Normativas:</strong> {len(classes_dict)} clases de falla auditadas</li>
-                        <li><strong>Normalización Lingüística:</strong> Minúsculas, sin tildes, delimitadores de palabra completa (<code>...</code>)</li>
+                        <li><strong>Normalización Lingüística:</strong> Minúsculas, sin tildes, delimitadores de palabra completa (<code>\b...\b</code>)</li>
                         <li><strong>Idiomas Soportados:</strong> Español e Inglés con igual equivalencia técnica</li>
                     </ul>
                 </div>
-                <div style="background: rgba(14, 27, 46, 0.6); padding: 1.25rem; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.2);">
-                    <h3 style="margin-top: 0; color: #38bdf8; font-size: 1.1rem; border: none; padding: 0;">Fuentes Estándar de Referencia</h3>
-                    <ul style="list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0 0 0; font-size: 0.85rem; line-height: 1.8; color: #cbd5e1;">
+                <div class="normative-card">
+                    <h3>Fuentes Estándar de Referencia</h3>
+                    <ul style="list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0 0 0; line-height: 1.8;">
                         <li><strong>DNS:</strong> RFC 1034, RFC 1035 (RCODE 2/3/5, TC-bit), RFC 2308, RFC 6891, BIND9 ARM §6.2</li>
                         <li><strong>HTTP:</strong> RFC 9110 (403/500/502/503/504), RFC 9112, RFC 6585 (429 Rate Limiting)</li>
                         <li><strong>TLS:</strong> RFC 8446 (Handshake/Cipher), RFC 5280 (notAfter/Chain), RFC 6066 (SNI)</li>

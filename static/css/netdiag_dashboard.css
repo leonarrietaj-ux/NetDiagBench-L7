@@ -1851,19 +1851,22 @@
             color: #475569 !important;
         }
         [data-theme="light"] .suite-run-header {
-            background: linear-gradient(135deg, #f8fafc 0%, #eef2f6 100%) !important;
+            background: #ffffff !important;
             border-color: #cbd5e1 !important;
             color: #1e293b !important;
-            box-shadow: 0 4px 12px rgba(0, 51, 102, 0.05) !important;
+            box-shadow: 0 4px 14px rgba(0, 51, 102, 0.08) !important;
         }
         [data-theme="light"] .suite-run-header .text-white {
             color: #003366 !important;
+            font-weight: 800 !important;
         }
         [data-theme="light"] .suite-run-header .text-slate-400 {
-            color: #475569 !important;
+            color: #334155 !important;
+            font-weight: 600 !important;
         }
         [data-theme="light"] .suite-run-header .text-slate-200 {
             color: #0f172a !important;
+            font-weight: 700 !important;
         }
         [data-theme="light"] .suite-run-header strong.text-sky-300 {
             color: #0284c7 !important;

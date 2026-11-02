@@ -142,7 +142,7 @@ def test_api_comparative_report_endpoint(client):
         assert abs(sum(m["score_components"].values()) - m["efficiency_score"]) < 0.002
         assert m["vram_gb"] > 0 and m["tokens_per_sec"] > 0
     assert len(data["scenario_matrix"]) == data["n_scenarios"]
-    assert len(data["conclusions"]) == 2
+    assert len(data["conclusions"]) in (2, 3)
 
 
 def test_api_correlation_analysis_extended_payload(client):

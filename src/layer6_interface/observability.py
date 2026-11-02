@@ -20,6 +20,8 @@ import json
 
 import os
 
+import psutil
+
 import random
 
 import re
@@ -3292,92 +3294,33 @@ async def generate_langgraph_sse_events(
 
 
 
-        # Ejecutar corrida individual mediante el arnés central (Requisito 1: única inferencia)
+        # ── EJECUCIÓN PROGRESIVA POR ETAPAS CON STREAMING SSE EN TIEMPO REAL ──
+        process = psutil.Process()
+        cpu_start = psutil.cpu_percent(interval=None)
+        mem_start = process.memory_info().rss / (1024 * 1024)
+
+        # Capa 1 (Laboratorio), Capa 2 (Drain3 Ingesta) y Capa 3 (RAG Normativa) en sub-segundos (< 100ms)
         try:
-            res_contract, details = await asyncio.to_thread(
-                suite_harness._execute_single_trial,
-                model_id=model_id,
-                scenario=sc,
-                seed=seed,
-                rep_index=1,
-                cancel_check=lambda: _get_cancel_event().is_set() or not _suite_active_flag,
-                return_details=True,
+            sc_real, raw_logs, raw_tel, ventana, rag_ctx, exec_mode = (
+                suite_harness.prepare_trial_telemetry(sc.scenario_id, seed=seed)
             )
         except Exception as e:
-            err_msg = str(e)
-            is_vram = "memory" in err_msg.lower() or "vram" in err_msg.lower() or "cuda" in err_msg.lower() or "alloc" in err_msg.lower()
-            vram_badge = '<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold">ALERTA VRAM / OOM</span>' if is_vram else ''
-            remediation_tip = "Sugerencia: Cierra otras aplicaciones que consuman VRAM o prueba con un modelo más liviano como phi-4-mini (3.8B)." if is_vram else "Sugerencia: Verifica que el servicio de Ollama esté ejecutándose en http://127.0.0.1:11434."
-            logger.error(f"Error en inferencia para {sc.scenario_id} con {model_id}: {err_msg}")
+            logger.error(f"Error preparando telemetría para {sc.scenario_id}: {e}")
             yield {
                 "event": "message",
                 "data": f"""
                 <div class="my-4 p-5 rounded-xl bg-red-950/80 border-2 border-red-500 text-red-200 text-xs shadow-2xl animate-fadeIn">
-                    <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
-                        <div class="flex items-center gap-2 font-bold text-red-300">
-                            <svg class="w-5 h-5 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                            <span>Fallo en Ejecución de Inferencia Local ({model_id})</span>
-                        </div>
-                        {vram_badge}
-                    </div>
-                    <p class="font-mono text-xs text-red-200 leading-relaxed bg-black/50 p-3 rounded-lg border border-red-500/30 mb-2.5 break-all">{html.escape(err_msg)}</p>
-                    <p class="text-[11px] text-red-300 italic">{remediation_tip}</p>
+                    <div class="font-bold text-red-300 mb-2">Error en Inicialización de Telemetría ({sc.scenario_id})</div>
+                    <p class="font-mono text-xs text-red-200">{html.escape(str(e))}</p>
                 </div>
                 """
             }
-            yield {
-                "event": "stream-complete",
-                "data": ""
-            }
+            yield {"event": "stream-complete", "data": ""}
             return
 
-        # Comprobar desconexión del cliente tras la inferencia
-        if request and await request.is_disconnected():
-            logger.info(f"[SSE] Cliente desconectado tras inferencia en {sc.scenario_id}. Descartando emisión.")
-            break
-
-        if _get_cancel_event().is_set() or not _suite_active_flag:
-            current_index = idx
-            if run_id:
-                suite_store.mark_paused(run_id)
-            if current_index < total_cases:
-                yield {
-                    "event": "message",
-                    "data": f"""
-                    <script>
-                        window.currentSuiteRunId = "{run_id}";
-                        window.lastCompletedScenarioIndex = {current_index};
-                        window.dispatchEvent(new CustomEvent('suite-paused', {{ detail: {{ index: {current_index}, run_id: "{run_id}" }} }}));
-                    </script>
-                    """
-                }
-            yield {
-                "event": "stream-complete",
-                "data": ""
-            }
-            break
-
-        sc_real = details["sc"]
-        raw_logs = details["raw_logs"]
-        raw_tel = details["raw_tel"]
-        ventana = details["ventana"]
-        rag_ctx = details["contexto_rag"]
-        traza = details["traza"]
-        diag = details["diag"]
-        inf_resp = details["inf_resp"]
         gt = sc.ground_truth
 
-        # Métricas evaluadas
-        is_rc_correct = res_contract.is_root_cause_correct
-        is_comp_correct = res_contract.is_component_correct
-        partial_score = res_contract.partial_match_score
-        rubric_val = res_contract.rubric_score
-        ttft_val = res_contract.ttft_ms
-        tok_val = res_contract.tokens_per_sec
-        vram_val = res_contract.peak_vram_gb
-        lat_val = res_contract.total_time_ms
-
-        # Nodo 1: Ingesta de Telemetría Drain3
+        # ── ETAPA 1: INGESTA DE TELEMETRÍA DRAIN3 (Emisión inmediata < 50ms) ──
         telemetry_payload_dict = {
             "pipeline_stage": "layer2_ingest_telemetry",
             "scenario_id": sc.scenario_id,
@@ -3412,7 +3355,7 @@ async def generate_langgraph_sse_events(
         }
         await asyncio.sleep(0.05)
 
-        # Nodo 2: Recuperación RAG Normativa
+        # ── ETAPA 2: RECUPERACIÓN RAG NORMATIVA IETF (Emisión inmediata < 100ms) ──
         if sc.category == ServiceCategory.DNS:
             rfc_standard = "RFC 1035 (Domain Names - Spec)"
         elif sc.category == ServiceCategory.TLS:
@@ -3452,7 +3395,154 @@ async def generate_langgraph_sse_events(
         }
         await asyncio.sleep(0.05)
 
-        # Nodo 3: Formulación de Hipótesis y Razonamiento CoT
+        # ── ETAPA 3: INICIO DE INFERENCIA SLM LOCAL (Tarjeta de actividad y keep-alives) ──
+        cot_interim_id = f"cot-node-{sc.scenario_id}-{int(time.time()*1000)}"
+        card_cot_interim = f"""
+        <div id="{cot_interim_id}" class="relative pl-8 pb-5 transition-all duration-300 animate-fadeIn" data-node="formulate_hypothesis">
+            <div class="absolute -left-[11px] top-1.5 w-6 h-6 rounded-full border border-purple-500/50 bg-[#0e1b2e] flex items-center justify-center shadow-md shadow-purple-900/30">
+                <svg class="w-3.5 h-3.5 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z"/></svg>
+            </div>
+            <div class="bg-[#0e1b2e] border border-purple-500/60 rounded-xl p-4 shadow-lg">
+                <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-100 flex items-center gap-1.5">🧠 Razonamiento del Agente SLM</span>
+                        <span class="font-mono text-[10px] text-purple-300 px-1.5 py-0.5 rounded bg-purple-950/60 border border-purple-800/40 font-semibold">[formulate_hypothesis]</span>
+                    </div>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold border bg-purple-900/40 text-purple-300 border-purple-500/30 animate-pulse">INFERENCIA EN CURSO</span>
+                </div>
+                <p class="text-xs text-slate-200 leading-relaxed font-sans mb-3">
+                    El modelo local <strong>{model_id}</strong> (Seed {seed}) está procesando la telemetría y contrastando contra especificaciones RFC para sintetizar la causa raíz técnica...
+                </p>
+                <div class="flex items-center gap-2 text-[11px] font-mono text-purple-300 bg-purple-950/40 p-2.5 rounded-lg border border-purple-900/40">
+                    <svg class="animate-spin h-3.5 w-3.5 text-purple-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                    <span id="{cot_interim_id}-timer">Inferencia activa en hardware local... (0s)</span>
+                </div>
+            </div>
+        </div>
+        """
+        yield {
+            "event": "message",
+            "data": card_cot_interim,
+        }
+        await asyncio.sleep(0.05)
+
+        # Lanzar la inferencia en background thread con monitoreo y heartbeats cada 2s
+        inference_task = asyncio.create_task(
+            asyncio.to_thread(
+                suite_harness.execute_trial_inference,
+                sc=sc_real,
+                ventana=ventana,
+                contexto_rag=rag_ctx,
+                model_id=model_id,
+                seed=seed,
+                cancel_check=lambda: _get_cancel_event().is_set() or not _suite_active_flag,
+                exec_mode=exec_mode,
+            )
+        )
+
+        elapsed_sec = 0
+        while not inference_task.done():
+            await asyncio.sleep(2.0)
+            elapsed_sec += 2
+            if request and await request.is_disconnected():
+                logger.info(f"[SSE] Cliente desconectado durante inferencia en {sc.scenario_id}.")
+                break
+            if _get_cancel_event().is_set() or not _suite_active_flag:
+                break
+            # Emitir heartbeat SSE y actualizar el contador de segundos en vivo
+            yield {
+                "event": "message",
+                "data": f"""<script>(function(){{ const el = document.getElementById('{cot_interim_id}-timer'); if (el) el.textContent = 'Inferencia activa en hardware local... ({elapsed_sec}s transcurridos)'; }})();</script>"""
+            }
+
+        if _get_cancel_event().is_set() or not _suite_active_flag:
+            current_index = idx
+            if run_id:
+                suite_store.mark_paused(run_id)
+            if current_index < total_cases:
+                yield {
+                    "event": "message",
+                    "data": f"""
+                    <script>
+                        window.currentSuiteRunId = "{run_id}";
+                        window.lastCompletedScenarioIndex = {current_index};
+                        window.dispatchEvent(new CustomEvent('suite-paused', {{ detail: {{ index: {current_index}, run_id: "{run_id}" }} }}));
+                    </script>
+                    """
+                }
+            yield {
+                "event": "stream-complete",
+                "data": ""
+            }
+            break
+
+        try:
+            traza, diag, inf_resp = await inference_task
+        except Exception as e:
+            err_msg = str(e)
+            is_vram = "memory" in err_msg.lower() or "vram" in err_msg.lower() or "cuda" in err_msg.lower() or "alloc" in err_msg.lower()
+            vram_badge = '<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold">ALERTA VRAM / OOM</span>' if is_vram else ''
+            remediation_tip = "Sugerencia: Cierra otras aplicaciones que consuman VRAM o prueba con un modelo más liviano como phi-4-mini (3.8B)." if is_vram else "Sugerencia: Verifica que el servicio de Ollama esté ejecutándose en http://127.0.0.1:11434."
+            logger.error(f"Error en inferencia para {sc.scenario_id} con {model_id}: {err_msg}")
+            yield {
+                "event": "message",
+                "data": f"""
+                <div class="my-4 p-5 rounded-xl bg-red-950/80 border-2 border-red-500 text-red-200 text-xs shadow-2xl animate-fadeIn">
+                    <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+                        <div class="flex items-center gap-2 font-bold text-red-300">
+                            <svg class="w-5 h-5 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <span>Fallo en Ejecución de Inferencia Local ({model_id})</span>
+                        </div>
+                        {vram_badge}
+                    </div>
+                    <p class="font-mono text-xs text-red-200 leading-relaxed bg-black/50 p-3 rounded-lg border border-red-500/30 mb-2.5 break-all">{html.escape(err_msg)}</p>
+                    <p class="text-[11px] text-red-300 italic">{remediation_tip}</p>
+                </div>
+                """
+            }
+            yield {
+                "event": "stream-complete",
+                "data": ""
+            }
+            return
+
+        # Comprobar desconexión del cliente tras la inferencia
+        if request and await request.is_disconnected():
+            logger.info(f"[SSE] Cliente desconectado tras inferencia en {sc.scenario_id}. Descartando emisión.")
+            break
+
+        # Finalizar evaluación determinista unificada (harness central)
+        res_contract, details = suite_harness.finalize_trial_evaluation(
+            scenario=sc,
+            model_id=model_id,
+            seed=seed,
+            rep_index=1,
+            exec_mode=exec_mode,
+            sc=sc_real,
+            raw_logs=raw_logs,
+            raw_tel=raw_tel,
+            ventana=ventana,
+            contexto=rag_ctx,
+            traza=traza,
+            diag=diag,
+            inf_resp=inf_resp,
+            cpu_start=cpu_start,
+            mem_start=mem_start,
+            process=process,
+            return_details=True,
+        )
+
+        # Métricas evaluadas
+        is_rc_correct = res_contract.is_root_cause_correct
+        is_comp_correct = res_contract.is_component_correct
+        partial_score = res_contract.partial_match_score
+        rubric_val = res_contract.rubric_score
+        ttft_val = res_contract.ttft_ms
+        tok_val = res_contract.tokens_per_sec
+        vram_val = res_contract.peak_vram_gb
+        lat_val = res_contract.total_time_ms
+
+        # Reemplazar la tarjeta interim de CoT con la tarjeta definitiva del modelo
         card_hypo = _render_hypothesis_node(
             node_name="formulate_hypothesis",
             model_id=model_id,
@@ -3463,11 +3553,11 @@ async def generate_langgraph_sse_events(
         current_scenario_cards.append(card_hypo)
         yield {
             "event": "message",
-            "data": card_hypo,
+            "data": f"""<div id="{cot_interim_id}" hx-swap-oob="outerHTML">{card_hypo}</div>""",
         }
         await asyncio.sleep(0.05)
 
-        # Nodo 4: Invocación de Herramienta Read-Only
+        # ── ETAPA 4: INVOCACIÓN DE HERRAMIENTA READ-ONLY ──
         if traza.steps:
             first_step = traza.steps[0]
             step_tool_name = first_step.tool_name
@@ -3493,7 +3583,7 @@ async def generate_langgraph_sse_events(
         }
         await asyncio.sleep(0.05)
 
-        # Nodo 5: Evaluación de Evidencia
+        # ── ETAPA 5: EVALUACIÓN DE EVIDENCIA ──
         ev_summary = (
             f"Evidencia obtenida mediante {step_tool_name} valida anomalía en {diag.affected_component} sin efectos secundarios."
             if diag.is_evidence_backed
@@ -3510,7 +3600,7 @@ async def generate_langgraph_sse_events(
         }
         await asyncio.sleep(0.05)
 
-        # Nodo 6: Diagnóstico Final con Veredicto Real del Modelo
+        # ── ETAPA 6: DIAGNÓSTICO FINAL Y VEREDICTO DE CAUSA RAÍZ ──
         card_verdict = _render_final_verdict(
             step_num=6,
             scenario_id=sc.scenario_id,
@@ -3819,7 +3909,9 @@ async def generate_langgraph_sse_events(
         # Regenerar todos los entregables e informes del proyecto automáticamente al completar la suite
 
         try:
-
+            import sys
+            if str(PROJECT_ROOT) not in sys.path:
+                sys.path.insert(0, str(PROJECT_ROOT))
             from scripts.regenerate_reports import regenerate_all_reports
 
             await asyncio.to_thread(regenerate_all_reports)

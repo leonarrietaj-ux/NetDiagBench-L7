@@ -261,30 +261,22 @@ class BenchmarkEvaluatorHarness:
                 logger.warning(f"No se pudo generar el analisis correlacional: {e}")
         return results
 
-    def _execute_single_trial(
+    def prepare_trial_telemetry(
         self,
-        model_id: str,
-        scenario: EscenarioLabContract,
+        scenario_id: str,
         seed: int,
-        rep_index: int,
-        cancel_check: Any = None,
-        return_details: bool = False,
-    ) -> ResultadoEvaluacionContract | tuple[ResultadoEvaluacionContract, dict[str, Any]]:
-        """Ejecuta una corrida individual registrando métricas y consumo."""
-        # Medición de estado basal
-        process = psutil.Process()
-        cpu_start = psutil.cpu_percent(interval=None)
-        mem_start = process.memory_info().rss / (1024 * 1024)
-
-        # Modo de ejecución configurado (por defecto sintetico_determinista, o emulado para los escenarios oficiales)
-        exec_mode = "sintetico_determinista"
-        if not getattr(self.inference_engine, "force_simulation", False):
-            if hasattr(self.config, "benchmark") and hasattr(self.config.benchmark, "get_execution_mode"):
-                exec_mode = self.config.benchmark.get_execution_mode(scenario.scenario_id)
+        exec_mode: str | None = None,
+    ) -> tuple[EscenarioLabContract, list[str], Any, VentanaLogContract, ContextoRAGContract, str]:
+        """Prepara Capa 1 (Laboratorio), Capa 2 (Pipeline Ingesta) y Capa 3 (RAG) en sub-segundos."""
+        if exec_mode is None:
+            exec_mode = "sintetico_determinista"
+            if not getattr(self.inference_engine, "force_simulation", False):
+                if hasattr(self.config, "benchmark") and hasattr(self.config.benchmark, "get_execution_mode"):
+                    exec_mode = self.config.benchmark.get_execution_mode(scenario_id)
 
         # 1. Capa 1: Laboratorio
         sc, raw_logs, raw_tel = self.lab_runner.execute_scenario(
-            scenario.scenario_id, seed=seed, execution_mode=exec_mode
+            scenario_id, seed=seed, execution_mode=exec_mode
         )
 
         # 2. Capa 2: Pipeline Ingesta
@@ -295,17 +287,52 @@ class BenchmarkEvaluatorHarness:
         query_str = f"{sc.category.value} {observed_logs_sample}".strip()
         contexto = self.rag.query(query_str, top_k=2)
 
-        # 4 y 5. Capa 4 e Inferencia y Capa 5 Orquestación
-        traza, diag, inf_resp = self.orchestrator.run_diagnosis(
+        return sc, raw_logs, raw_tel, ventana, contexto, exec_mode
+
+    def execute_trial_inference(
+        self,
+        sc: EscenarioLabContract,
+        ventana: VentanaLogContract,
+        contexto_rag: ContextoRAGContract,
+        model_id: str,
+        seed: int,
+        cancel_check: Any = None,
+        exec_mode: str = "sintetico_determinista",
+    ) -> tuple[TrazaOrquestacionContract, DiagnosticoFinalContract, RespuestaInferenciaContract]:
+        """Ejecuta Capa 4 (Inferencia Local Ollama) y Capa 5 (Orquestación ReAct/CoT)."""
+        return self.orchestrator.run_diagnosis(
             scenario=sc,
             ventana=ventana,
-            contexto_rag=contexto,
+            contexto_rag=contexto_rag,
             model_id=model_id,
             seed=seed,
             cancel_check=cancel_check,
             execution_mode=exec_mode
         )
 
+    def finalize_trial_evaluation(
+        self,
+        scenario: EscenarioLabContract,
+        model_id: str,
+        seed: int,
+        rep_index: int,
+        exec_mode: str,
+        sc: EscenarioLabContract,
+        raw_logs: list[str],
+        raw_tel: Any,
+        ventana: VentanaLogContract,
+        contexto: ContextoRAGContract,
+        traza: TrazaOrquestacionContract,
+        diag: DiagnosticoFinalContract,
+        inf_resp: RespuestaInferenciaContract,
+        cpu_start: float,
+        mem_start: float,
+        process: Any = None,
+        return_details: bool = False,
+    ) -> ResultadoEvaluacionContract | tuple[ResultadoEvaluacionContract, dict[str, Any]]:
+        """Realiza la evaluación determinista de exactitud, métricas y rúbrica para una corrida."""
+        if process is None:
+            process = psutil.Process()
         # Telemetría defensiva
         tel = getattr(inf_resp, "telemetry", None)
         ttft_val = getattr(tel, "time_to_first_token_ms", None) if tel else None
@@ -485,6 +512,53 @@ class BenchmarkEvaluatorHarness:
         if return_details:
             return res_contract, details
         return res_contract
+
+    def _execute_single_trial(
+        self,
+        model_id: str,
+        scenario: EscenarioLabContract,
+        seed: int,
+        rep_index: int,
+        cancel_check: Any = None,
+        return_details: bool = False,
+    ) -> ResultadoEvaluacionContract | tuple[ResultadoEvaluacionContract, dict[str, Any]]:
+        """Ejecuta una corrida individual registrando métricas y consumo."""
+        # Medición de estado basal
+        process = psutil.Process()
+        cpu_start = psutil.cpu_percent(interval=None)
+        mem_start = process.memory_info().rss / (1024 * 1024)
+
+        sc, raw_logs, raw_tel, ventana, contexto, exec_mode = self.prepare_trial_telemetry(
+            scenario.scenario_id, seed=seed
+        )
+        traza, diag, inf_resp = self.execute_trial_inference(
+            sc=sc,
+            ventana=ventana,
+            contexto_rag=contexto,
+            model_id=model_id,
+            seed=seed,
+            cancel_check=cancel_check,
+            exec_mode=exec_mode
+        )
+        return self.finalize_trial_evaluation(
+            scenario=scenario,
+            model_id=model_id,
+            seed=seed,
+            rep_index=rep_index,
+            exec_mode=exec_mode,
+            sc=sc,
+            raw_logs=raw_logs,
+            raw_tel=raw_tel,
+            ventana=ventana,
+            contexto=contexto,
+            traza=traza,
+            diag=diag,
+            inf_resp=inf_resp,
+            cpu_start=cpu_start,
+            mem_start=mem_start,
+            process=process,
+            return_details=return_details,
+        )
 
     def generate_summary_report(
         self,

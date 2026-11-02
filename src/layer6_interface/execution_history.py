@@ -448,8 +448,14 @@ def render_execution_detail_partial(exec_id: str, data: dict[str, Any]) -> str:
                     <span class="px-2 py-0.5 rounded bg-[#003366] text-sky-200 text-[10px] border border-sky-400/40 font-mono font-bold">{html.escape(exec_id)}</span>
                     {status_banner}
                 </div>
-                <div class="text-[11px] text-slate-400 font-mono mt-1">
-                    Ejecutado a las <strong class="text-slate-200">{ts}</strong> &bull; Modelo: <strong class="text-white font-sans">{model}</strong> &bull; Seed: <strong class="text-sky-300">{seed}</strong> &bull; Escenario: <strong class="text-white">{sc_id}</strong>
+                <div class="text-xs text-slate-600 dark:text-slate-300 font-sans mt-1.5 flex items-center gap-2 flex-wrap">
+                    <span>Ejecutado a las <strong class="text-slate-900 dark:text-slate-100 font-bold font-mono">{ts}</strong></span>
+                    <span class="text-slate-400">&bull;</span>
+                    <span>Modelo: <strong class="text-slate-900 dark:text-white font-bold">{model}</strong></span>
+                    <span class="text-slate-400">&bull;</span>
+                    <span>Seed: <strong class="text-slate-900 dark:text-amber-400 font-bold font-mono">{seed}</strong></span>
+                    <span class="text-slate-400">&bull;</span>
+                    <span>Escenario: <strong class="text-[#003366] dark:text-emerald-400 font-bold font-mono">{sc_id}</strong></span>
                 </div>
             </div>
         </div>
