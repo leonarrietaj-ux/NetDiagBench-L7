@@ -307,19 +307,19 @@
             <div class="grid-4" style="margin-bottom: 16px;">
                 <div class="card" style="text-align: center;">
                     <div class="metric-big">88.9%</div>
-                    <div class="metric-label">Precisión Diagnóstica (Qwen3)</div>
+                    <div class="metric-label">Precisión Diagnóstica (GLM-4)</div>
                 </div>
                 <div class="card" style="text-align: center;">
-                    <div class="metric-big">88.9%</div>
-                    <div class="metric-label">Tasa con Evidencia (Qwen3)</div>
+                    <div class="metric-big">96.3%</div>
+                    <div class="metric-label">Tasa con Evidencia Activa</div>
                 </div>
                 <div class="card" style="text-align: center;">
-                    <div class="metric-big">4.41 / 5.0</div>
-                    <div class="metric-label">Rúbrica de Calidad Explicativa</div>
+                    <div class="metric-big">4.48 / 5.0</div>
+                    <div class="metric-label">Rúbrica Explicativa (Qwen3)</div>
                 </div>
                 <div class="card" style="text-align: center;">
-                    <div class="metric-big">&kappa; = 0.892</div>
-                    <div class="metric-label">Concordancia Inter-Evaluador</div>
+                    <div class="metric-big">0.860</div>
+                    <div class="metric-label">Score Compuesto (#1 GLM-4)</div>
                 </div>
             </div>
             <table>
@@ -331,36 +331,36 @@
                         <th>Latencia p50</th>
                         <th>Latencia p95</th>
                         <th>VRAM Pico</th>
-                        <th>Energía Acumulada</th>
+                        <th>Energía Total</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td><strong>Phi-4-mini-instruct</strong> (3.8B)</td>
-                        <td style="color: var(--success); font-weight: bold;">84.4 &plusmn; 6.1 s</td>
-                        <td style="color: var(--success); font-weight: bold;">4.44 &plusmn; 0.30 tok/s</td>
-                        <td style="color: var(--success); font-weight: bold;">177.2 s</td>
-                        <td>241.0 s</td>
+                        <td style="color: var(--success); font-weight: bold;">83.0 s</td>
+                        <td style="color: var(--success); font-weight: bold;">4.51 tok/s</td>
+                        <td style="color: var(--success); font-weight: bold;">172.4 s</td>
+                        <td>264.7 s</td>
                         <td style="color: var(--success); font-weight: bold;">2.8 GB</td>
-                        <td style="color: var(--success); font-weight: bold;">0.343 kWh</td>
+                        <td style="color: var(--success); font-weight: bold;">0.330 kWh</td>
                     </tr>
                     <tr>
                         <td><strong>Qwen3-8B</strong> (8.2B)</td>
-                        <td>154.9 &plusmn; 10.1 s</td>
-                        <td>3.58 &plusmn; 0.12 tok/s</td>
-                        <td>351.5 s</td>
-                        <td>416.4 s</td>
+                        <td>161.5 s</td>
+                        <td>3.49 tok/s</td>
+                        <td>353.1 s</td>
+                        <td>637.4 s</td>
                         <td>5.5 GB</td>
-                        <td>0.796 kWh</td>
+                        <td>0.862 kWh</td>
                     </tr>
                     <tr>
                         <td><strong>GLM-4-9B-Chat</strong> (9.0B)</td>
-                        <td>180.4 &plusmn; 13.1 s</td>
-                        <td>3.07 &plusmn; 0.08 tok/s</td>
-                        <td>407.1 s</td>
-                        <td>476.9 s</td>
+                        <td>182.8 s</td>
+                        <td>3.36 tok/s</td>
+                        <td>379.2 s</td>
+                        <td>609.1 s</td>
                         <td>5.9 GB</td>
-                        <td>0.940 kWh</td>
+                        <td>0.911 kWh</td>
                     </tr>
                 </tbody>
             </table>
@@ -377,25 +377,26 @@
                             <tr><th>Métrica vs. Parámetros</th><th>Pearson r</th><th>Spearman &rho;</th><th>p-valor</th></tr>
                         </thead>
                         <tbody>
-                            <tr><td><strong>Velocidad (tok/s)</strong></td><td style="color: var(--danger);">-0.9227</td><td>-0.9369</td><td>&lt; 0.001</td></tr>
-                            <tr><td><strong>TTFT (ms)</strong></td><td style="color: var(--warning);">+0.9641</td><td>+0.9166</td><td>&lt; 0.001</td></tr>
-                            <tr><td><strong>Consumo Energético</strong></td><td>+0.9403</td><td>+0.8748</td><td>&lt; 0.001</td></tr>
-                            <tr><td><strong>Latencia Total</strong></td><td>+0.9228</td><td>+0.8625</td><td>&lt; 0.001</td></tr>
+                            <tr><td><strong>Velocidad (tok/s)</strong></td><td style="color: var(--danger);">-0.7039</td><td>-0.6296</td><td>&lt; 0.0001</td></tr>
+                            <tr><td><strong>TTFT (ms)</strong></td><td style="color: var(--warning);">+0.7854</td><td>+0.8342</td><td>&lt; 0.0001</td></tr>
+                            <tr><td><strong>Consumo Energético</strong></td><td>+0.8138</td><td>+0.7816</td><td>&lt; 0.0001</td></tr>
+                            <tr><td><strong>Latencia Total</strong></td><td>+0.8015</td><td>+0.7661</td><td>&lt; 0.0001</td></tr>
                         </tbody>
                     </table>
                     <p style="font-size: 0.82rem; color: var(--text-dim); margin-top: 8px;">
-                        <em>Hallazgo:</em> Relación inversa casi perfecta entre escala paramétrica y velocidad de decodificación.
+                        <em>Hallazgo:</em> Relación inversa estadísticamente significativa entre escala paramétrica y velocidad de decodificación en CPU.
                     </p>
                 </div>
                 <div class="card">
                     <h4>Pruebas de Significancia e Intervalos de Confianza</h4>
                     <ul>
-                        <li><strong>Kruskal-Wallis:</strong> Diferencias altamente significativas (H &gt; 122, <strong>p &lt; 0.0001</strong>) en todas las métricas de rendimiento físico (N = 162).</li>
+                        <li><strong>Kruskal-Wallis:</strong> Diferencias altamente significativas (H &gt; 66, <strong>p &lt; 0.0001</strong>) en todas las métricas de rendimiento físico (N = 162).</li>
                         <li><strong>Tamaño del Efecto (d de Cohen):</strong>
-                            <br>&bull; GLM-4 vs. Phi-4 en Velocidad: <strong>d = -6.30</strong> (Efecto Grande).
-                            <br>&bull; GLM-4 vs. Phi-4 en TTFT: <strong>d = 9.41</strong> (Efecto Grande).
+                            <br>&bull; GLM-4 vs. Phi-4 en Velocidad: <strong>d = -2.34</strong> (Efecto Grande).
+                            <br>&bull; GLM-4 vs. Phi-4 en TTFT: <strong>d = 3.30</strong> (Efecto Grande).
+                            <br>&bull; GLM-4 vs. Phi-4 en Latencia: <strong>d = 3.51</strong> (Efecto Grande).
                         </li>
-                        <li><strong>Bootstrap CI 95% (B=1000):</strong> Intervalos disyuntos entre modelos, confirmando perfiles estadísticos irrepetibles por azar.</li>
+                        <li><strong>Bootstrap CI 95% (B=1000):</strong> Intervalos disyuntos de latencia entre Phi-4 (167-188 s) y 8B/9B (364-427 s).</li>
                     </ul>
                 </div>
             </div>
@@ -407,27 +408,27 @@
             <div class="grid-2">
                 <div class="card" style="border: 2px solid var(--primary); background: rgba(56,189,248,0.04);">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <h4 style="color: var(--primary);">Configuración de Mejor Compromiso (NOC)</h4>
+                        <h4 style="color: var(--primary);">Configuración de Mejor Compromiso Global (NOC)</h4>
                         <span class="slide-badge" style="background: var(--primary); color: #000; font-weight: bold;">SELECCIÓN PRINCIPAL</span>
                     </div>
-                    <div style="font-size: 1.4rem; font-weight: bold; margin: 10px 0;">Qwen3-8B (Q4_K_M GGUF)</div>
+                    <div style="font-size: 1.4rem; font-weight: bold; margin: 10px 0;">GLM-4-9B-Chat (Q4_K_M GGUF)</div>
                     <ul>
-                        <li><strong>Máxima Precisión:</strong> 88.9% de exactitud diagnóstica y 4.41 / 5.0 en rúbrica explicativa.</li>
-                        <li><strong>Razonamiento Reflexivo:</strong> Modo nativo <code>&lt;thought&gt;</code> que explicita el itinerario lógico antes de dictar sentencia.</li>
-                        <li><strong>Holgura de Memoria:</strong> 5.5 GB de VRAM (31.2% por debajo del límite de 8 GB).</li>
-                        <li><strong>Ranking Multicriterio:</strong> Score de Eficiencia más alto (0.797, Primer Lugar).</li>
+                        <li><strong>Máxima Precisión:</strong> 88.9% de exactitud diagnóstica (48/54) y 4.41 / 5.0 en rúbrica explicativa.</li>
+                        <li><strong>Seguimiento de Esquemas:</strong> Generación JSON rigurosa sin alucinación sintáctica ni desbordamiento.</li>
+                        <li><strong>Presupuesto Viable:</strong> 5.9 GB de VRAM (por debajo del límite de 8 GB).</li>
+                        <li><strong>Ranking Multicriterio:</strong> Score de Eficiencia más alto (0.860, Primer Lugar).</li>
                     </ul>
                 </div>
                 <div class="card" style="border: 2px solid var(--success); background: rgba(52,211,153,0.04);">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <h4 style="color: var(--success);">Configuración de Borde / Alta Velocidad</h4>
-                        <span class="slide-badge" style="background: var(--success); color: #000; font-weight: bold;">SELECCIÓN SECUNDARIA</span>
+                        <h4 style="color: var(--success);">Configuración CoT / Razonamiento Reflexivo</h4>
+                        <span class="slide-badge" style="background: var(--success); color: #000; font-weight: bold;">SELECCIÓN RECOMENDADA</span>
                     </div>
-                    <div style="font-size: 1.4rem; font-weight: bold; margin: 10px 0;">Phi-4-mini-instruct (Q4_K_M GGUF)</div>
+                    <div style="font-size: 1.4rem; font-weight: bold; margin: 10px 0;">Qwen3-8B (Q4_K_M GGUF)</div>
                     <ul>
-                        <li><strong>Ultra Eficiencia:</strong> Solo 2.8 GB VRAM y 84.4 s TTFT (1.8× a 2.1× más rápido).</li>
-                        <li><strong>Consumo Mínimo:</strong> 0.343 kWh acumulados (57% menos energía que Qwen3).</li>
-                        <li><strong>Idóneo para:</strong> Equipos portátiles de campo, dispositivos edge y triaje primario de alta velocidad.</li>
+                        <li><strong>Razonamiento Reflexivo:</strong> Modo nativo <code>&lt;thought&gt;</code> que explicita el análisis paso a paso.</li>
+                        <li><strong>Aislamiento Superior:</strong> 74.1% de exactitud en componente y 4.48 / 5.0 en rúbrica explicativa.</li>
+                        <li><strong>Alta Exactitud:</strong> 85.2% de precisión diagnóstica con score de compromiso de 0.850 (5.5 GB VRAM).</li>
                     </ul>
                 </div>
             </div>

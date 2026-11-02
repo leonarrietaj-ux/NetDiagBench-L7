@@ -12,8 +12,9 @@ Esta guía proporciona las instrucciones exhaustivas para que el jurado evaluado
 
 - **Sistema Operativo:** Windows 10/11 (64-bit) o GNU/Linux (Ubuntu 22.04 / 24.04 LTS).
 - **Python:** Versión ≥ 3.11 (validado en Python 3.14.4).
-- **Memoria RAM:** Mínimo 8 GB (Recomendado 16 GB). Motor RAG de recuperación léxica acotada mediante BM25 (no vectorial, ≤ 0.05 MB RAM).
+- **Memoria RAM:** Mínimo 8 GB (Recomendado 16 GB). Motor RAG de recuperación léxica acotada mediante BM25 (no vectorial, $\le 0.05\text{ MB}$ RAM).
 - **Aceleración Gráfica (Opcional):** Tarjeta gráfica NVIDIA (CUDA) o AMD (ROCm) con 8 GB VRAM. En ausencia de GPU dedicada o de servicio Ollama local, el framework conmuta automáticamente a su simulador determinista de alta fidelidad, garantizando reproducibilidad sin requerir descargas pesadas de pesos GGUF.
+- **Servicio Ollama (Para inferencia local real):** Versión $\ge 0.5$, ejecutando modelos cuantizados a `Q4_K_M` (`glm-4-9b-chat`, `qwen3-8b`, `phi-4-mini-instruct`, o modelos dinámicos registrados).
 
 ---
 
@@ -48,14 +49,25 @@ Para comprobar la integridad de las siete capas arquitectónicas y los contratos
 ```
 
 **Resultado esperado:**
-- 158 pruebas unitarias ejecutadas con **100% de éxito (158 passed)** (+ 2 pruebas de integración en vivo = 160 pruebas).
-- Verificación de contratos, catálogo de 18 escenarios L7, minería Drain3, presupuesto RAG, orquestador de solo lectura, CLI, API web, análisis estadístico bivariado (Spearman/Pearson/Kruskal-Wallis/Bootstrap), exportador de Excel (.xlsx) multioja, generador de PDF (ReportLab) e integridad FAIR del dataset.
+- **225 pruebas unitarias y de integración ejecutadas con 100% de éxito (225 passed)**.
+- Verificación exhaustiva de:
+  1. Contratos Pydantic de entrada/salida y esquema tabular de 42 columnas.
+  2. Catálogo de 18 escenarios de falla L7 (DNS, HTTP/Web, Gateway y TLS).
+  3. Preprocesamiento y minería semántica con Drain3 v0.9.11.
+  4. Presupuesto de memoria RAG ($\le 0.05\text{ MB}$ RAM frente al tope de $0.45\text{ GB}$).
+  5. Orquestación agéntica de solo lectura con persistencia en RAM (LangGraph MemorySaver).
+  6. Extracción estricta del diagnóstico derivada exclusivamente de la respuesta del modelo (cero fuga de verdad terreno).
+  7. Traducción técnica universal al español (`src/core/translator.py`).
+  8. Ingesta dinámica de modelos de Ollama clasificados en `model_group = "adicional"`.
+  9. Interfaz CLI Typer y API web FastAPI con modo de alto contraste claro/oscuro y streaming SSE.
+  10. Suite estadística SciPy (Spearman, Pearson, Kruskal-Wallis, Bootstrap 95%, $d$ de Cohen).
+  11. Exportadores a PDF (ReportLab), Excel multioja (.xlsx) y CSV.
 
 ---
 
 ## 4. Manual de la Interfaz de Línea de Comandos (`benchapp`)
 
-El comando `benchapp` expone 6 subcomandos alineados con los objetivos específicos de la tesis:
+El comando `benchapp` expone subcomandos alineados con los objetivos específicos de la tesis:
 
 ### 4.1. Listar el Catálogo de Escenarios L7
 ```powershell
@@ -67,23 +79,23 @@ Despliega la tabla con los 18 escenarios clasificados por categoría (`DNS`, `HT
 ```powershell
 .venv\Scripts\benchapp.exe list-models
 ```
-Detalla la terna adoptada en el acta E1: `Qwen3-8B`, `GLM-4-9B-Chat` y `Phi-4-mini-instruct`, con su esquema de cuantización `Q4_K_M`, tamaño de contexto y requisitos de VRAM.
+Detalla la terna adoptada en el acta E1: `GLM-4-9B-Chat`, `Qwen3-8B` y `Phi-4-mini-instruct`, con su esquema de cuantización `Q4_K_M`, tamaño de contexto y requisitos de VRAM.
 
 ### 4.3. Consulta Semántica al Motor RAG Acotado
 ```powershell
 .venv\Scripts\benchapp.exe rag-query "cadena de certificados TLS intermedia" --top-k 3
 ```
-Realiza una búsqueda BM25 acotada sobre los RFCs normativos (RFC 1035, RFC 9110, RFC 8446) y los procedimientos operativos estándar (SOPs), mostrando la huella de memoria RAM utilizada (≤ 0.02 MB).
+Realiza una búsqueda BM25 acotada sobre los RFCs normativos (RFC 1035, RFC 9110, RFC 8446, RFC 5280, RFC 6066) y los procedimientos operativos estándar (SOPs), mostrando la huella de memoria RAM utilizada ($\le 0.05\text{ MB}$).
 
 ### 4.4. Ejecución de un Diagnóstico Agéntico Individual
 ```powershell
 .venv\Scripts\benchapp.exe run-scenario TLS-CHN-01 --model qwen3-8b --seed 42
 ```
 Ejecuta el ciclo de orquestación agéntico completo:
-1. Ingesta de registros y telemetría sintética (Capa 1 y Capa 2).
+1. Ingesta de registros y telemetría (Capa 1 y Capa 2).
 2. Recuperación de fragmentos de norma (Capa 3).
 3. Invocación de herramientas de solo lectura (`dig`, `curl`, `openssl`) por el agente (Capa 5).
-4. Emisión del veredicto estructurado y telemetría de prellenado (TTFT) y decodificación (tok/s).
+4. Emisión del veredicto estructurado, extracción estricta del modelo y traducción universal al español.
 5. Generación de los artefactos `.json` y `.md` en la carpeta `data/runs/`.
 
 ### 4.5. Ejecución del Arnés de Benchmark Automatizado (OE4)
@@ -97,6 +109,7 @@ Ejecuta el ciclo de orquestación agéntico completo:
 Al finalizar, el arnés genera automáticamente:
 - El dataset completo en formato tabular: `data/benchmark_results/resultados.csv`.
 - El informe técnico comparativo con la matriz multidimensional y análisis de compromiso: `data/benchmark_results/resultados_resumen.md`.
+- El reporte de significancia estadística y correlación bivariada: `data/benchmark_results/analisis_correlacional.md`.
 
 ### 4.6. Exportación de Datos a Excel (.xlsx) y Reportes a PDF
 ```powershell
@@ -125,14 +138,16 @@ Para la sustentación en vivo ante el jurado calificador:
 
 Abra el navegador en `http://127.0.0.1:8000`:
 - **Selector de Escenario:** Permite elegir cualquiera de los 18 escenarios y visualizar la ficha de Ground Truth en tiempo real.
-- **Selector de Modelo:** Permite alternar entre Qwen3-8B, GLM-4-9B-Chat y Phi-4-mini-instruct.
-- **Botón "Ejecutar Diagnóstico":** Dispara el ciclo en vivo y grafica las tarjetas de telemetría (TTFT, velocidad tok/s, VRAM pico y latencia total), el veredicto estructurado, la traza de herramientas de red y los fragmentos RAG recuperados.
+- **Selector de Modelo:** Permite alternar entre GLM-4-9B-Chat, Qwen3-8B, Phi-4-mini-instruct, o modelos dinámicos registrados.
+- **Botón "Ejecutar Diagnóstico":** Dispara el ciclo en vivo y grafica las tarjetas de telemetría (TTFT, velocidad tok/s, VRAM pico y latencia total), el veredicto estructurado (traducido al español y extraído sin fugas), la traza de herramientas de red y los fragmentos RAG recuperados.
 - **Botón "Ver Informe Benchmark (OE4)":** Despliega el informe comparativo consolidado con la matriz multidimensional de las 162 corridas directamente en el navegador.
+- **Modo Claro / Oscuro de Alto Contraste:** Permite conmutar la apariencia visual garantizando contraste óptimo y legibilidad completa de todos los elementos interactivos y bitácoras.
 
 ---
 
 ## 6. Estructura de Salidas y Almacenamiento
 
 - `data/runs/`: Contratos de diagnóstico emitidos en formato JSON y Markdown por cada escenario ejecutado.
-- `data/benchmark_results/resultados.csv`: Registro granular de cada corrida con 27 columnas estandarizadas de datos y trazabilidad experimental (incluyendo `execution_mode` ['emulado' o 'sintetico_determinista'], `modelo_version`, `ollama_version`, `semilla`, `timestamp`, exactitud, TTFT, tok/s, VRAM [Declarada/Estimada], energía en kWh, emisiones en kg de CO2 y Puntaje de Coincidencia Parcial).
+- `data/benchmark_results/resultados.csv`: Registro granular de cada corrida con 42 columnas estandarizadas de datos y trazabilidad experimental (incluyendo `execution_mode`, `is_root_cause_correct`, `is_component_correct`, `partial_match_score`, `ttft_ms`, `tokens_per_sec`, `peak_vram_gb`, `energy_kwh`, `rubric_score`, `evaluator_version` SHA-256 `1f8c1a7e3a9d`, `reasoning_text`, etc.).
 - `data/benchmark_results/resultados_resumen.md`: Informe final consolidado que sustenta las conclusiones del Objetivo Específico 4.
+- `data/benchmark_results/analisis_correlacional.md`: Reporte estadístico formal con correlaciones de Pearson, Spearman, Kruskal-Wallis, Bootstrap 95% y tamaño de efecto ($d$ de Cohen).
