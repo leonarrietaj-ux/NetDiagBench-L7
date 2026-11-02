@@ -105,16 +105,14 @@ def get_report_selection() -> list[str]:
 def set_report_selection(model_ids: list[str]) -> list[str]:
     """
     Persiste la selección de modelos para los informes. Solo se conservan
-    modelos con resultados en el dataset. Si se seleccionan todos, se guarda
-    [] para que los modelos que se agreguen después se incluyan automáticamente.
+    modelos con resultados en el dataset.
     """
     available = set(result_counts_by_model().keys())
     clean = sorted({m for m in model_ids if m in available})
-    to_store = [] if set(clean) == available else clean
     SELECTION_PATH.parent.mkdir(parents=True, exist_ok=True)
     SELECTION_PATH.write_text(
         json.dumps(
-            {"models": to_store, "updated_at": datetime.now(timezone.utc).isoformat()},
+            {"models": clean, "updated_at": datetime.now(timezone.utc).isoformat()},
             indent=2, ensure_ascii=False,
         ),
         encoding="utf-8",
@@ -127,13 +125,15 @@ def resolve_models(models_param: str | list[str] | None = None) -> list[str] | N
     Resuelve el filtro de modelos efectivo:
       - ``models_param`` explícito ("a,b", ["a", "b"] o "all") tiene prioridad.
       - En su defecto se usa la selección persistida.
-    Devuelve None cuando el informe debe incluir todos los modelos disponibles.
+    Devuelve lista de modelos o None si no hay selección y se usa la terna base oficial.
     """
     available = set(result_counts_by_model().keys())
-    if models_param:
+    if models_param is not None:
         if isinstance(models_param, str):
             clean_str = models_param.strip().lower()
-            if clean_str in ("all", "*", "todos", "none", ""):
+            if clean_str in ("all", "*", "todos"):
+                return sorted(available)
+            if clean_str in ("none", ""):
                 return None
             requested = [m.strip() for m in models_param.split(",") if m.strip()]
         elif isinstance(models_param, (list, tuple, set)):
@@ -144,7 +144,7 @@ def resolve_models(models_param: str | list[str] | None = None) -> list[str] | N
         requested = get_report_selection()
 
     chosen = [m for m in requested if m in available]
-    if not chosen or set(chosen) == available:
+    if not chosen:
         return None
     return sorted(set(chosen))
 
@@ -161,9 +161,10 @@ def load_selected_rows(models_param: str | list[str] | None = None) -> tuple[lis
         allowed = set(models)
         rows = [r for r in rows if r["model_id"] in allowed]
     else:
-        # Consolidar exclusivamente los 162 registros de la terna oficial
+        # Por defecto consolidar los 162 registros de la terna oficial si están presentes
         allowed = set(OFFICIAL_TERNA_MODELS)
-        rows = [r for r in rows if r.get("model_id") in allowed]
+        official_rows = [r for r in rows if r.get("model_id") in allowed]
+        rows = official_rows if official_rows else rows
     included = sorted({r["model_id"] for r in rows})
     return rows, included
 

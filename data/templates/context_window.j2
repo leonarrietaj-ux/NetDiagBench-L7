@@ -15,3 +15,14 @@
 {% for log in parsed_logs %}
 - [{{ log.timestamp }}] [{{ log.source_service }}] [{{ log.log_level }}] Plantilla: {{ log.template_pattern | default(log.raw_message) }}
 {% endfor %}
+
+#### DIRECTRIZ OBLIGATORIA DE IDIOMA Y FORMATO (UNIVERSAL PARA TODOS LOS MODELOS):
+DEBES RESPONDER ÚNICA Y EXCLUSIVAMENTE EN IDIOMA ESPAÑOL. TRADUCE CUALQUIER TÉRMINO TÉCNICO AL ESPAÑOL (excepto comandos o logs brutos).
+
+FORMATO REQUERIDO (JSON NATIVO DE 4 CLAVES EXACTAS):
+{
+  "causa_raiz": "Explicación directa en español.",
+  "componente": "Nombre técnico del componente afectado.",
+  "mitigacion": "Pasos de solución en español.",
+  "fundamentacion_tecnica": "Explicación técnica MUY CONCISA. Máximo 15 oraciones. Explica solo lo estrictamente necesario para validar tu respuesta, sin extenderte. y asegurarse que las palabras terminen completas "
+}

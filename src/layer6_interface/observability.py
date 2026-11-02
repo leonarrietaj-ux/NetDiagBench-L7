@@ -2482,7 +2482,7 @@ def _render_terminal_block(
 
                                 onclick="copyTextToClipboard(this, '{escaped_command}')"
 
-                                class="text-[10px] text-slate-300 hover:text-white px-2 py-0.5 rounded bg-slate-800/90 border border-slate-700 hover:border-slate-500 transition flex items-center gap-1 cursor-pointer"
+                                class="btn-copy-command text-[10px] text-slate-300 hover:text-white px-2 py-0.5 rounded bg-slate-800/90 border border-slate-700 hover:border-slate-500 transition flex items-center gap-1 cursor-pointer"
 
                                 title="Copiar comando de red al portapapeles">
 
@@ -2600,6 +2600,11 @@ def _render_final_verdict(
 
     ts = datetime.now().strftime("%H:%M:%S.%f")[:-3]
 
+    safe_root_cause = root_cause.strip() if (root_cause and root_cause.strip()) else "No se pudo determinar una causa raíz concluyente a partir de la telemetría observada."
+    safe_affected_component = affected_component.strip() if (affected_component and affected_component.strip()) else "desconocido"
+    safe_suggested_action = suggested_action.strip() if (suggested_action and suggested_action.strip()) else "Verificar registros del servicio y conectividad del host según procedimientos operativos estándar (SOP)."
+    safe_explanation = explanation.strip() if (explanation and explanation.strip()) else "El modelo completó la inferencia sin generar fundamentación técnica adicional."
+
 
 
     return f"""
@@ -2626,11 +2631,11 @@ def _render_final_verdict(
 
              data-scenario-id="{scenario_id}"
 
-             data-root-cause="{root_cause}"
+             data-root-cause="{safe_root_cause}"
 
-             data-affected-component="{affected_component}"
+             data-affected-component="{safe_affected_component}"
 
-             data-suggested-action="{suggested_action}">
+             data-suggested-action="{safe_suggested_action}">
 
             <div class="absolute top-0 right-0 w-44 h-44 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -2692,7 +2697,7 @@ def _render_final_verdict(
 
                     </div>
 
-                    <p class="text-sm font-semibold text-white leading-relaxed" data-verdict-rc="{root_cause}">{root_cause}</p>
+                    <p class="text-sm font-semibold text-white leading-relaxed" data-verdict-rc="{safe_root_cause}">{safe_root_cause}</p>
 
                 </div>
 
@@ -2710,7 +2715,7 @@ def _render_final_verdict(
 
                     </div>
 
-                    <p class="text-sm font-semibold text-white font-mono leading-relaxed" data-verdict-comp="{affected_component}">{affected_component}</p>
+                    <p class="text-sm font-semibold text-white font-mono leading-relaxed" data-verdict-comp="{safe_affected_component}">{safe_affected_component}</p>
 
                 </div>
 
@@ -2728,7 +2733,7 @@ def _render_final_verdict(
 
                     </div>
 
-                    <p class="text-sm font-medium text-slate-100 leading-relaxed" data-verdict-act="{suggested_action}">{suggested_action}</p>
+                    <p class="text-sm font-medium text-slate-100 leading-relaxed" data-verdict-act="{safe_suggested_action}">{safe_suggested_action}</p>
 
                 </div>
 
@@ -2742,7 +2747,7 @@ def _render_final_verdict(
 
                 <strong class="text-slate-200 block mb-1 font-sans text-xs uppercase tracking-wider">Fundamentación Técnica y Cadena de Razonamiento:</strong>
 
-                <p class="font-sans text-sm text-slate-300 leading-relaxed">{explanation}</p>
+                <p class="font-sans text-sm text-slate-300 leading-relaxed">{safe_explanation}</p>
 
             </div>
 
@@ -5621,6 +5626,66 @@ async def observabilidad_page(request: Request):
             background-color: #003366 !important;
             color: #ffffff !important;
             border-color: #003366 !important;
+        }
+
+    
+        /* 6. Botones Bitácora y Copiar comando en Light Mode */
+        [data-theme="light"] .btn-replay-bitacora,
+        [data-theme="light"] button.btn-replay-bitacora {
+            background-color: #ffffff !important;
+            background: #ffffff !important;
+            background-image: none !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #1e293b !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+            font-weight: 600 !important;
+        }
+        [data-theme="light"] .btn-replay-bitacora:hover,
+        [data-theme="light"] button.btn-replay-bitacora:hover {
+            background-color: #f1f5f9 !important;
+            background: #f1f5f9 !important;
+            background-image: none !important;
+            color: #003366 !important;
+            border-color: #94a3b8 !important;
+        }
+        [data-theme="light"] .btn-replay-bitacora span,
+        [data-theme="light"] button.btn-replay-bitacora span {
+            color: #1e293b !important;
+        }
+        [data-theme="light"] .btn-replay-bitacora:hover span,
+        [data-theme="light"] button.btn-replay-bitacora:hover span {
+            color: #003366 !important;
+        }
+
+        [data-theme="light"] .btn-copy-command,
+        [data-theme="light"] button.btn-copy-command {
+            background-color: #ffffff !important;
+            background: #ffffff !important;
+            background-image: none !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #1e293b !important;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+            font-weight: 600 !important;
+        }
+        [data-theme="light"] .btn-copy-command:hover,
+        [data-theme="light"] button.btn-copy-command:hover {
+            background-color: #f1f5f9 !important;
+            background: #f1f5f9 !important;
+            background-image: none !important;
+            color: #003366 !important;
+            border-color: #94a3b8 !important;
+        }
+        [data-theme="light"] .btn-copy-command span,
+        [data-theme="light"] .btn-copy-command .copy-label,
+        [data-theme="light"] button.btn-copy-command span,
+        [data-theme="light"] button.btn-copy-command .copy-label {
+            color: #1e293b !important;
+        }
+        [data-theme="light"] .btn-copy-command:hover span,
+        [data-theme="light"] .btn-copy-command:hover .copy-label,
+        [data-theme="light"] button.btn-copy-command:hover span,
+        [data-theme="light"] button.btn-copy-command:hover .copy-label {
+            color: #003366 !important;
         }
 
     </style>

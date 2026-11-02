@@ -479,7 +479,7 @@ def render_execution_detail_partial(exec_id: str, data: dict[str, Any]) -> str:
             <!-- Acción 3: Ir a la Bitácora lateral (cierra el modal y salta a la bitácora) -->
             <button type="button"
                     onclick="if(window.goToSidebarBitacora) {{ window.goToSidebarBitacora(); }} else {{ document.getElementById('modal-visor-historial').innerHTML=''; document.getElementById('sidebarHistorySection')?.scrollIntoView({{behavior: 'smooth'}}); }}"
-                    class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-[#003366] to-[#001f3f] hover:from-[#0052a3] hover:to-[#003366] text-white border border-sky-500/40 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm">
+                    class="btn-replay-bitacora px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-[#003366] to-[#001f3f] hover:from-[#0052a3] hover:to-[#003366] text-white border border-sky-500/40 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm">
                 <span>🕒</span>
                 <span>Bitácora</span>
             </button>

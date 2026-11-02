@@ -2497,3 +2497,63 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
             color: #ffffff !important;
             border-color: #003366 !important;
         }
+
+        /* 6. Botones Bitácora y Copiar comando en Light Mode */
+        [data-theme="light"] .btn-replay-bitacora,
+        [data-theme="light"] button.btn-replay-bitacora {
+            background-color: #ffffff !important;
+            background: #ffffff !important;
+            background-image: none !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #1e293b !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+            font-weight: 600 !important;
+        }
+        [data-theme="light"] .btn-replay-bitacora:hover,
+        [data-theme="light"] button.btn-replay-bitacora:hover {
+            background-color: #f1f5f9 !important;
+            background: #f1f5f9 !important;
+            background-image: none !important;
+            color: #003366 !important;
+            border-color: #94a3b8 !important;
+        }
+        [data-theme="light"] .btn-replay-bitacora span,
+        [data-theme="light"] button.btn-replay-bitacora span {
+            color: #1e293b !important;
+        }
+        [data-theme="light"] .btn-replay-bitacora:hover span,
+        [data-theme="light"] button.btn-replay-bitacora:hover span {
+            color: #003366 !important;
+        }
+
+        [data-theme="light"] .btn-copy-command,
+        [data-theme="light"] button.btn-copy-command {
+            background-color: #ffffff !important;
+            background: #ffffff !important;
+            background-image: none !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #1e293b !important;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+            font-weight: 600 !important;
+        }
+        [data-theme="light"] .btn-copy-command:hover,
+        [data-theme="light"] button.btn-copy-command:hover {
+            background-color: #f1f5f9 !important;
+            background: #f1f5f9 !important;
+            background-image: none !important;
+            color: #003366 !important;
+            border-color: #94a3b8 !important;
+        }
+        [data-theme="light"] .btn-copy-command span,
+        [data-theme="light"] .btn-copy-command .copy-label,
+        [data-theme="light"] button.btn-copy-command span,
+        [data-theme="light"] button.btn-copy-command .copy-label {
+            color: #1e293b !important;
+        }
+        [data-theme="light"] .btn-copy-command:hover span,
+        [data-theme="light"] .btn-copy-command:hover .copy-label,
+        [data-theme="light"] button.btn-copy-command:hover span,
+        [data-theme="light"] button.btn-copy-command:hover .copy-label {
+            color: #003366 !important;
+        }
+
