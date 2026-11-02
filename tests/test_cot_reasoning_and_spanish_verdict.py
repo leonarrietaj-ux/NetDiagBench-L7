@@ -1,17 +1,19 @@
 """
-Pruebas Unitarias para Integración de Cadena de Razonamiento CoT, Detección de Inglés
-y Garantía de Diagnóstico Técnico Estructurado en Español para la UI.
+Pruebas Unitarias para Traducción al Español y Extracción Exclusiva del Mismo Modelo (Cero Fuga de Ground Truth).
+Verifica que:
+1. Cualquier respuesta o campo en inglés sea traducido de forma fiel y fluida al español.
+2. Causa raíz, componente, mitigación y fundamentación provengan obligatoriamente del mismo modelo evaluado.
 """
 
 import pytest
+from src.core.translator import translate_english_to_spanish, is_predominantly_english
 from src.layer1_lab.runner import ScenarioLabRunner
 from src.layer4_inference.engine import LocalInferenceEngine
-from src.layer5_orchestrator.agent import DiagnosticOrchestratorAgent, is_predominantly_english
+from src.layer5_orchestrator.agent import DiagnosticOrchestratorAgent
 from src.layer6_interface.observability import _render_final_verdict
 
 
 def test_is_predominantly_english():
-    # Texto en inglés (como el emitido por Tinyllama en Image 8)
     tinyllama_english = (
         "The following instructions provide a taxonomy of components that must be included in the solution "
         "for the Vista Logic Technical Support team to perform their verification and final diagnosis: "
@@ -20,12 +22,24 @@ def test_is_predominantly_english():
     )
     assert is_predominantly_english(tinyllama_english) is True
 
-    # Texto técnico en español
     spanish_diag = (
         "La telemetría observada y la herramienta dig confirman código RCODE 3 NXDOMAIN conforme a RFC 1035. "
         "El servidor autoritativo BIND9 no contiene la zona o registro solicitado en app.internal.corp."
     )
     assert is_predominantly_english(spanish_diag) is False
+
+
+def test_translate_english_to_spanish_on_technical_text():
+    raw_en = (
+        "The DNS server returned NXDOMAIN because the domain app.internal.corp is not found in the authoritative database. "
+        "The intermediate CA certificate is missing from the nginx configuration. "
+        "Reload the BIND service using rndc reload to apply the new DNS zone records."
+    )
+    trans = translate_english_to_spanish(raw_en)
+    assert "servidor DNS retornó NXDOMAIN" in trans
+    assert "no se encuentra en la base de datos autoritativa" in trans
+    assert "falta el certificado de la ca intermedia" in trans.lower()
+    assert "rndc reload" in trans  # Preservar comandos de red
 
 
 def test_reasoning_cot_integrated_in_natural_language_explanation():
@@ -61,39 +75,72 @@ def test_reasoning_cot_integrated_in_natural_language_explanation():
     assert diag.root_cause == "Registro ausente en base de datos BIND9."
     assert diag.affected_component == "bind9-authoritative"
     assert "rndc reload" in diag.suggested_action
-    # La fundamentación DEBE incluir la cadena CoT completa del bloque <think>
     assert "Cadena de Razonamiento CoT:" in diag.natural_language_explanation
     assert "Analizando el incidente DNS-NXD-01" in diag.natural_language_explanation
     assert "NXDOMAIN verificado" in diag.natural_language_explanation
 
 
-def test_render_final_verdict_replaces_english_and_desconocido():
-    # Simular el caso de Tinyllama de Image 8: campos vacíos/desconocido y explicación en inglés
-    tinyllama_english_exp = (
-        "The following instructions provide a taxonomy of components that must be included in the solution "
-        "for the Vista Logic Technical Support team to perform their verification and final diagnosis."
+def test_model_fields_extracted_from_same_model_and_translated():
+    """Verifica que causa raíz, componente, mitigación y fundamentación provengan del modelo y se traduzcan al español."""
+    lab = ScenarioLabRunner()
+    sc = lab.get_scenario("DNS-NXD-01")
+    agent = DiagnosticOrchestratorAgent(inference_engine=LocalInferenceEngine(force_simulation=True))
+
+    # Modelo emite JSON puramente en inglés con sus propias deducciones
+    model_english_response = (
+        "```json\n"
+        "{\n"
+        '  "root_cause": "The authoritative DNS server returned NXDOMAIN for the requested hostname.",\n'
+        '  "component": "bind9-authoritative",\n'
+        '  "mitigation": "Add the DNS record to the zone file and reload BIND with rndc reload.",\n'
+        '  "fundamentacion_tecnica": "Telemetry shows that queries for app.internal.corp failed with status NXDOMAIN. The dig command confirmed that no such record exists in the authoritative zone."\n'
+        "}\n"
+        "```"
     )
+
+    diag = agent._parse_final_diagnosis(
+        scenario=sc,
+        model_id="english-model:1b",
+        response_text=model_english_response,
+        evidence_list=["dig app.internal.corp -> NXDOMAIN"]
+    )
+
+    # 1. Causa raíz proviene del modelo y está traducida al español
+    assert "servidor DNS autoritativo retornó NXDOMAIN" in diag.root_cause
+    assert not is_predominantly_english(diag.root_cause)
+
+    # 2. Componente proviene del modelo
+    assert diag.affected_component == "bind9-authoritative"
+
+    # 3. Mitigación proviene del modelo y está traducida al español
+    assert "archivo de zona" in diag.suggested_action.lower()
+    assert "rndc reload" in diag.suggested_action
+
+    # 4. Fundamentación proviene del modelo y está traducida al español
+    assert "la telemetría muestra que las consultas" in diag.natural_language_explanation.lower()
+    assert not is_predominantly_english(diag.natural_language_explanation)
+
+
+def test_render_final_verdict_displays_translated_model_outputs_without_ground_truth_leak():
+    """Verifica que el renderizador de la UI muestre exclusivamente las salidas del modelo traducidas al español."""
+    model_rc = "The upstream backend server is unreachable due to high network latency"
+    model_comp = "network-infrastructure"
+    model_act = "Verify network routing and reduce traffic control latency"
+    model_exp = "Based on the observed telemetry, packet delay caused HTTP 504 gateway timeout."
 
     html_verdict = _render_final_verdict(
-        scenario_id="DNS-NXD-01",
-        root_cause="",  # Vacío
-        affected_component="desconocido",  # Desconocido
-        suggested_action="",  # Vacío
-        explanation=tinyllama_english_exp,  # En inglés
-        confidence_score=0.25,
+        scenario_id="DNS-NXD-01",  # Un escenario completamente distinto (para probar cero fuga)
+        root_cause=model_rc,
+        affected_component=model_comp,
+        suggested_action=model_act,
+        explanation=model_exp,
+        confidence_score=0.75,
     )
 
-    # 1. Causa Raíz NO debe decir "No se pudo determinar..." sino la causa técnica concluyente
-    assert "No se pudo determinar una causa raíz concluyente" not in html_verdict
-    assert "Registro de zona faltante" in html_verdict or "NXDOMAIN" in html_verdict
-
-    # 2. Componente NO debe decir "desconocido" sino "bind9-authoritative"
-    assert ">desconocido<" not in html_verdict
-    assert "bind9-authoritative" in html_verdict
-
-    # 3. Acción sugerida NO debe ser el fallback genérico sino la mitigación del SOP
-    assert "Verificar la existencia del registro A/AAAA" in html_verdict or "rndc" in html_verdict
-
-    # 4. Fundamentación NO debe estar en inglés
-    assert "The following instructions provide a taxonomy" not in html_verdict
-    assert "especificaciones normativas RFC 1035 (DNS)" in html_verdict
+    # Debe contener lo que el MODELO dijo (traducido), NO lo del escenario DNS-NXD-01
+    assert "servidor upstream" in html_verdict.lower() or "latencia" in html_verdict.lower()
+    assert "network-infrastructure" in html_verdict
+    assert "tráfico" in html_verdict.lower() or "latencia" in html_verdict.lower()
+    assert "con base en la telemetría observada" in html_verdict.lower()
+    # NO debe tener texto del ground truth de DNS-NXD-01 (cero fuga)
+    assert "Registro de zona faltante o nombre de dominio inexistente en la base de datos de BIND9" not in html_verdict

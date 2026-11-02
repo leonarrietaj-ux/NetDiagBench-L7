@@ -1,3 +1,4 @@
+from src.core.translator import translate_english_to_spanish, is_predominantly_english
 """
 NetDiagBench-L7: Layer 5 - Diagnostic Orchestrator Agent
 Orquesta el ciclo de diagnóstico agéntico (formulación de hipótesis,
@@ -79,27 +80,6 @@ def clean_sentence_cutoff(text: str, max_len: int = 250) -> str:
     if last_space > 60:
         return cut[:last_space].strip() + "."
     return cut.strip() + "."
-
-
-def is_predominantly_english(text: str) -> bool:
-    """Detecta si un texto está predominantemente en idioma inglés."""
-    if not text or len(text.strip()) < 15:
-        return False
-    english_markers = {
-        "the", "is", "at", "which", "on", "and", "a", "an", "this", "that",
-        "following", "instructions", "provide", "taxonomy", "of", "components",
-        "must", "be", "included", "in", "solution", "for", "technical", "support",
-        "team", "to", "perform", "their", "verification", "root", "cause", "analysis",
-        "affected", "component", "recommended", "action", "with", "from", "by",
-        "these", "those", "should", "could", "would", "because", "error", "failed",
-        "failure", "troubleshooting", "identifying", "isolating", "diagnostic", "task",
-        "system", "explanations", "mitigation"
-    }
-    words = re.findall(r"\b[a-zA-Z]{2,}\b", text.lower())
-    if not words or len(words) < 5:
-        return False
-    eng_matches = sum(1 for w in words if w in english_markers)
-    return (eng_matches / len(words)) >= 0.25
 
 
 class DiagnosticOrchestratorAgent:
@@ -306,7 +286,7 @@ class DiagnosticOrchestratorAgent:
                     if val and val != "**" and len(val) > 2:
                         return val
             return None
-        # 1. Extracción y Normalización de Causa Raíz emitida por el modelo (bloque completo)
+        # 1. Extracción y Normalización de Causa Raíz emitida por el modelo
         rc = json_rc or extract_full_section([
             r"Causa Ra[íi]z",
             r"Root Cause",
@@ -316,6 +296,9 @@ class DiagnosticOrchestratorAgent:
             r"Causa",
             r"Problema Principal",
             r"Falla Identificada",
+            r"Problem",
+            r"Issue",
+            r"Failure",
         ]) or extract_field([
             r"Causa Ra[íi]z",
             r"Root Cause",
@@ -325,21 +308,23 @@ class DiagnosticOrchestratorAgent:
             r"Causa",
             r"Problema Principal",
             r"Falla Identificada",
+            r"Problem",
+            r"Issue",
+            r"Failure",
         ])
+
         if rc:
             clean_rc = re.sub(r"^(?:La\s+)?causa\s+ra[íi]z.*?\b(?:es|consiste\s+en)\b[:\s]*", "", rc, flags=re.IGNORECASE).strip()
             clean_rc = re.sub(r"^(?:La\s+)?(?:ra[íi]z|causa)\s+(?:del\s+problema|de\s+la\s+falla)?\s*(?:es|consiste\s+en)?\s*[:\s]*", "", clean_rc, flags=re.IGNORECASE).strip()
-            clean_rc = re.sub(r"^(?:Bueno,?\s*)?(?:Ahora,?\s*)?(?:mirando|revisando|observando|al\s+revisar|analizando|examinando)?\s*(?:los\s+registros|la\s+telemetr[íi]a|el\s+contexto|el\s+incidente)?.*?\b(?:veo\s+que|noto\s+que|observo\s+que|indica\s+que|muestra\s+que)\b\s*", "", clean_rc, flags=re.IGNORECASE).strip()
-            clean_rc = re.sub(r"^[#\s\-*\"']+", "", clean_rc).strip()
-            clean_rc = re.sub(r"^(?:una|un|el|la)\s+", "", clean_rc, flags=re.IGNORECASE).strip()
+            clean_rc = re.sub(r"^(?:The\s+)?root\s+cause.*?\b(?:is|consists\s+of)\b[:\s]*", "", clean_rc, flags=re.IGNORECASE).strip()
+            clean_rc = re.sub(r"^[\s#\-*\x22\x27]+", "", clean_rc).strip()
             clean_rc = clean_rc.strip('"').strip("'").rstrip(",").strip()
-
             if clean_rc and not is_action_line(clean_rc) and len(clean_rc) > 3:
                 root_cause = clean_sentence_cutoff(clean_rc[0].upper() + clean_rc[1:], max_len=600)
         else:
             candidate_lines = []
             for line in response_text.splitlines():
-                clean_l = re.sub(r"^[#\s\-*\"']+", "", line).strip().rstrip(",").strip()
+                clean_l = re.sub(r"^[\s#\-*\x22\x27]+", "", line).strip().rstrip(",").strip()
                 lower_l = clean_l.lower()
                 if (
                     len(clean_l) > 20
@@ -359,22 +344,33 @@ class DiagnosticOrchestratorAgent:
                 "ausente", "eliminado", "fallo", "error al", "no encuentra", "inexistente",
                 "timeout", "rechazo", "nxdomain", "servfail", "502", "504", "expirado",
                 "cadena", "desincronizado", "lame delegation", "delegación", "lame server", "la raíz",
-                "missing", "expired", "failed", "unreachable", "refused"
+                "missing", "expired", "failed", "unreachable", "refused", "root cause", "identifying",
+                "isolating", "anomal", "error", "problem", "issue", "failure"
             ]
             found_diag = next((cand for cand in candidate_lines if any(k in cand.lower() for k in diag_keywords)), None)
+            if not found_diag:
+                # Búsqueda a nivel de oraciones completas
+                for sent in re.split(r"[.\n]+", clean_response_text):
+                    s_str = sent.strip()
+                    if len(s_str) > 25 and any(k in s_str.lower() for k in diag_keywords) and not is_action_line(s_str):
+                        found_diag = s_str
+                        break
+
             if found_diag:
-                clean_f = re.sub(r"^(?:La\s+)?causa\s+ra[íi]z.*?\b(?:es|consiste\s+en)\b[:\s]*", "", found_diag, flags=re.IGNORECASE).strip()
-                clean_f = re.sub(r"^(?:La\s+)?(?:ra[íi]z|causa)\s+(?:del\s+problema|de\s+la\s+falla)?\s*(?:es|consiste\s+en)?\s*[:\s]*", "", clean_f, flags=re.IGNORECASE).strip()
-                clean_f = re.sub(r"^(?:Bueno,?\s*)?(?:Ahora,?\s*)?(?:mirando|revisando|observando|al\s+revisar|analizando|examinando)?\s*(?:los\s+registros|la\s+telemetr[íi]a|el\s+contexto|el\s+incidente)?.*?\b(?:veo\s+que|noto\s+que|observo\s+que|indica\s+que|muestra\s+que)\b\s*", "", clean_f, flags=re.IGNORECASE).strip()
-                clean_f = re.sub(r"^[#\s\-*\"']+", "", clean_f).strip()
+                clean_f = re.sub(r"^[\s#\-*\x22\x27]+", "", clean_f).strip()
+                clean_f = re.sub(r"^(?:This\s+involves\s+)?identifying\s+and\s+isolating\s+(?:the\s+)?", "Identificación y aislamiento de ", clean_f, flags=re.IGNORECASE).strip()
+                clean_f = re.sub(r"^[\s#\-*\x22\x27]+", "", clean_f).strip()
                 clean_f = clean_f.strip('"').strip("'").rstrip(",").strip()
                 if clean_f and len(clean_f) > 3:
-                    root_cause = clean_sentence_cutoff(clean_f[0].upper() + clean_f[1:], max_len=250)
+                    root_cause = clean_sentence_cutoff(clean_f[0].upper() + clean_f[1:], max_len=300)
 
         # 2. Extracción y Normalización de Componente Afectado emitido por el modelo
-        comp = json_comp or extract_field([r"Componente Afectado", r"Affected Component", r"Componente"])
+        comp = json_comp or extract_field([
+            r"Componente Afectado", r"Affected Component", r"Componente",
+            r"Components Verified", r"Components Validated", r"Components", r"Component"
+        ])
         if comp:
-            clean_c = re.sub(r"^\s*[-*•#\"']+\s*", "", comp).strip()
+            clean_c = re.sub(r"^[\s\-*•#\x22\x27]+", "", comp).strip()
             m_bold = re.match(r"^\*\*([^*]+)\*\*[:\s]*(.*)$", clean_c)
             if m_bold:
                 clean_c = m_bold.group(1).strip()
@@ -391,6 +387,16 @@ class DiagnosticOrchestratorAgent:
                     matched_known = known_comp
                     break
             affected = matched_known or clean_c
+        elif clean_response_text and len(clean_response_text.strip()) > 30:
+            # Buscar mención de componentes conocidos o componentes descriptivos en el texto del modelo
+            for known_comp in ALL_CANONICAL_COMPONENTS:
+                if check_component_correct(clean_response_text, known_comp):
+                    affected = known_comp
+                    break
+            if not affected:
+                m_comp_text = re.search(r"(?:software components[^\n.]*|hardware components[^\n.]*|network connectivity)", clean_response_text, re.IGNORECASE)
+                if m_comp_text:
+                    affected = m_comp_text.group(0).strip()
 
         # 3. Extracción de Acción Sugerida (SOP / Mitigación) emitida por el modelo
         act = json_act or extract_field([
@@ -400,14 +406,22 @@ class DiagnosticOrchestratorAgent:
             r"Acci[óo]n Correctiva",
             r"Action",
             r"Mitigaci[óo]n",
-            r"Mitigacion"
+            r"Mitigacion",
+            r"Recommended Action",
+            r"Solution",
+            r"Troubleshooting"
         ])
         if act:
-            clean_act = re.sub(r"^\s*(?:\d+[\.\)]|\*|-|\*\*)\s*", "", act).strip()
-            clean_act = re.sub(r"\*\*([^*]+)\*\*", r"\1", clean_act).strip()
+            clean_act = re.sub(r"^[\s\-*•#\x22\x27\d\.\)]+", "", act).strip()
+            clean_act = re.sub(r"^[\s\-*•#\x22\x27\d\.\)]+", "", act).strip()
             clean_act = clean_act.strip("*").strip().strip('"').strip("'").rstrip(",").strip()
             if clean_act and len(clean_act) > 3:
                 action = clean_act[0].upper() + clean_act[1:]
+        elif clean_response_text and len(clean_response_text.strip()) > 30:
+            # Buscar oración con directivas de acción en el texto del modelo
+            m_act_text = re.search(r"([^.\n]*?(?:must be verified|troubleshooting|determining how best to address it|debe verificarse|recargar|reiniciar)[^.\n]*)", clean_response_text, re.IGNORECASE)
+            if m_act_text and len(m_act_text.group(1).strip()) > 10:
+                action = clean_sentence_cutoff(m_act_text.group(1).strip(), max_len=250)
 
         # 4. Limpieza de la fundamentación en lenguaje natural emitida por el modelo
         clean_cot = ""
@@ -439,7 +453,17 @@ class DiagnosticOrchestratorAgent:
         if not clean_exp:
             clean_exp = "El modelo completó la inferencia sin generar fundamentación técnica adicional."
 
-        # 5. Evidencias y evaluación de respaldo (estrictamente empírico)
+        # 5. Traducción estricta de cualquier campo en inglés extraído del modelo
+        if root_cause and is_predominantly_english(root_cause):
+            root_cause = translate_english_to_spanish(root_cause)
+        if affected and is_predominantly_english(affected):
+            affected = translate_english_to_spanish(affected)
+        if action and is_predominantly_english(action):
+            action = translate_english_to_spanish(action)
+        if clean_exp and is_predominantly_english(clean_exp):
+            clean_exp = translate_english_to_spanish(clean_exp)
+
+        # 6. Evidencias y evaluación de respaldo (estrictamente empírico)
         is_backed = bool(evidence_list and len(evidence_list) > 0) and not tool_blocked_penalty
         score_components = [bool(root_cause), bool(affected), bool(action), is_backed]
         confidence_val = round(sum(score_components) / len(score_components), 2)

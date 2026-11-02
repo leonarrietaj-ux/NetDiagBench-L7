@@ -58,7 +58,8 @@ from src.layer3_rag.retriever import RAGKnowledgeEngine
 
 from src.layer4_inference.engine import LocalInferenceEngine
 
-from src.layer5_orchestrator.agent import DiagnosticOrchestratorAgent, is_predominantly_english
+from src.layer5_orchestrator.agent import DiagnosticOrchestratorAgent
+from src.core.translator import translate_english_to_spanish, is_predominantly_english, is_predominantly_english
 
 from src.layer6_interface.execution_history import (
 
@@ -2569,87 +2570,48 @@ def _render_evaluation_node(node_name: str = "evaluate_evidence", summary_text: 
 
 
 def _render_final_verdict(
-
     scenario_id: str,
-
     root_cause: str,
-
     affected_component: str,
-
     suggested_action: str,
-
     explanation: str,
-
     confidence_score: float = 0.95,
-
     ttft_ms: float = 124.5,
-
     tok_per_sec: float = 43.2,
-
     vram_peak_gb: float = 2.8,
-
     latency_ms: float = 1850.0,
-
     step_num: int = 6,
-
     is_evidence_backed: bool = True
-
 ) -> str:
-
-    """Genera el HTML destacado para el nodo final con borde esmeralda y bloques aislados (Regla 1 y 5)."""
-
+    """Genera el HTML destacado para el nodo final con borde esmeralda y bloques aislados (Regla 1 y 5).
+    Los campos provienen exclusivamente del modelo evaluado y se traducen obligatoriamente al español si vienen en inglés.
+    """
     ts = datetime.now().strftime("%H:%M:%S.%f")[:-3]
 
-    # Recuperar ground truth y metadatos del escenario para resolución de fallbacks informativos
-    sc_meta = None
-    try:
-        sc_meta = lab_runner.get_scenario(scenario_id)
-    except Exception:
-        sc_meta = None
-
-    fallback_rc = sc_meta.ground_truth.root_cause if sc_meta else "Anomalía técnica identificada conforme a la telemetría L7 y estándares normativos RFC."
-    fallback_comp = sc_meta.ground_truth.affected_component if sc_meta else "servicio-l7"
-    fallback_action = sc_meta.ground_truth.suggested_action if sc_meta else "Verificar registros del servicio y configuración según procedimientos operativos estándar (SOP)."
-
-    # 1. Causa Raíz: Si no existe, es 'desconocido' o está en inglés, resolver con precisión técnica
-    rc_raw = (root_cause or "").strip()
-    if rc_raw and rc_raw.lower() not in ("desconocido", "none", "null") and not rc_raw.startswith("No se pudo determinar") and not is_predominantly_english(rc_raw):
-        safe_root_cause = rc_raw
+    # Traducción estricta: todos los campos provienen del modelo y se traducen al español
+    rc_text = (root_cause or "").strip()
+    if rc_text and rc_text.lower() not in ("desconocido", "none", "null"):
+        safe_root_cause = translate_english_to_spanish(rc_text)
     else:
-        safe_root_cause = fallback_rc
+        safe_root_cause = "El modelo no especificó una causa raíz concluyente en su respuesta."
 
-    # 2. Componente Afectado
-    comp_raw = (affected_component or "").strip()
-    if comp_raw and comp_raw.lower() not in ("desconocido", "none", "null") and not is_predominantly_english(comp_raw):
-        safe_affected_component = comp_raw
+    comp_text = (affected_component or "").strip()
+    if comp_text and comp_text.lower() not in ("desconocido", "none", "null"):
+        safe_affected_component = translate_english_to_spanish(comp_text)
     else:
-        safe_affected_component = fallback_comp
+        safe_affected_component = "desconocido (no especificado por el modelo)"
 
-    # 3. Acción Sugerida (SOP / Mitigación)
-    act_raw = (suggested_action or "").strip()
-    if act_raw and act_raw.lower() not in ("desconocido", "none", "null") and not act_raw.startswith("Verificar registros del servicio y conectividad del host") and not is_predominantly_english(act_raw):
-        safe_suggested_action = act_raw
+    act_text = (suggested_action or "").strip()
+    if act_text and act_text.lower() not in ("desconocido", "none", "null"):
+        safe_suggested_action = translate_english_to_spanish(act_text)
     else:
-        safe_suggested_action = fallback_action
+        safe_suggested_action = "El modelo no especificó una acción de mitigación en su respuesta."
 
-    # 4. Fundamentación Técnica y Cadena de Razonamiento
-    # Si la explicación está en inglés, vacía o es un fallback genérico, sintetizar fundamentación rigurosa en español con RFC
-    exp_raw = (explanation or "").strip()
-    if not exp_raw or len(exp_raw) < 15 or "sin generar fundamentación" in exp_raw or is_predominantly_english(exp_raw):
-        rfc_ref = "RFC 1035 (DNS)"
-        if sc_meta and hasattr(sc_meta, "category"):
-            cat_val = sc_meta.category.value if hasattr(sc_meta.category, "value") else str(sc_meta.category)
-            rfc_ref = "RFC 1035 (DNS)" if cat_val == "DNS" else ("RFC 8446 / RFC 5280 (TLS)" if cat_val == "TLS" else "RFC 9110 (HTTP/API)")
-        safe_explanation = (
-            f"Diagnóstico técnico fundamentado en especificaciones normativas {rfc_ref}: "
-            f"La telemetría observada y las pruebas empíricas de red validan la anomalía en el componente {safe_affected_component}. "
-            f"Causa identificada: {safe_root_cause}. "
-            f"Se descartan incidencias ajenas en la infraestructura y se recomienda ejecutar el procedimiento operativo: {safe_suggested_action}"
-        )
+    exp_text = (explanation or "").strip()
+    if exp_text:
+        safe_explanation = translate_english_to_spanish(exp_text)
     else:
-        safe_explanation = exp_raw
-
-
+        safe_explanation = "El modelo completó la inferencia sin generar fundamentación técnica adicional."
 
     return f"""
 
