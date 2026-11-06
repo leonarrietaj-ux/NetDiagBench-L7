@@ -126,10 +126,10 @@ def calculate_model_composite_scores(
             vrm = None
             p_vrm = None
             p_comp = None
-            estado_vrm = "no_disponible_gpu_integrada"
+            estado_vrm = "no_disponible"
             obs_tecnica = (
-                "Puntaje compuesto no calculable por limitación de hardware: "
-                "GPU integrada AMD Radeon 610M sin sensor físico de VRAM dedicada. "
+                "Puntaje compuesto completo no calculable por limitación de hardware: "
+                "Hardware sin sensor o soporte físico de VRAM dedicada medida dinámicamente. "
                 "El peso normativo del 20% no se redistribuye a otros componentes."
             )
 

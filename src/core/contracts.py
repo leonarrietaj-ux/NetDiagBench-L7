@@ -130,6 +130,8 @@ class TelemetriaInferencia(BaseModel):
     completion_tokens: int = 0
     total_latency_ms: float = 0.0
     vram_peak_gb: float | None = None
+    vram_measurement_status: str = Field("not_available", description="measured, estimated, declared, shared_only, not_available")
+    inference_backend: str = Field("CPU", description="CPU, GPU, HYBRID, UNKNOWN")
     kv_cache_usage_mb: float | None = None
     ttft_final_ms: float = Field(0.0, description="TTFT para el primer token de respuesta final tras razonamiento CoT")
     reasoning_tokens: int = Field(0, description="Cantidad de tokens emitidos en fases de razonamiento <think>")
@@ -144,6 +146,7 @@ class RespuestaInferenciaContract(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     reasoning_text: str = Field("", description="Texto de razonamiento extraído de bloques <think>")
     context_truncated: bool = Field(False, description="Indica si el prompt requirió truncamiento determinista por ventana de contexto")
+    engine_mode: str = Field("deterministic_simulator", description="live_ollama | deterministic_simulator")
 
 
 # ---------------------------------------------------------------------------
@@ -275,17 +278,23 @@ class ResultadoEvaluacionContract(BaseModel):
     energy_measurement_type: str = Field("estimada", description="Modalidad de medición de energía: 'estimada' o 'medida'")
     ram_gb: float = Field(0.0, description="RAM del proceso normalizada en GB")
 
-    # Detección y persistencia de hardware físico real (Hallazgos 4.2 & 4.3)
+    # Detección y persistencia de hardware físico real (Hallazgos 4.2 & 4.3 y Secciones 5 y 6)
     gpu_model_detected: str = Field("AMD Radeon(TM) 610M", description="Modelo real de GPU detectado")
-    vram_total_gb: float = Field(2.0, description="VRAM física total en GB")
+    vram_total_gb: float | None = Field(2.0, description="VRAM física total en GB (null si no existe VRAM dedicada)")
     vram_peak_gb: float | None = Field(None, description="Pico de VRAM física medido en GB (null si no medible dinámicamente)")
-    vram_declared_gb: float = Field(8.0, description="VRAM declarada en el perfil de configuración")
+    vram_declared_gb: float | None = Field(8.0, description="VRAM declarada en el perfil de configuración")
     vram_estimated_gb: float | None = Field(None, description="VRAM estimada teórica en GB cuando no es medible físicamente")
-    vram_measurement_method: str = Field("static_profile", description="Método de medición: nvidia-smi, nvml, ollama_ps, wmi, static_profile")
+    vram_shared_gb: float | None = Field(None, description="VRAM/memoria compartida asignada en GB")
+    vram_measurement_method: str = Field("static_profile", description="Método de medición: nvidia-smi, nvml, ollama_ps, wmi, static_profile, not_available")
     vram_measurement_valid: bool = Field(False, description="True si la VRAM fue medida dinámicamente en vivo")
+    vram_measurement_status: str = Field("not_available", description="measured, estimated, declared, shared_only, not_available")
     ram_total_gb: float = Field(13.8, description="RAM física total del host en GB")
     ram_available_gb: float = Field(0.0, description="RAM física disponible al inicio en GB")
+    ram_peak_gb: float = Field(0.0, description="Memoria RAM física pico alcanzada en GB")
+    ram_measurement_method: str = Field("psutil", description="Método de medición de RAM: psutil")
     process_max_ram_gb: float = Field(0.0, description="Memoria de trabajo máxima alcanzada por el proceso en GB")
+    hardware_classification: str = Field("CPU_ONLY", description="GPU_DEDICATED, GPU_INTEGRATED, CPU_ONLY, GPU_DETECTED_UNSUPPORTED, HARDWARE_DETECTION_PARTIAL")
+    inference_backend: str = Field("CPU", description="Backend real de inferencia: CPU, GPU, HYBRID, UNKNOWN")
     cpu_model: str = Field("AMD64 Family 23 Model 160 Stepping 0", description="Modelo de CPU detectado")
     os_version: str = Field("Windows 11", description="Sistema operativo y build")
     driver_version: str = Field("32.0.21030.13004", description="Versión de driver gráfico")

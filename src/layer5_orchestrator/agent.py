@@ -773,6 +773,7 @@ class DiagnosticOrchestratorAgent:
         # 4. Construir contrato de diagnóstico final
         ctx_trunc = getattr(final_inf_resp, "context_truncated", False)
         ttft_f = getattr(getattr(final_inf_resp, "telemetry", None), "ttft_final_ms", 0.0)
+        eff_engine_mode = getattr(final_inf_resp, "engine_mode", "deterministic_simulator")
 
         diagnostico = self._parse_final_diagnosis(
             scenario=scenario,
@@ -780,6 +781,7 @@ class DiagnosticOrchestratorAgent:
             response_text=final_response_text,
             evidence_list=collected_evidence,
             execution_mode=tools.execution_mode,
+            engine_mode=eff_engine_mode,
             tool_blocked_penalty=tool_blocked_penalty,
             context_truncated=ctx_trunc,
             ttft_final_ms=ttft_f

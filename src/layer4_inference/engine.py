@@ -17,6 +17,7 @@ import httpx
 
 from src.core.config import ModelDefinition, SystemConfig
 from src.core.contracts import RespuestaInferenciaContract, TelemetriaInferencia
+from src.core.hardware_detector import detect_ollama_backend_and_vram, detect_system_hardware, BACKEND_CPU
 from src.core.logger import logger
 
 
@@ -506,8 +507,9 @@ class LocalInferenceEngine:
         decode_time_s = max((total_time_ms - ttft_ms) / 1000.0, 0.001)
         tokens_per_sec = tokens_count / decode_time_s
 
-        live_vram = self._query_live_vram_gb(model_def.ollama_tag)
-        vram_allocated = live_vram or model_def.approx_vram_gb
+        backend, live_vram, vram_valid = detect_ollama_backend_and_vram(self.ollama_base_url, model_def.ollama_tag)
+        vram_allocated = live_vram if vram_valid else None
+        vram_status = "measured" if vram_valid else "not_available"
 
         raw_text = "".join(response_chunks)
         clean_text, loop_detected = detect_and_cut_repetition_loops(raw_text)
@@ -521,6 +523,8 @@ class LocalInferenceEngine:
             completion_tokens=tokens_count,
             total_latency_ms=round(total_time_ms, 2),
             vram_peak_gb=vram_allocated,
+            vram_measurement_status=vram_status,
+            inference_backend=backend,
             kv_cache_usage_mb=round(tokens_count * 0.12, 2),
             ttft_final_ms=round(ttft_final_ms, 2),
             reasoning_tokens=reasoning_toks
@@ -532,7 +536,8 @@ class LocalInferenceEngine:
             raw_response_text=clean_text,
             telemetry=telemetry,
             reasoning_text=reasoning_text,
-            context_truncated=context_truncated
+            context_truncated=context_truncated,
+            engine_mode="live_ollama"
         )
 
     # ── Respuestas simuladas por escenario (clave: patrón de detección) ────────
@@ -907,7 +912,9 @@ class LocalInferenceEngine:
             prompt_tokens=len(prompt.split()) * 2,
             completion_tokens=completion_tokens,
             total_latency_ms=round(total_time_ms, 2),
-            vram_peak_gb=vram_dyn,
+            vram_peak_gb=None,
+            vram_measurement_status="not_available",
+            inference_backend="CPU",
             kv_cache_usage_mb=round(completion_tokens * 0.12, 2),
             ttft_final_ms=round(ttft_final_sim, 2),
             reasoning_tokens=reasoning_toks
@@ -919,5 +926,6 @@ class LocalInferenceEngine:
             raw_response_text=clean_text,
             telemetry=telemetry,
             reasoning_text=reasoning_text,
-            context_truncated=context_truncated
+            context_truncated=context_truncated,
+            engine_mode="deterministic_simulator"
         )
