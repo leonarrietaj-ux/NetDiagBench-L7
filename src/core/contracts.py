@@ -193,6 +193,8 @@ class DiagnosticoFinalContract(BaseModel):
     tool_blocked_penalty: bool = Field(False, description="Penalización de 1.0 punto por comando bloqueado no corregido en reintento")
     confidence_score: float | None = None
     execution_mode: str = Field("sintetico_determinista", description="Modalidad de ejecución: 'emulado' (Docker en vivo) o 'sintetico_determinista'")
+    engine_mode: str = Field("deterministic_simulator", description="Motor de inferencia: 'live_ollama' o 'deterministic_simulator'")
+    factual_accuracy_c6: int = Field(2, description="Exactitud factual C6 de la evidencia: 2 (plena), 1 (parcial), 0 (alucinación)")
     model_diagnosis_text: str = Field("", description="Texto completo de diagnóstico emitido por el modelo")
     git_commit_hash: str = Field("desconocido", description="Hash commit SHA de git en la corrida o 'desconocido'")
     git_dirty: str | bool = Field("desconocido", description="True si git status tiene cambios sin commitear o 'desconocido'")
@@ -234,7 +236,7 @@ class ResultadoEvaluacionContract(BaseModel):
     # Métricas de recursos y huella
     cpu_percent_avg: float
     peak_ram_mb: float
-    peak_vram_gb: float
+    peak_vram_gb: float | None = Field(None, description="VRAM pico física medida en GB (null si no medible dinámicamente)")
     energy_kwh: float
     co2_emissions_kg: float
 
@@ -252,6 +254,8 @@ class ResultadoEvaluacionContract(BaseModel):
     semilla: int = Field(42, description="Semilla pseudoaleatoria (alias canónico de reproducibilidad)")
     timestamp: str = Field("", description="Marca temporal ISO-8601 de la evaluación")
     execution_mode: str = Field("sintetico_determinista", description="Modalidad de ejecución: 'emulado' (Docker en vivo) o 'sintetico_determinista'")
+    engine_mode: str = Field("deterministic_simulator", description="Motor de inferencia: 'live_ollama' o 'deterministic_simulator'")
+    factual_accuracy_c6: int = Field(2, description="Exactitud factual C6 de la evidencia: 2 (plena), 1 (parcial), 0 (alucinación)")
     model_diagnosis_text: str = Field("", description="Texto completo de diagnóstico emitido por el modelo")
     root_cause: str = Field("", description="Causa raíz predicha emitida por el modelo")
     git_commit_hash: str = Field("desconocido", description="Hash commit SHA de git en la corrida o 'desconocido'")
@@ -264,3 +268,95 @@ class ResultadoEvaluacionContract(BaseModel):
     reasoning_tokens: int = Field(0, description="Tokens de razonamiento")
     ttft_final_ms: float = Field(0.0, description="TTFT hasta el primer token de respuesta final")
     rescore_commit: str = Field("", description="Hash commit SHA de git utilizado durante la recalificación normativa")
+
+    # Unidades normalizadas (Hallazgo 4.5)
+    ttft_s: float = Field(0.0, description="TTFT normalizado en segundos")
+    tokens_per_kwh: float = Field(0.0, description="Eficiencia energética en tokens/kWh")
+    energy_measurement_type: str = Field("estimada", description="Modalidad de medición de energía: 'estimada' o 'medida'")
+    ram_gb: float = Field(0.0, description="RAM del proceso normalizada en GB")
+
+    # Detección y persistencia de hardware físico real (Hallazgos 4.2 & 4.3)
+    gpu_model_detected: str = Field("AMD Radeon(TM) 610M", description="Modelo real de GPU detectado")
+    vram_total_gb: float = Field(2.0, description="VRAM física total en GB")
+    vram_peak_gb: float | None = Field(None, description="Pico de VRAM física medido en GB (null si no medible dinámicamente)")
+    vram_declared_gb: float = Field(8.0, description="VRAM declarada en el perfil de configuración")
+    vram_estimated_gb: float | None = Field(None, description="VRAM estimada teórica en GB cuando no es medible físicamente")
+    vram_measurement_method: str = Field("static_profile", description="Método de medición: nvidia-smi, nvml, ollama_ps, wmi, static_profile")
+    vram_measurement_valid: bool = Field(False, description="True si la VRAM fue medida dinámicamente en vivo")
+    ram_total_gb: float = Field(13.8, description="RAM física total del host en GB")
+    ram_available_gb: float = Field(0.0, description="RAM física disponible al inicio en GB")
+    process_max_ram_gb: float = Field(0.0, description="Memoria de trabajo máxima alcanzada por el proceso en GB")
+    cpu_model: str = Field("AMD64 Family 23 Model 160 Stepping 0", description="Modelo de CPU detectado")
+    os_version: str = Field("Windows 11", description="Sistema operativo y build")
+    driver_version: str = Field("32.0.21030.13004", description="Versión de driver gráfico")
+    cuda_version: str = Field("N/A", description="Versión de CUDA o N/A")
+
+    # Puntaje compuesto unificado 40/20/20/20 y elegibilidad (Hallazgo 4.1)
+    puntaje_precision: float = Field(0.0, description="Componente de precisión en el puntaje compuesto (40%)")
+    puntaje_rubrica: float = Field(0.0, description="Componente de rúbrica en el puntaje compuesto (20%)")
+    puntaje_velocidad: float = Field(0.0, description="Componente de velocidad en el puntaje compuesto (20%)")
+    puntaje_vram: float | None = Field(None, description="Componente de eficiencia de VRAM en el puntaje compuesto (20%)")
+    puntaje_compuesto: float | None = Field(None, description="Puntaje compuesto multicriterio normalizado 40/20/20/20 (null si VRAM no es medible físicamente)")
+    elegibilidad: bool | None = Field(None, description="Elegibilidad técnica según umbral mínimo de exactitud (>= 70%) a nivel modelo")
+    motivo_exclusion: str = Field("", description="Motivo de exclusión si el modelo no alcanza el umbral de exactitud")
+
+
+# ---------------------------------------------------------------------------
+# CAPA 8: Validación Humana y Calibración Inter-Evaluador
+# ---------------------------------------------------------------------------
+
+class EtiquetaExperto(BaseModel):
+    """Contrato formal para la etiqueta de autenticación y orden de un evaluador humano."""
+    expert_id: str = Field(..., description="Identificador único del experto: 'A', 'B' o 'C'")
+    rol: str = Field(..., description="Rol funcional: 'evaluador' o 'dirimente'")
+    alias: str = Field(..., description="Alias anónimo del experto (no el nombre real)")
+    sesion_id: str = Field(..., description="Identificador de la sesión ciega de validación")
+    fecha_emision: str = Field(..., description="Marca temporal de emisión en formato ISO-8601")
+    semilla_orden: int = Field(..., description="Semilla pseudoaleatoria usada para barajar el orden de evaluación")
+    orden: list[str] = Field(..., description="Lista de los códigos ciegos barajados asignados al evaluador")
+    codigo_acceso: str = Field(..., description="Código de acceso seguro de 8 caracteres emitido por secrets")
+    huella_sha256: str = Field(..., description="Huella SHA-256 de integridad (sesion_id, expert_id, orden, version_evaluador)")
+
+
+class ClaveCegamientoEntry(BaseModel):
+    """Entrada individual de la clave restringida de cegamiento."""
+    codigo: str = Field(..., description="Código ciego asignado (ej. EV-001)")
+    model_id: str = Field(..., description="Identificador real del modelo evaluado")
+    scenario_id: str = Field(..., description="Identificador del escenario de red evaluado")
+    seed: int = Field(..., description="Semilla de la corrida en data/runs")
+    ruta_diagnostico: str = Field(..., description="Ruta relativa o absoluta al archivo diagnostico.json")
+
+
+class FichaCiegaEvaluador(BaseModel):
+    """
+    Ficha estrictamente ciega entregada a los evaluadores humanos.
+    No contiene causa raíz esperada, componente esperado ni evidencia mínima requerida (Ground Truth).
+    """
+    codigo: str
+    scenario_id: str
+    sintoma: str
+    pasos_herramienta: list[dict[str, Any]] = Field(default_factory=list)
+    veredicto: dict[str, Any] = Field(default_factory=dict)
+
+
+class CorridaAnonimizada(BaseModel):
+    """Ficha interna de una corrida anonimizada con referencia técnica para análisis restringido."""
+    codigo: str
+    scenario_id: str
+    sintoma: str
+    causa_raiz_esperada: str = ""
+    componente_esperado: str = ""
+    evidencia_minima: list[str] = Field(default_factory=list)
+    pasos_herramienta: list[dict[str, Any]] = Field(default_factory=list)
+    veredicto: dict[str, Any] = Field(default_factory=dict)
+
+    def to_blind_card(self) -> FichaCiegaEvaluador:
+        """Separa los datos de referencia internos y retorna el objeto estrictamente ciego para el evaluador."""
+        return FichaCiegaEvaluador(
+            codigo=self.codigo,
+            scenario_id=self.scenario_id,
+            sintoma=self.sintoma,
+            pasos_herramienta=self.pasos_herramienta,
+            veredicto=self.veredicto,
+        )
+

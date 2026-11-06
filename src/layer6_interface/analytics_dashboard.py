@@ -822,7 +822,7 @@ function fmtP(p) {
 
 const METRIC_LABELS = {
     ttft_ms: "TTFT (ms)", tokens_per_sec: "Tokens/s", total_time_ms: "Latencia total (ms)",
-    energy_kwh: "Energía (kWh)", rubric_score: "Rúbrica (0-5)", partial_match_score: "Puntaje de Coincidencia Parcial",
+    energy_kwh: "Energía (kWh)", rubric_score: "Rúbrica (0-5)", partial_match_score: "Coincidencia Parcial",
     peak_vram_gb: "VRAM (Declarada/Estimada) pico (GB)", peak_ram_mb: "RAM pico (MB)"
 };
 const lbl = k => METRIC_LABELS[k] || k;
@@ -1146,7 +1146,7 @@ function renderCorrelacion(d) {
 
     // Gráfico divergente de correlaciones
     {
-        const W = 540, padL = 150, padR = 20, rowH = 46, top = 26, span = W - padL - padR, cx = padL + span / 2, H = top + corrKeys.length * rowH + 8;
+        const W = 600, padL = 175, padR = 40, rowH = 46, top = 26, span = W - padL - padR, cx = padL + span / 2, H = top + corrKeys.length * rowH + 8;
         const light = isLight();
         const gridCol = light ? "#e2e8f0" : "#1f2a3d";
         const centerLineCol = light ? "#94a3b8" : "#64748b";
@@ -1169,7 +1169,7 @@ function renderCorrelacion(d) {
     // Kruskal-Wallis
     {
         const items = kwKeys.map(k => ({ k, h: KW[k].H_statistic, p: KW[k].p_value, sig: KW[k].significant_005 }));
-        const W = 540, padL = 150, padR = 120, rowH = 40, top = 18, span = W - padL - padR, H = top + items.length * rowH + 8;
+        const W = 600, padL = 175, padR = 140, rowH = 40, top = 18, span = W - padL - padR, H = top + items.length * rowH + 8;
         const maxH = Math.max.apply(null, items.map(i => i.h).concat([crit])) * 1.08 || 1;
         const light = isLight();
         const strokeBorder = light ? "#cbd5e1" : "#DADADA";

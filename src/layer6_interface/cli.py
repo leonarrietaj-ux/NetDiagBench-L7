@@ -17,11 +17,13 @@ from src.layer2_pipeline.aggregator import DataPipelineAgent
 from src.layer3_rag.retriever import RAGKnowledgeEngine
 from src.layer4_inference.engine import LocalInferenceEngine
 from src.layer5_orchestrator.agent import DiagnosticOrchestratorAgent
+from src.layer8_human_eval.cli_handler import human_eval_app
 
 app = typer.Typer(
     name="benchapp",
     help="NetDiagBench-L7: Herramienta de Diagnóstico y Benchmark para Servicios L7 sobre IP"
 )
+app.add_typer(human_eval_app, name="human-eval")
 console = Console()
 
 

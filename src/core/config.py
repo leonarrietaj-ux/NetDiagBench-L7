@@ -48,6 +48,8 @@ class BenchmarkSettings(BaseModel):
     timeout_per_diagnosis_seconds: int = 120
     rag_max_memory_gb: float = 0.45
     max_vram_gb: float = 8.0
+    airgap_mode: bool = False
+    min_free_disk_gb: float = 5.0
     execution_modes: dict[str, str] = Field(
         default_factory=lambda: {
             "TLS-EXP-01": "emulado",
@@ -313,6 +315,7 @@ class SystemConfig:
             bench_data = data.get("benchmark", {})
             limits = data.get("memory_limits", {})
             modes = data.get("execution_modes", {})
+            sec_data = data.get("security", {})
             return BenchmarkSettings(
                 name=bench_data.get("name", "NetDiagBench-L7-Execution"),
                 protocol_version=bench_data.get("protocol_version", "1.0.0"),
@@ -323,6 +326,8 @@ class SystemConfig:
                 timeout_per_diagnosis_seconds=bench_data.get("timeout_per_diagnosis_seconds", 120),
                 rag_max_memory_gb=limits.get("rag_max_memory_gb", 0.45),
                 max_vram_gb=limits.get("max_vram_gb", 8.0),
+                airgap_mode=bool(sec_data.get("airgap_mode", False)),
+                min_free_disk_gb=float(sec_data.get("min_free_disk_gb", 5.0)),
                 execution_modes=modes if modes else {
                     "TLS-EXP-01": "emulado",
                     "HTTP-502-01": "emulado",

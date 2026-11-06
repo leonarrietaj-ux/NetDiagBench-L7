@@ -190,6 +190,7 @@ class DiagnosticOrchestratorAgent:
         response_text: str,
         evidence_list: list[str],
         execution_mode: str = "sintetico_determinista",
+        engine_mode: str = "deterministic_simulator",
         tool_blocked_penalty: bool = False,
         context_truncated: bool = False,
         ttft_final_ms: float = 0.0
@@ -464,7 +465,31 @@ class DiagnosticOrchestratorAgent:
             clean_exp = translate_english_to_spanish(clean_exp)
 
         # 6. Evidencias y evaluación de respaldo (estrictamente empírico)
-        is_backed = bool(evidence_list and len(evidence_list) > 0) and not tool_blocked_penalty
+        if tool_blocked_penalty or not evidence_list:
+            c6_val = 0
+            is_backed = False
+        else:
+            req_ev = getattr(scenario.ground_truth, "minimum_required_evidence", [])
+            matched_ev = False
+            if req_ev:
+                for ev_item in evidence_list:
+                    for r_item in req_ev:
+                        sub_target = r_item.split(" -> ")[-1].strip() if " -> " in r_item else r_item.strip()
+                        if sub_target.lower() in ev_item.lower():
+                            matched_ev = True
+                            break
+                    if matched_ev:
+                        break
+            else:
+                matched_ev = True
+
+            if matched_ev:
+                c6_val = 2
+                is_backed = True
+            else:
+                c6_val = 1
+                is_backed = True
+
         score_components = [bool(root_cause), bool(affected), bool(action), is_backed]
         confidence_val = round(sum(score_components) / len(score_components), 2)
 
@@ -507,6 +532,8 @@ class DiagnosticOrchestratorAgent:
             is_evidence_backed=is_backed,
             confidence_score=confidence_val,
             execution_mode=execution_mode,
+            engine_mode=engine_mode,
+            factual_accuracy_c6=c6_val,
             tool_blocked_penalty=tool_blocked_penalty,
             model_diagnosis_text=response_text,
             git_commit_hash=git_hash,

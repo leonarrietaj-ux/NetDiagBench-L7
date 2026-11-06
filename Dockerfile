@@ -43,6 +43,13 @@ COPY data/ ./data/
 COPY docs/ ./docs/
 COPY README.md .
 
+# Crear usuario de sistema sin privilegios para mitigar ejecución como root (CIS Docker Benchmark)
+RUN groupadd -r appuser && useradd -r -g appuser -d /app -s /sbin/nologin appuser && \
+    chown -R appuser:appuser /app
+
+# Cambiar a usuario no root
+USER appuser
+
 # Exponer el puerto para el Dashboard Web FastAPI
 EXPOSE 8000
 

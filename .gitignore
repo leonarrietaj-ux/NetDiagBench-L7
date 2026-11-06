@@ -45,7 +45,6 @@ traza_*.jsonl
 *.log
 emissions.csv
 codecarbon.log
-data/benchmark_results/
 data/runs/
 archive/
 

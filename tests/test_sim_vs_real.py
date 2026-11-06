@@ -9,7 +9,7 @@ Verifica la paridad de síntomas entre el simulador calibrado y los contenedores
 import pytest
 from src.core.config import SystemConfig
 from src.layer1_lab.runner import ScenarioLabRunner
-from src.layer1_lab.docker_manager import is_docker_available
+from src.layer1_lab.docker_manager import is_docker_available, verify_all_emulated_containers_active
 from src.layer5_orchestrator.tools import ReadOnlyNetworkTools
 
 
@@ -50,7 +50,10 @@ def test_simulator_symptom_fidelity():
 
 
 @pytest.mark.emulado
-@pytest.mark.skipif(not is_docker_available(), reason="Laboratorio en contenedores no disponible en este host (se omite)")
+@pytest.mark.skipif(
+    not (is_docker_available() and verify_all_emulated_containers_active()[0]),
+    reason="Laboratorio en contenedores no disponible o contenedores inactivos en este host (se omite)"
+)
 def test_live_docker_container_fidelity():
     """
     Prueba de fidelidad contra contenedores Docker reales (cuando Docker está activo).

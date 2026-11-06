@@ -1,13 +1,16 @@
+import os
+import shutil
 import subprocess
 from pathlib import Path
 
 def _get_git_status() -> tuple[str, bool]:
     """Obtiene el hash commit y estado dirty de git para trazabilidad MLOps."""
     try:
-        git_bin = "git"
-        mingit = Path(r"C:\Users\USUARIO\.gemini\antigravity\bin\cmd\git.exe")
-        if mingit.exists():
-            git_bin = str(mingit)
+        git_bin = os.getenv("GIT_EXECUTABLE_PATH", "git")
+        if git_bin == "git":
+            found = shutil.which("git")
+            if found:
+                git_bin = found
         c = subprocess.run([git_bin, "rev-parse", "HEAD"], capture_output=True, text=True, timeout=2)
         commit = c.stdout.strip() if c.returncode == 0 else "unknown"
         s = subprocess.run([git_bin, "status", "--porcelain"], capture_output=True, text=True, timeout=2)
@@ -47,6 +50,11 @@ from src.layer7_evaluator.metrics import (
     check_root_cause_correct,
     estimate_energy_and_carbon,
     evaluate_explanation_rubric,
+)
+from src.core.hardware_detector import detect_system_hardware
+from src.layer7_evaluator.composite_score import (
+    calculate_model_composite_scores,
+    rank_models_by_composite_score,
 )
 from src.layer7_evaluator.statistical_analysis import (
     generate_correlation_report,
@@ -449,6 +457,28 @@ class BenchmarkEvaluatorHarness:
             if c_name:
                 image_digest = get_container_image_digest(c_name)
 
+        raw_em = getattr(diag, "engine_mode", None)
+        if not raw_em or hasattr(raw_em, "_mock_name"):
+            raw_em = getattr(inf_resp, "engine_mode", None)
+        if not raw_em or hasattr(raw_em, "_mock_name"):
+            if ttft_ms >= 5000.0 or (0.5 <= tokens_per_sec <= 20.0 and ttft_ms > 1000.0):
+                raw_em = "live_ollama"
+            else:
+                raw_em = "deterministic_simulator"
+        safe_engine_mode = str(raw_em)
+
+        raw_c6 = getattr(diag, "factual_accuracy_c6", None)
+        if isinstance(raw_c6, int) and not hasattr(raw_c6, "_mock_name"):
+            safe_c6 = raw_c6
+        else:
+            safe_c6 = 2 if is_ev_backed else 0
+
+        raw_gt = getattr(tel, "generated_tokens", 0)
+        gen_tokens = int(raw_gt) if (isinstance(raw_gt, (int, float)) and not hasattr(raw_gt, "_mock_name")) else 0
+
+        sys_hw = detect_system_hardware()
+        vram_meas_valid = bool(sys_hw.vram_measurement_method in ("nvidia-smi", "nvml"))
+        actual_vram_peak = vram_peak_gb if vram_meas_valid else None
         res_contract = ResultadoEvaluacionContract(
             model_family=model_family,
             model_group=model_group,
@@ -473,7 +503,7 @@ class BenchmarkEvaluatorHarness:
             tool_steps_count=tool_steps_count,
             cpu_percent_avg=cpu_avg,
             peak_ram_mb=peak_ram_mb,
-            peak_vram_gb=vram_peak_gb,
+            peak_vram_gb=actual_vram_peak,
             energy_kwh=energy_kwh,
             co2_emissions_kg=co2_kg,
             rubric_score=rubric,
@@ -489,7 +519,60 @@ class BenchmarkEvaluatorHarness:
             model_diagnosis_text=str(getattr(diag, "natural_language_explanation", None) or getattr(diag, "root_cause", "")),
             root_cause=str(getattr(diag, "root_cause", "")),
             git_commit_hash=git_hash,
-            git_dirty=git_dirty
+            git_dirty=git_dirty,
+            # Engine mode y exactitud factual C6
+            engine_mode=safe_engine_mode,
+            factual_accuracy_c6=safe_c6,
+            # Unidades normalizadas
+            ttft_s=round(ttft_ms / 1000.0, 4),
+            tokens_per_kwh=round(gen_tokens / energy_kwh, 2) if energy_kwh > 0 else 0.0,
+            energy_measurement_type="estimada",
+            ram_gb=round(peak_ram_mb / 1024.0, 3),
+            # Detección y persistencia de hardware físico real
+            gpu_model_detected=sys_hw.gpu_model,
+            vram_total_gb=sys_hw.vram_total_gb,
+            vram_peak_gb=actual_vram_peak,
+            vram_measurement_method=sys_hw.vram_measurement_method if vram_meas_valid else "integrated_gpu_shared_unmeasured",
+            vram_measurement_valid=vram_meas_valid,
+            vram_declared_gb=8.0,
+            vram_estimated_gb=vram_peak_gb if not vram_meas_valid else None,
+            ram_total_gb=sys_hw.ram_total_gb,
+            ram_available_gb=sys_hw.ram_available_gb,
+            process_max_ram_gb=round(peak_ram_mb / 1024.0, 3),
+            cpu_model=sys_hw.cpu_model,
+            os_version=sys_hw.os_version,
+            driver_version=sys_hw.driver_version,
+            cuda_version=sys_hw.cuda_version,
+            # Puntaje compuesto unificado y elegibilidad
+            puntaje_precision=round(0.40 * (1.0 if is_rc_correct else 0.0), 4),
+            puntaje_rubrica=round(0.20 * (rubric / 5.0), 4),
+            puntaje_velocidad=round(0.20 * min(tokens_per_sec / 50.0, 1.0), 4),
+            puntaje_vram=round(0.20 * min(1.0 / max(vram_peak_gb, 0.1), 1.0), 4) if vram_meas_valid else None,
+            puntaje_compuesto=round(
+                0.40 * (1.0 if is_rc_correct else 0.0) +
+                0.20 * (rubric / 5.0) +
+                0.20 * min(tokens_per_sec / 50.0, 1.0) +
+                0.20 * min(1.0 / max(vram_peak_gb, 0.1), 1.0),
+                4
+            ) if vram_meas_valid else None,
+            # La elegibilidad se calcula a nivel global por modelo (>= 70%), no por corrida individual
+            elegibilidad=None,
+            motivo_exclusion=""
+        )
+
+        # Emitir traza continua en traza.jsonl (Fase 3 / Hallazgo 3)
+        self._emit_trace_entry(
+            scenario=scenario,
+            model_id=model_id,
+            seed=seed,
+            rep_index=rep_index,
+            exec_mode=exec_mode,
+            ventana=ventana,
+            contexto=contexto,
+            traza=traza,
+            diag=diag,
+            inf_resp=inf_resp,
+            res_contract=res_contract
         )
 
         details = {
@@ -512,6 +595,100 @@ class BenchmarkEvaluatorHarness:
         if return_details:
             return res_contract, details
         return res_contract
+
+
+    def _emit_trace_entry(
+        self,
+        scenario: EscenarioLabContract,
+        model_id: str,
+        seed: int,
+        rep_index: int,
+        exec_mode: str,
+        ventana: Any,
+        contexto: Any,
+        traza: Any,
+        diag: Any,
+        inf_resp: Any,
+        res_contract: ResultadoEvaluacionContract,
+    ) -> None:
+        """Emite una entrada rigurosa y continua a traza.jsonl cumpliendo todos los campos obligatorios."""
+        import hashlib
+        import json
+
+        run_id = f"{scenario.scenario_id}_s{seed}_r{rep_index}_{model_id}"
+
+        prompt_text = str(getattr(ventana, "rendered_context_prompt", "") or "")
+        ctx_md = str(getattr(contexto, "formatted_markdown", "") or "")
+        if ctx_md:
+            prompt_text = f"{prompt_text}\n\n{ctx_md}".strip()
+        if not prompt_text:
+            prompt_text = f"INCIDENTE {scenario.scenario_id}"
+
+        prompt_hash = hashlib.sha256(prompt_text.encode("utf-8")).hexdigest()
+
+        steps = getattr(traza, "steps", getattr(traza, "pasos", [])) or []
+        tools_called = [str(getattr(s, "tool_name", "")) for s in steps]
+        outputs = [str(getattr(s, "output_received", "")) for s in steps]
+        return_codes = [
+            1 if (
+                getattr(diag, "tool_blocked_penalty", False)
+                or str(getattr(s, "output_received", "")).startswith("ERROR:")
+                or str(getattr(s, "output_received", "")).startswith("Bloqueado:")
+            ) else 0
+            for s in steps
+        ]
+
+        tel = getattr(inf_resp, "telemetry", None)
+        raw_gt = getattr(tel, "generated_tokens", 0)
+        tokens_val = int(raw_gt) if (isinstance(raw_gt, (int, float)) and not hasattr(raw_gt, "_mock_name")) else 0
+
+        trace_entry = {
+            "run_id": run_id,
+            "scenario_id": scenario.scenario_id,
+            "model_id": model_id,
+            "engine_mode": res_contract.engine_mode,
+            "execution_mode": res_contract.execution_mode,
+            "timestamp": res_contract.timestamp or datetime.now(UTC).isoformat(),
+            "prompt": prompt_text,
+            "template_sha256": prompt_hash,
+            "evaluator_version": res_contract.evaluator_version,
+            "response": str(getattr(inf_resp, "raw_response_text", "") or res_contract.model_diagnosis_text or ""),
+            "tools_called": tools_called,
+            "outputs": outputs,
+            "return_codes": return_codes,
+            "ttft_s": res_contract.ttft_s,
+            "tokens": tokens_val,
+            "speed": res_contract.tokens_per_sec,
+            "energy_kwh": res_contract.energy_kwh,
+            "vram_peak_gb": res_contract.peak_vram_gb,
+            "ram_gb": res_contract.ram_gb,
+            "root_cause_expected": scenario.ground_truth.root_cause,
+            "root_cause_predicted": res_contract.root_cause,
+            "factual_accuracy_c6": res_contract.factual_accuracy_c6,
+            "is_evidence_backed": res_contract.evidence_backed,
+        }
+
+        # 1. Escritura continua en traza.jsonl consolidada
+        trace_file = self.output_dir / "traza.jsonl"
+        trace_file.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with open(trace_file, "a", encoding="utf-8") as f:
+                f.write(json.dumps(trace_entry, ensure_ascii=False) + "\n")
+        except Exception as e:
+            logger.warning(f"No se pudo escribir en {trace_file}: {e}")
+
+        # 2. Escritura en directorio individual de corrida data/runs/<modelo>/..._traza.jsonl
+        if self.output_dir != (PROJECT_ROOT / "data" / "benchmark_results"):
+            runs_dir = self.output_dir / "runs" / model_id
+        else:
+            runs_dir = PROJECT_ROOT / "data" / "runs" / model_id
+        runs_dir.mkdir(parents=True, exist_ok=True)
+        indiv_trace = runs_dir / f"{scenario.scenario_id}_s{seed}_r{rep_index}_traza.jsonl"
+        try:
+            with open(indiv_trace, "w", encoding="utf-8") as f:
+                f.write(json.dumps(trace_entry, ensure_ascii=False) + "\n")
+        except Exception:
+            pass
 
     def _execute_single_trial(
         self,
@@ -621,7 +798,8 @@ class BenchmarkEvaluatorHarness:
             lat_sorted = sorted(metrics["latency"])
             p50 = round(lat_sorted[int(len(lat_sorted) * 0.50)], 1)
             p95 = round(lat_sorted[min(int(len(lat_sorted) * 0.95), len(lat_sorted) - 1)], 1)
-            vram = round(statistics.mean(metrics["vram"]), 1)
+            valid_vrams = [v for v in metrics["vram"] if isinstance(v, (int, float))]
+            vram = round(statistics.mean(valid_vrams), 1) if valid_vrams else 0.0
             rub = round(statistics.mean(metrics["rubric"]), 2)
             total_energy_kwh = round(sum(metrics["energy"]), 6)
             total_co2_kg = round(sum(metrics["co2"]), 6)
@@ -682,25 +860,23 @@ class BenchmarkEvaluatorHarness:
             "### Comparación de Compensaciones (Trade-Offs):", ""
         ])
 
-        # Ordenar por score compuesto: accuracy(40%) + rubric_norm(20%) + speed_norm(20%) + vram_eff(20%)
-        max_tok_s = max(s["tok_s"] for s in summary_stats.values()) or 1
-        min_vram = min(s["vram"] for s in summary_stats.values()) or 1
-        scored: list[tuple] = []
-        for mid, s in summary_stats.items():
-            composite = (
-                0.40 * (s["acc"] / 100.0) +
-                0.20 * (s["rub"] / 5.0) +
-                0.20 * (s["tok_s"] / max_tok_s) +
-                0.20 * (min_vram / max(s["vram"], 0.1))
-            )
-            scored.append((mid, composite, s))
+        # Ordenar por score compuesto unificado 40/20/20/20 y filtrado por umbral >= 70%
+        scored_dict = calculate_model_composite_scores(summary_stats, threshold_pct=70.0)
+        ranked_eligible, ranked_excluded = rank_models_by_composite_score(scored_dict)
+        scored: list[tuple] = [
+            (mid, scored_dict[mid]["puntaje_compuesto"] or 0.0, summary_stats[mid])
+            for mid in (ranked_eligible + ranked_excluded)
+            if mid in scored_dict
+        ]
+        if not scored:
+            for mid, s in summary_stats.items():
+                scored.append((mid, 0.0, s))
 
-        scored.sort(key=lambda x: x[1], reverse=True)
-        _best_model = scored[0][0]
+        _best_model = ranked_eligible[0] if ranked_eligible else scored[0][0]
 
-        # Selección dinámica de alternativa de menor huella bajo umbral de exactitud aceptable (>= 70%) - Hallazgo N5
+        # Selección dinámica de alternativa de menor huella bajo umbral de exactitud aceptable (>= 70%)
         acceptable_acc_threshold = 70.0
-        eligible_for_edge = [item for item in scored if item[2]["acc"] >= acceptable_acc_threshold]
+        eligible_for_edge = [item for item in scored if item[0] in ranked_eligible]
         if not eligible_for_edge:
             eligible_for_edge = scored.copy()
         

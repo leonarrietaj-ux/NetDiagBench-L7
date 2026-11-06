@@ -1,0 +1,15 @@
+{
+  "os_version": "Windows 11 (10.0.26300)",
+  "cpu_model": "AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD",
+  "cpu_cores_logical": 8,
+  "cpu_cores_physical": 4,
+  "ram_total_gb": 13.83,
+  "ram_available_gb": 0.93,
+  "gpu_model": "AMD Radeon(TM) 610M",
+  "vram_total_gb": 2.0,
+  "vram_declared_gb": 8.0,
+  "vram_measurement_method": "wmi_videocontroller",
+  "driver_version": "32.0.21030.13004",
+  "cuda_version": "N/A",
+  "fingerprint": "OS=Windows_11; CPU=AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD; Cores=8; RAM=13.83GB; GPU=AMD Radeon(TM) 610M; VRAM=2.0GB"
+}

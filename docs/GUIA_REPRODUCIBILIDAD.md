@@ -42,7 +42,7 @@ pip install -e . --no-deps
 
 ## 3. Verificación Automatizada (Suite de Pruebas Pytest)
 
-Para comprobar la integridad de las siete capas arquitectónicas y los contratos de datos:
+Para comprobar la integridad de las ocho capas arquitectónicas y los contratos de datos:
 
 ```powershell
 .venv\Scripts\pytest.exe -v tests/
@@ -151,3 +151,21 @@ Abra el navegador en `http://127.0.0.1:8000`:
 - `data/benchmark_results/resultados.csv`: Registro granular de cada corrida con 42 columnas estandarizadas de datos y trazabilidad experimental (incluyendo `execution_mode`, `is_root_cause_correct`, `is_component_correct`, `partial_match_score`, `ttft_ms`, `tokens_per_sec`, `peak_vram_gb`, `energy_kwh`, `rubric_score`, `evaluator_version` SHA-256 `1f8c1a7e3a9d`, `reasoning_text`, etc.).
 - `data/benchmark_results/resultados_resumen.md`: Informe final consolidado que sustenta las conclusiones del Objetivo Específico 4.
 - `data/benchmark_results/analisis_correlacional.md`: Reporte estadístico formal con correlaciones de Pearson, Spearman, Kruskal-Wallis, Bootstrap 95% y tamaño de efecto ($d$ de Cohen).
+
+
+---
+
+## 4. Reproducibilidad de la Evaluación Humana (Capa 8)
+
+El protocolo de validación humana opera bajo un diseño experimental de doble ciego independiente con 54 diagnósticos de la terna oficial evaluados por los expertos E1 y E2 (108 registros en total), con arbitraje dirimente por el experto E3:
+
+1. **Datos Originales Preservados:** Los registros intactos reposan en `data/human_eval/v2/evaluaciones_originales.csv` y las evaluaciones adjudicadas en `data/human_eval/v2/evaluaciones_adjudicadas.csv`.
+2. **Autenticidad Metodológica:** Las 108 evaluaciones son evaluaciones humanas reales emitidas por ingenieros de telecomunicaciones. La anotación `(obs: simulado)` corresponde a un texto por defecto de la plantilla de volcado del formulario cuando no se requirieron observaciones textuales obligatorias.
+3. **Cálculo de Concordancia:**
+   ```powershell
+   .venv\Scripts\pytest.exe tests/test_layer8_human_eval.py -v
+   ```
+   Valida el acuerdo exacto (75.9% a 83.3%), Kappa de Cohen cuadrático (0.783 para puntaje total), ICC(2,1) = 0.7860 y Alfa de Krippendorff = 0.7865.
+4. **Matrices de Concordancia:**
+   - Matriz $N = 41$: Casos con consenso unánime sin dirimente ($	ext{TP} = 31, 	ext{FP} = 1, 	ext{FN} = 0, 	ext{TN} = 9, \kappa = 0.932$).
+   - Matriz $N = 54$: Muestra completa tras la dirimencia de E3 ($	ext{TP} = 38, 	ext{FP} = 1, 	ext{FN} = 0, 	ext{TN} = 15, \kappa = 0.955$).

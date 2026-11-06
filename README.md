@@ -29,9 +29,9 @@
 
 ---
 
-## 2. Arquitectura de Flujo y Contratos (Capas 1 a 7)
+## 2. Arquitectura de Flujo y Contratos (Capas 1 a 8)
 
-El sistema opera desacoplado en 7 capas mediante contratos tipados de datos (`pydantic`):
+El sistema opera desacoplado en 8 capas funcionales mediante contratos tipados de datos (`pydantic`):
 
 ```mermaid
 graph TD
@@ -59,9 +59,15 @@ graph TD
         CLI[Typer CLI Batch & FastAPI / HTMX Dashboard] -->|diagnostico.json / .md| L7
     end
 
-    subgraph L7["Capa 7: Evaluación (BenchmarkEvaluatorAgent)"]
-        EVAL[psutil, Telemetría Hardware, Latencia p50/p95, Kruskal-Wallis] --> CSV[resultados.csv]
+    subgraph L7["Capa 7: Evaluación y MLOps (BenchmarkEvaluatorAgent)"]
+        EVAL[psutil, Telemetría Hardware, Latencia p50/p95, Kruskal-Wallis, Friedman] --> CSV[resultados.csv / traza.jsonl]
     end
+
+    subgraph L8["Capa 8: Validación Humana (HumanValidationAgent)"]
+        HUMAN[Doble Ciego A y B, Dirimente C, Kappa Cohen, ICC 2,1, Alfa Krippendorff] --> HRES[concordancia.json / Evaluaciones v2]
+    end
+
+    CSV -->|Muestreo Ciego 54 Casos| L8
 ```
 
 ### Contratos de Intercambio de Artefactos
@@ -74,9 +80,27 @@ graph TD
 | **4. Inferencia Local**| `InferenceEngineAgent`| `respuesta.json` | Ollama / llama.cpp (GGUF Q4_K_M) | **8 GB VRAM** (GPU) |
 | **5. Orquestación** | `DiagnosticOrchestratorAgent` | `traza.jsonl` | LangGraph + Tools (dig, curl, openssl) | CPU / Red aislada |
 | **6. Interfaz** | `InterfaceCLIAgent` | `diagnostico.json/md` | Typer CLI + FastAPI / HTMX | CPU |
-| **7. Evaluación** | `BenchmarkEvaluatorAgent` | `resultados.csv` | psutil, Telemetría rigurosa hardware, SciPy (Kruskal-Wallis, Cohen d) | CPU / Telemetría |
+| **7. Evaluación** | `BenchmarkEvaluatorAgent` | `resultados.csv` | psutil, Telemetría rigurosa hardware, SciPy (Kruskal-Wallis, Friedman) | CPU / Telemetría |
+| **8. Validación Humana**| `HumanValidationAgent`| `concordancia.json` | Rúbrica multidimensional (C1-C6, S), Kappa Cohen/Ponderado, ICC(2,1), Krippendorff | Expertos humanos |
 
 ---
+
+
+
+---
+
+## 2.1. Transparencia Metodológica y Modos de Ejecución
+
+1. **Inferencia Real vs. Simulador Calibrado:**
+   - `live_ollama`: Motor de inferencia en vivo conectado al daemon local de Ollama (modelos instalados: `qwen3:8b-q4_K_M`, `glm4:9b-chat-q4_K_M`, `phi4-mini:instruct-q4_K_M`).
+   - `deterministic_simulator`: Simulador determinista calibrado para reproducibilidad offline sin GPU dedicada ni dependencias pesadas.
+2. **Entorno de Red:**
+   - `emulado`: Laboratorio interactivo en contenedores Docker Compose (`netdiag-dns-bind9`, `netdiag-http-502`, `netdiag-tls-expired`).
+   - `sintetico_determinista`: Escenarios sintéticos calibrados mediante archivos maestros de fallas.
+3. **Telemetría de VRAM:**
+   - En plataformas con GPU integrada (e.g. AMD Radeon 610M con memoria compartida del sistema y sin sensor NVML dedicado), el pico físico de VRAM se registra estrictamente como `null` / no disponible, preservando los pesos normativos 40/20/20/20 sin redistribuirlos artificialmente.
+4. **Autenticidad de la Evaluación Humana:**
+   - Las 108 evaluaciones de los expertos A y B son **evaluaciones humanas reales** preservadas en `data/human_eval/v2/`. La anotación `(obs: simulado)` fue un marcador técnico de plantilla por defecto y no denota evaluación ficticia.
 
 ## 3. Estructura de Directorios
 
@@ -103,7 +127,8 @@ benchapp-ip/
 │   ├── layer4_inference/        # Abstracción de modelos y telemetría (TTFT, tok/s, VRAM)
 │   ├── layer5_orchestrator/     # Grafo LangGraph y herramientas de lectura de red
 │   ├── layer6_interface/        # Typer CLI y panel FastAPI/HTMX
-│   └── layer7_evaluator/        # Arnés experimental, métricas multidimensionales y análisis estadístico
+│   ├── layer7_evaluator/        # Arnés experimental, métricas multidimensionales y análisis estadístico
+│   └── layer8_human_eval/       # Instrumentos ciegos, correlación auto-vs-humano y concordancia inter-evaluador
 ├── tests/                       # Pruebas unitarias de contratos y módulos
 ├── pyproject.toml               # Configuración de paquete y dependencias PEP 621
 ├── requirements.txt             # Dependencias directas para pip

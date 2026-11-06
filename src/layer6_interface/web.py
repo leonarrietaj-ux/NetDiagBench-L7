@@ -61,6 +61,7 @@ from src.layer5_orchestrator.agent import DiagnosticOrchestratorAgent
 from src.layer6_interface.execution_history import execution_history_manager
 
 from src.layer6_interface.observability import router as observability_router
+from src.layer8_human_eval.web_routes import router as human_eval_router
 
 from src.layer6_interface.tooltip_helper import TOOLTIP_CSS, TOOLTIP_JS
 
@@ -133,6 +134,7 @@ app.add_middleware(
 
 
 app.include_router(observability_router)
+app.include_router(human_eval_router)
 
 
 
@@ -4374,6 +4376,25 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
                     </button>
 
+                    <!-- 6. Validación Humana (Capa 8) -->
+                    <button type="button"
+                            class="btn-panel-action relative group flex items-center h-10 px-2.5 rounded-md cursor-pointer hover:bg-slate-800 transition-colors w-full min-w-0 text-left"
+                            :class="!sidebarExpanded && 'justify-center !px-0 !h-9'"
+                            id="btnHumanEval"
+                            onclick="switchMainView('human_eval')"
+                            hx-get="/vistas/human_eval"
+                            hx-target="#mainViewContainer"
+                            hx-swap="innerHTML"
+                            hx-push-url="false"
+                            data-route="/vistas/human_eval">
+                        <div class="w-7 h-7 shrink-0 flex items-center justify-center rounded-md bg-slate-900/70 border border-slate-700/60 group-hover:border-rose-500/50 group-hover:bg-slate-800 transition-all btn-icon-wrapper">
+                            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        </div>
+                        <span x-show="sidebarExpanded" class="sidebar-text ml-2 min-w-0 flex-1 truncate font-medium text-xs text-slate-200">Validación Humana (Capa 8)</span>
+                        <kbd x-show="sidebarExpanded" class="nav-kbd-hint w-5 h-5 flex items-center justify-center text-[10px] font-mono font-bold rounded bg-slate-800/60 border border-slate-700/50 text-slate-400 shrink-0 ml-auto">6</kbd>
+                        <div class="sidebar-floating-tooltip absolute left-full ml-3 px-2.5 py-1 bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">Validación Humana (Capa 8)</div>
+                    </button>
+
                 </nav>
 
             </div>
@@ -7901,17 +7922,11 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
 
 
-        function activateMainView(viewKey) {
+        function activateMainView(viewKey, forceReload = false) {
 
             if (viewKey === 'observabilidad' || viewKey === 'configuracion') {
 
                 viewKey = 'diagnostico';
-
-            }
-
-            if (currentActiveView === viewKey) {
-
-                return;
 
             }
 
@@ -7925,7 +7940,9 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
                 'consolidado': 'btnHtmlReport',
 
-                'suite_observabilidad': 'btnSuiteObservabilidad'
+                'suite_observabilidad': 'btnSuiteObservabilidad',
+
+                'human_eval': 'btnHumanEval'
 
             };
 
@@ -7957,6 +7974,28 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
             currentActiveView = viewKey;
 
+            // Control de visibilidad del header superior (#mainViewHeader)
+            const mainHdr = document.getElementById('mainViewHeader');
+            if (mainHdr) {
+                if (viewKey === 'human_eval') {
+                    mainHdr.style.display = 'none';
+                } else {
+                    mainHdr.style.display = '';
+                }
+            }
+
+            // Control de scroll en el contenedor principal (#mainViewContainer)
+            const mainCont = document.getElementById('mainViewContainer');
+            if (mainCont) {
+                if (viewKey === 'human_eval') {
+                    mainCont.classList.remove('overflow-hidden');
+                    mainCont.classList.add('overflow-y-auto', 'custom-scrollbar');
+                } else {
+                    mainCont.classList.add('overflow-hidden');
+                    mainCont.classList.remove('overflow-y-auto', 'custom-scrollbar');
+                }
+            }
+
 
 
             // 1. Actualizar estado activo en los botones de navegación lateral
@@ -7971,11 +8010,13 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
                 'consolidado': 'btnHtmlReport',
 
-                'suite_observabilidad': 'btnSuiteObservabilidad'
+                'suite_observabilidad': 'btnSuiteObservabilidad',
+
+                'human_eval': 'btnHumanEval'
 
             };
 
-            ['btnNavObservability', 'btnAnalytics', 'btnCorrAnalysis', 'btnHtmlReport', 'btnSuiteObservabilidad'].forEach(id => {
+            ['btnNavObservability', 'btnAnalytics', 'btnCorrAnalysis', 'btnHtmlReport', 'btnSuiteObservabilidad', 'btnHumanEval'].forEach(id => {
 
                 const el = document.getElementById(id);
 
@@ -8314,6 +8355,19 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
                 setBtnDisplay(openExtBtn, 'groupOpenInNewTab', 'inline-flex');
 
+            } else if (viewKey === 'human_eval') {
+                if (titleText) titleText.textContent = 'Capa 8: Validación Humana y Calibración Inter-Evaluador';
+                if (subtitleText) subtitleText.textContent = 'Evaluación Ciega Independiente • Muestra Estratificada de 54 Corridas • Rúbrica 6 Criterios + Sustentación';
+                if (dot) dot.style.display = 'inline-block';
+                setBtnDisplay(btnDiagLog, 'groupDownloadDiagLog', 'none');
+                setBtnDisplay(btnDiagPdf, 'groupExportDiagPdf', 'none');
+                if (badge) badge.style.display = 'none';
+                setBtnDisplay(excelBtn, 'groupDownloadExcel', 'none');
+                setBtnDisplay(csvBtn, 'groupDownloadCsv', 'none');
+                setBtnDisplay(jsonBtn, 'groupDownloadJson', 'none');
+                setBtnDisplay(pdfBtn, 'groupDownloadPdf', 'none');
+                setBtnDisplay(printBtn, 'groupPrintView', 'none');
+                setBtnDisplay(openExtBtn, 'groupOpenInNewTab', 'none');
             }
 
 
@@ -9199,6 +9253,7 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
                 else if (evt.key === '4') { evt.preventDefault(); activateMainView('consolidado'); }
 
                 else if (evt.key === '5') { evt.preventDefault(); activateMainView('suite_observabilidad'); }
+                else if (evt.key === '6') { evt.preventDefault(); activateMainView('human_eval'); }
 
             }
 
@@ -9468,6 +9523,8 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
                 { category: 'Pestañas & Vistas', icon: '5️⃣', title: 'Suite de Observabilidad (18 Escenarios)', shortcut: '5', keywords: 'suite observabilidad langgraph sse batch 18', action: () => activateMainView('suite_observabilidad') },
 
+                { category: 'Pestañas & Vistas', icon: '6️⃣', title: 'Validación Humana (Capa 8)', shortcut: '6', keywords: 'validacion humana capa 8 calibracion evaluadores expertos r1 r6', action: () => activateMainView('human_eval') },
+
 
 
                 // Categoría 2: Acciones Rápidas
@@ -9631,6 +9688,8 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
                 if (evt.key === '4') { evt.preventDefault(); closeCommandPalette(); activateMainView('consolidado'); return; }
 
                 if (evt.key === '5') { evt.preventDefault(); closeCommandPalette(); activateMainView('suite_observabilidad'); return; }
+
+                if (evt.key === '6') { evt.preventDefault(); closeCommandPalette(); activateMainView('human_eval'); return; }
 
             }
 

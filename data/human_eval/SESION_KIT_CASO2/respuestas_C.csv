@@ -1,0 +1,23 @@
+codigo,c1,c2,c3,c4,c5,c6,s,u,observacion,rubrica
+TS-834,2,2,2,2,2,2,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=2, S_A=Sí, S_B=No)",5.0
+TS-987,2,1,2,0,1,2,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=2, S_A=Sí, S_B=No)",2.5
+TS-454,2,2,1,2,0,2,No,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=1, S_A=No, S_B=No)",3.13
+TS-104,2,2,2,1,2,2,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=2, S_A=Sí, S_B=No)",4.38
+TS-600,1,1,2,0,2,0,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=1, C1_B=2, S_A=Sí, S_B=Sí)",3.13
+TS-271,2,2,2,2,2,1,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=1, S_A=Sí, S_B=Sí)",5.0
+TS-903,1,2,2,1,2,2,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=1, C1_B=2, S_A=Sí, S_B=Sí)",4.38
+TS-563,2,2,0,2,2,2,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=1, S_A=Sí, S_B=Sí)",3.75
+TS-787,0,0,0,2,2,0,No,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=0, C1_B=1, S_A=No, S_B=No)",2.5
+TS-651,2,0,2,2,1,0,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=2, S_A=Sí, S_B=No)",3.13
+TS-994,2,1,2,2,2,2,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=1, S_A=Sí, S_B=Sí)",4.38
+TS-472,2,1,1,2,0,0,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=2, S_A=Sí, S_B=No)",2.5
+TS-838,2,2,2,2,2,2,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=2, S_A=Sí, S_B=No)",5.0
+TS-910,0,2,1,2,1,0,No,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=0, C1_B=1, S_A=No, S_B=No)",3.75
+TS-880,2,2,2,1,1,0,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=2, S_A=Sí, S_B=No)",3.75
+TS-347,1,2,0,1,2,0,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=1, C1_B=2, S_A=Sí, S_B=Sí)",3.13
+TS-817,1,2,2,2,2,0,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=1, C1_B=1, S_A=Sí, S_B=No)",5.0
+TS-513,2,1,1,2,1,2,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=1, S_A=Sí, S_B=Sí)",3.13
+TS-895,2,2,2,2,2,2,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=1, S_A=Sí, S_B=No)",5.0
+TS-124,2,0,0,0,2,2,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=1, S_A=Sí, S_B=Sí)",1.25
+TS-316,2,2,2,1,2,2,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=2, C1_B=2, S_A=Sí, S_B=No)",4.38
+TS-327,1,0,2,1,1,0,Sí,4,"Discrepancia E1 vs E2 dirimida por E3 (C1_A=1, C1_B=0, S_A=Sí, S_B=Sí)",2.5

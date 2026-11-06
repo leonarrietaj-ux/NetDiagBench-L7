@@ -213,8 +213,8 @@ def test_single_scenario_stream_saves_to_memory_saver():
     mock_trace = MagicMock()
     mock_trace.pasos = [mock_step]
 
-    with patch("src.layer6_interface.observability.orchestrator.run_diagnosis", return_value=(mock_trace, mock_diag, mock_resp)):
-        with patch("asyncio.sleep", return_value=None):
+    with patch("src.layer6_interface.observability.suite_harness.execute_trial_inference", return_value=(mock_trace, mock_diag, mock_resp)):
+        with patch("scripts.regenerate_reports.regenerate_all_reports", return_value=None):
             with client.stream("GET", "/stream-diagnostico?scenario_id=DNS-NXD-01&model_id=phi-4-mini-instruct&seed=42") as resp:
                 assert resp.status_code == 200
                 full_text = "".join([chunk.decode("utf-8") if isinstance(chunk, bytes) else chunk for chunk in resp.iter_text()])

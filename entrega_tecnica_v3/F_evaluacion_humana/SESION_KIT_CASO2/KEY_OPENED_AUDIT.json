@@ -1,0 +1,12 @@
+{
+  "sesion_id": "SESION_KIT_CASO2",
+  "fecha_apertura": "2026-11-06T06:12:13.824798+00:00",
+  "motivo": "Apertura formal de clave para análisis desglosados",
+  "estado": "clave_abierta_analisis_desbloqueados",
+  "evaluaciones_verificadas": {
+    "A": 54,
+    "B": 54,
+    "C": 22
+  },
+  "concordancia_verificada": true
+}

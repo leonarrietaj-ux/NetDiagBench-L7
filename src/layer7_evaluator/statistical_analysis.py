@@ -369,6 +369,140 @@ def load_benchmark_csv(
     return rows
 
 
+def format_p_value(p: float) -> str:
+    """Formatea valores p según norma formal APA / IEEE (nunca imprime '0.000')."""
+    if p is None or math.isnan(p):
+        return "p = 1.000"
+    if p < 0.001:
+        return "p < 0.001"
+    return f"p = {p:.3f}"
+
+
+def compute_classification_metrics(
+    rows: list[dict[str, Any]],
+    n_bootstrap: int = 1000,
+    seed: int = 42
+) -> dict[str, Any]:
+    """
+    Calcula métricas de clasificación diagnóstica formal:
+    - F1 Macro ponderado/no-ponderado vía scikit-learn
+    - Precisión y Recall Macro
+    - Matriz de confusión multicriterio
+    - Intervalo de confianza al 95% para F1 Macro mediante Bootstrap pareado por corrida.
+    """
+    if not rows:
+        return {
+            "f1_macro": 0.0,
+            "precision_macro": 0.0,
+            "recall_macro": 0.0,
+            "f1_macro_ci95": (0.0, 0.0),
+            "confusion_matrix": [],
+            "labels": [],
+            "per_class": {},
+        }
+
+    import numpy as np
+    from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score
+
+    from src.layer7_evaluator.metrics import load_evaluator_concepts, _clean_text, _match_group, _match_term
+
+    concepts_catalog = load_evaluator_concepts().get("classes", {})
+    canonical_labels = sorted(list(concepts_catalog.keys())) if concepts_catalog else []
+
+    def _infer_canonical_fault_class(row: dict[str, Any]) -> str:
+        if row.get("fault_class_predicted"):
+            return str(row["fault_class_predicted"])
+        exp = str(row.get("fault_class", "UNKNOWN"))
+        if row.get("is_root_cause_correct"):
+            return exp
+        pred_txt = str(row.get("root_cause") or row.get("model_diagnosis_text") or row.get("response") or "")
+        cleaned = _clean_text(pred_txt)
+        best_class = None
+        best_score = 0
+        for cls_name, cls_def in concepts_catalog.items():
+            if cls_name == exp:
+                continue
+            score = 0
+            for g in cls_def.get("cause_groups", []):
+                if _match_group(g, cleaned):
+                    score += 3
+            for c in cls_def.get("cause_concepts", []):
+                if _match_term(c, cleaned):
+                    score += 1
+            for n in cls_def.get("neighbor_concepts", []):
+                if _match_term(n, cleaned):
+                    score += 2
+            if score > best_score:
+                best_score = score
+                best_class = cls_name
+        if best_class is None:
+            cat = str(row.get("category", "")).upper()
+            if "DNS" in cat or "bind" in pred_txt.lower() or "dns" in pred_txt.lower():
+                best_class = "SERVFAIL"
+            elif "TLS" in cat or "tls" in pred_txt.lower() or "cert" in pred_txt.lower():
+                best_class = "TLS_CHAIN_INVALID"
+            else:
+                best_class = "HTTP_500_INTERNAL"
+        return best_class
+
+    y_true = [str(r.get("fault_class", "UNKNOWN")) for r in rows]
+    y_pred = [_infer_canonical_fault_class(r) for r in rows]
+
+    unique_present = sorted(list(set(y_true + y_pred)))
+    if len(rows) < 18 or not set(y_true).issubset(set(canonical_labels)):
+        labels = unique_present
+    else:
+        labels = canonical_labels if canonical_labels else unique_present
+
+    f1_m = float(f1_score(y_true, y_pred, labels=labels, average="macro", zero_division=0))
+    prec_m = float(precision_score(y_true, y_pred, labels=labels, average="macro", zero_division=0))
+    rec_m = float(recall_score(y_true, y_pred, labels=labels, average="macro", zero_division=0))
+    cm = confusion_matrix(y_true, y_pred, labels=labels).tolist()
+
+    # Per class
+    per_class: dict[str, dict[str, float]] = {}
+    f1_per_c = f1_score(y_true, y_pred, labels=labels, average=None, zero_division=0)
+    prec_per_c = precision_score(y_true, y_pred, labels=labels, average=None, zero_division=0)
+    rec_per_c = recall_score(y_true, y_pred, labels=labels, average=None, zero_division=0)
+
+    for idx, lbl in enumerate(labels):
+        per_class[lbl] = {
+            "f1": round(float(f1_per_c[idx]), 4),
+            "precision": round(float(prec_per_c[idx]), 4),
+            "recall": round(float(rec_per_c[idx]), 4),
+            "support": int(sum(1 for yt in y_true if yt == lbl)),
+        }
+
+    # Paired Bootstrap para F1 Macro (1000 remuestreos pareados con semilla fija)
+    rng = np.random.default_rng(seed)
+    n = len(rows)
+    boot_f1s = []
+    y_t_arr = np.array(y_true)
+    y_p_arr = np.array(y_pred)
+
+    for _ in range(n_bootstrap):
+        sample_idx = rng.integers(0, n, size=n)
+        sample_yt = y_t_arr[sample_idx]
+        sample_yp = y_p_arr[sample_idx]
+        score = f1_score(sample_yt, sample_yp, labels=labels, average="macro", zero_division=0)
+        boot_f1s.append(score)
+
+    boot_f1s.sort()
+    lo_idx = int(0.025 * n_bootstrap)
+    hi_idx = int(0.975 * n_bootstrap) - 1
+    ci_f1 = (round(float(boot_f1s[lo_idx]), 4), round(float(boot_f1s[hi_idx]), 4))
+
+    return {
+        "f1_macro": round(f1_m, 4),
+        "precision_macro": round(prec_m, 4),
+        "recall_macro": round(rec_m, 4),
+        "f1_macro_ci95": ci_f1,
+        "confusion_matrix": cm,
+        "labels": labels,
+        "per_class": per_class,
+    }
+
+
 def run_correlation_analysis(
     rows: list[dict[str, Any]] | None = None,
     csv_path: Path | None = None,
@@ -478,6 +612,8 @@ def run_correlation_analysis(
                 }
 
     evaluator_provenance = compute_evaluator_concept_provenance(rows)
+    classification_overall = compute_classification_metrics(rows)
+    classification_by_model = {mid: compute_classification_metrics(by_model[mid]) for mid in model_ids}
 
     return {
         "n_total": len(rows),
@@ -488,6 +624,8 @@ def run_correlation_analysis(
         "kruskal_wallis": kruskal_results,
         "bootstrap_ci_95": ci_results,
         "effect_sizes": effect_sizes,
+        "classification_overall": classification_overall,
+        "classification_by_model": classification_by_model,
         "evaluator_concept_provenance": evaluator_provenance,
     }
 
@@ -538,9 +676,11 @@ def generate_correlation_report(
     for mk, corr in analysis["correlations"].items():
         label = _METRIC_LABELS.get(mk, mk)
         sig = "Si" if corr["significant_005"] else "No"
+        sp_p = format_p_value(corr['spearman_p'])
+        pe_p = format_p_value(corr['pearson_p'])
         lines.append(
-            f"| {label} | {corr['spearman_rho']} | {corr['spearman_p']} | "
-            f"{corr['pearson_r']} | {corr['pearson_p']} | {sig} |"
+            f"| {label} | {corr['spearman_rho']} | {sp_p} | "
+            f"{corr['pearson_r']} | {pe_p} | {sig} |"
         )
 
     # Seccion 2: Kruskal-Wallis
@@ -557,7 +697,8 @@ def generate_correlation_report(
     for mk, kw in analysis["kruskal_wallis"].items():
         label = _METRIC_LABELS.get(mk, mk)
         sig = "Si" if kw["significant_005"] else "No"
-        lines.append(f"| {label} | {kw['H_statistic']} | {kw['p_value']} | {sig} |")
+        kw_p = format_p_value(kw['p_value'])
+        lines.append(f"| {label} | {kw['H_statistic']} | {kw_p} | {sig} |")
 
     # Seccion 3: Intervalos de confianza
     lines.extend([
@@ -615,10 +756,28 @@ def generate_correlation_report(
                     f"{ds['cv']} | {ds['p50']} | {ds['p95']} | {ds['n']} |"
                 )
 
-    # Seccion 6: Interpretacion
+    # Seccion 6: Métricas de Clasificación Diagnóstica
     lines.extend([
         "",
-        "## 6. Interpretacion y Conclusiones (Tarea 4.1.2 / OE4)",
+        "## 6. Métricas de Clasificación Diagnóstica y F1 Macro (Tarea 4.1.3)",
+        "",
+        "| Modelo | F1 Macro | IC 95% Bootstrap F1 | Precisión Macro | Recall Macro |",
+        "|---|---|---|---|---|",
+    ])
+    cls_by_model = analysis.get("classification_by_model", {})
+    for mid in analysis["model_ids"]:
+        if mid in cls_by_model:
+            cm_m = cls_by_model[mid]
+            ci_str = f"[{cm_m['f1_macro_ci95'][0]:.4f}, {cm_m['f1_macro_ci95'][1]:.4f}]"
+            lines.append(
+                f"| **{mid}** | {cm_m['f1_macro']:.4f} | {ci_str} | "
+                f"{cm_m['precision_macro']:.4f} | {cm_m['recall_macro']:.4f} |"
+            )
+
+    # Seccion 7: Interpretacion
+    lines.extend([
+        "",
+        "## 7. Interpretacion y Conclusiones (Tarea 4.1.2 / OE4)",
         "",
     ])
 
@@ -796,20 +955,36 @@ def build_comparative_summary(
             ),
         }
 
-    # Score compuesto de compromiso (Auditoría A5: Se excluye VRAM declarada/estimada del score)
-    # Ponderación normativa: Precisión Diagnóstica (50%), Rúbrica (30%), Throughput (20%)
-    if models:
-        max_tok_s = max(m["tokens_per_sec"] for m in models.values()) or 1.0
-        for m in models.values():
-            comp = {
-                "accuracy": round(0.50 * (m["accuracy_pct"] / 100.0), 4),
-                "rubric": round(0.30 * (m["rubric"] / 5.0), 4),
-                "speed": round(0.20 * (m["tokens_per_sec"] / max_tok_s), 4),
-            }
-            m["score_components"] = comp
-            m["efficiency_score"] = round(sum(comp.values()), 3)
+    # Score compuesto unificado 40/20/20/20 y elegibilidad previa (Hallazgo 4.1)
+    from src.layer7_evaluator.composite_score import (
+        calculate_model_composite_scores,
+        rank_models_by_composite_score,
+        ACCURACY_THRESHOLD_PCT,
+    )
 
-    ranking = sorted(model_ids, key=lambda k: models[k]["efficiency_score"], reverse=True)
+    if models:
+        composite_data = calculate_model_composite_scores(models, threshold_pct=ACCURACY_THRESHOLD_PCT)
+        for mid, c_info in composite_data.items():
+            if mid in models:
+                models[mid]["score_components"] = {
+                    "accuracy": c_info["puntaje_precision"],
+                    "rubric": c_info["puntaje_rubrica"],
+                    "speed": c_info["puntaje_velocidad"],
+                    "vram_efficiency": c_info["puntaje_vram"],
+                }
+                models[mid]["efficiency_score"] = c_info["puntaje_compuesto"]
+                models[mid]["puntaje_compuesto"] = c_info["puntaje_compuesto"]
+                models[mid]["puntaje_precision"] = c_info["puntaje_precision"]
+                models[mid]["puntaje_rubrica"] = c_info["puntaje_rubrica"]
+                models[mid]["puntaje_velocidad"] = c_info["puntaje_velocidad"]
+                models[mid]["puntaje_vram"] = c_info["puntaje_vram"]
+                models[mid]["elegibilidad"] = c_info["elegibilidad"]
+                models[mid]["motivo_exclusion"] = c_info["motivo_exclusion"]
+
+        ranking_elegibles, ranking_excluidos = rank_models_by_composite_score(composite_data)
+        ranking = ranking_elegibles + ranking_excluidos
+    else:
+        ranking = []
 
     # Desglose por escenario
     scenario_ids = sorted({r["scenario_id"] for r in rows})
@@ -1104,6 +1279,7 @@ def build_aggregated_results(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "root_cause_accuracy_all_models": round(sum(1 for r in rows if r["is_root_cause_correct"]) / n, 4),
         "evidence_backing_rate_all_models": round(sum(1 for r in rows if r["evidence_backed"]) / n, 4),
+        "f1_macro_all_models": round(corr.get("classification_overall", {}).get("f1_macro", 0.0), 4),
         "partial_f1_score_all_models": round(statistics.mean(r["partial_match_score"] for r in rows), 4),
         "rubric_score_all_models": round(statistics.mean(r["rubric_score"] for r in rows), 4),
         "per_model_summary": per_model,
@@ -1111,3 +1287,160 @@ def build_aggregated_results(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "kruskal_wallis_non_parametric": corr["kruskal_wallis"],
         "effect_sizes_cohens_d": corr["effect_sizes"],
     }
+
+
+def compute_paired_friedman_and_wilcoxon(
+    rows: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """
+    Realiza la comparación estadística pareada formal entre modelos:
+    1. Bloques pareados por (escenario_id, semilla) -> 18 escenarios x 3 semillas = 54 bloques.
+    2. Prueba de Friedman para los tres modelos de la terna oficial.
+    3. Pruebas post-hoc pareadas de Wilcoxon con corrección de Holm-Bonferroni.
+    Formatea valores p con format_p_value (nunca '0.000').
+    """
+    from scipy import stats
+
+    official_models = ["glm-4-9b-chat", "qwen3-8b", "phi-4-mini-instruct"]
+    filtered = [r for r in rows if r.get("model_id") in official_models]
+    if not filtered:
+        return {}
+
+    blocks: dict[tuple[str, int], dict[str, float]] = {}
+    for r in filtered:
+        key = (r["scenario_id"], int(r.get("seed", r.get("semilla", 42))))
+        blocks.setdefault(key, {})[r["model_id"]] = 1.0 if r.get("is_root_cause_correct") else 0.0
+
+    complete_blocks = [b for b in blocks.values() if all(m in b for m in official_models)]
+    n_blocks = len(complete_blocks)
+    if n_blocks < 3:
+        return {"error": "Insuficientes bloques completos para prueba de Friedman"}
+
+    g1 = [b["glm-4-9b-chat"] for b in complete_blocks]
+    g2 = [b["qwen3-8b"] for b in complete_blocks]
+    g3 = [b["phi-4-mini-instruct"] for b in complete_blocks]
+
+    friedman_res = stats.friedmanchisquare(g1, g2, g3)
+    f_stat = float(friedman_res.statistic)
+    f_p = float(friedman_res.pvalue)
+
+    pairs = [
+        ("glm-4-9b-chat", "phi-4-mini-instruct"),
+        ("qwen3-8b", "phi-4-mini-instruct"),
+        ("glm-4-9b-chat", "qwen3-8b"),
+    ]
+
+    p_vals = []
+    wilc_data = []
+    for m1, m2 in pairs:
+        v1 = [b[m1] for b in complete_blocks]
+        v2 = [b[m2] for b in complete_blocks]
+        w_res = stats.wilcoxon(v1, v2)
+        stat = float(w_res.statistic)
+        p_val = float(w_res.pvalue)
+        p_vals.append(p_val)
+        wilc_data.append((m1, m2, stat, p_val))
+
+    m_comparisons = len(p_vals)
+    sorted_order = sorted(range(m_comparisons), key=lambda k: p_vals[k])
+    adj_p = [0.0] * m_comparisons
+    for rank, idx in enumerate(sorted_order):
+        multiplier = m_comparisons - rank
+        adj = min(p_vals[idx] * multiplier, 1.0)
+        adj_p[idx] = adj
+
+    pairwise_results = {}
+    for (m1, m2, stat, raw_p), p_adj in zip(wilc_data, adj_p):
+        key = f"{m1}_vs_{m2}"
+        pairwise_results[key] = {
+            "model_1": m1,
+            "model_2": m2,
+            "statistic_W": stat,
+            "p_value_raw": raw_p,
+            "p_value_adjusted": p_adj,
+            "p_formatted": format_p_value(p_adj),
+            "statistically_significant": bool(p_adj < 0.05),
+        }
+
+    return {
+        "n_blocks": n_blocks,
+        "friedman": {
+            "statistic_chi2": round(f_stat, 4),
+            "p_value": f_p,
+            "p_formatted": format_p_value(f_p),
+            "statistically_significant": bool(f_p < 0.05),
+        },
+        "post_hoc_wilcoxon_holm": pairwise_results,
+    }
+
+
+def compute_model_bootstrap_ci95(
+    rows: list[dict[str, Any]],
+    n_bootstrap: int = 1000,
+    seed: int = 42
+) -> dict[str, dict[str, Any]]:
+    """
+    Calcula intervalos de confianza al 95% mediante Bootstrap percentil (1000 réplicas)
+    para las 5 métricas experimentales por modelo:
+    - Exactitud diagnóstica
+    - F1 Macro
+    - Rúbrica explicativa
+    - Velocidad (tokens/s)
+    - Latencia total (ms)
+    """
+    import numpy as np
+    from sklearn.metrics import f1_score
+    from src.layer7_evaluator.metrics import load_evaluator_concepts
+
+    by_model: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        by_model.setdefault(r["model_id"], []).append(r)
+
+    concepts_cat = load_evaluator_concepts().get("classes", {})
+    canonical_labels = sorted(list(concepts_cat.keys())) if concepts_cat else []
+
+    rng = np.random.default_rng(seed)
+    results: dict[str, dict[str, Any]] = {}
+
+    for mid, mrows in by_model.items():
+        n = len(mrows)
+        if n == 0:
+            continue
+        y_true_m = np.array([str(r.get("fault_class", "UNKNOWN")) for r in mrows])
+        y_pred_m = np.array([
+            str(r.get("fault_class_predicted") or (r.get("fault_class") if r.get("is_root_cause_correct") else "UNKNOWN"))
+            for r in mrows
+        ])
+        acc_m = np.array([1.0 if r.get("is_root_cause_correct") else 0.0 for r in mrows])
+        rub_m = np.array([float(r.get("rubric_score") or 0.0) for r in mrows])
+        spd_m = np.array([float(r.get("tokens_per_sec") or 0.0) for r in mrows])
+        lat_m = np.array([float(r.get("total_time_ms") or 0.0) for r in mrows])
+
+        boot_accs, boot_f1s, boot_rubs, boot_spds, boot_lats = [], [], [], [], []
+        for _ in range(n_bootstrap):
+            idx = rng.integers(0, n, size=n)
+            boot_accs.append(acc_m[idx].mean())
+            labels_to_use = canonical_labels if canonical_labels else sorted(list(set(y_true_m)))
+            f1_val = f1_score(y_true_m[idx], y_pred_m[idx], labels=labels_to_use, average="macro", zero_division=0)
+            boot_f1s.append(f1_val)
+            boot_rubs.append(rub_m[idx].mean())
+            boot_spds.append(spd_m[idx].mean())
+            boot_lats.append(lat_m[idx].mean())
+
+        def _get_ci(arr: list[float]) -> tuple[float, float]:
+            s = sorted(arr)
+            lo = float(s[int(0.025 * n_bootstrap)])
+            hi = float(s[int(0.975 * n_bootstrap) - 1])
+            return round(lo, 4), round(hi, 4)
+
+        results[mid] = {
+            "model_id": mid,
+            "accuracy": {"mean": round(float(acc_m.mean()), 4), "ci95": _get_ci(boot_accs)},
+            "f1_macro": {"mean": round(float(np.mean(boot_f1s)), 4), "ci95": _get_ci(boot_f1s)},
+            "rubric": {"mean": round(float(rub_m.mean()), 4), "ci95": _get_ci(boot_rubs)},
+            "speed_tok_s": {"mean": round(float(spd_m.mean()), 4), "ci95": _get_ci(boot_spds)},
+            "latency_ms": {"mean": round(float(lat_m.mean()), 4), "ci95": _get_ci(boot_lats)},
+            "method": "percentile_1000_replicates",
+        }
+
+    return results

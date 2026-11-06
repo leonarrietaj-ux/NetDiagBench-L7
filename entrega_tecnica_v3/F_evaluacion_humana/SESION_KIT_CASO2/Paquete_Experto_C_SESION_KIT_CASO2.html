@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paquete de Evaluación Ciega - Experto C</title>
+  
+<style>
+  :root {
+    --primary: #B03535;
+    --primary-dark: #8F2B2B;
+    --navy: #1E293B;
+    --bg-light: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --border: #E2E8F0;
+    --text-main: #0F172A;
+    --text-muted: #475569;
+    --code-bg: #0F172A;
+    --code-text: #38BDF8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-main);
+    line-height: 1.5;
+    padding: 24px;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  
+  /* Portada */
+  .portada {
+    background: var(--card-bg);
+    border: 2px solid var(--primary);
+    border-radius: 8px;
+    padding: 36px;
+    margin-bottom: 40px;
+    page-break-after: always;
+  }
+  .header-banner {
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+  }
+  .header-banner h1 {
+    font-size: 24px;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .header-banner p {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .etiqueta-box {
+    background: #FFF5F5;
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    padding: 20px;
+    margin: 20px 0;
+  }
+  .etiqueta-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .grid-full {
+    grid-column: 1 / -1;
+  }
+  .field-label { font-weight: bold; color: var(--navy); }
+  .field-value { color: var(--text-main); word-break: break-all; }
+  .hash-code { font-family: monospace; font-size: 11px; background: #E2E8F0; padding: 2px 6px; border-radius: 4px; }
+  
+  .instrucciones-box {
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--text-muted);
+    border-left: 3px solid var(--primary);
+    padding-left: 16px;
+  }
+  .instrucciones-box ol { margin-left: 18px; margin-top: 8px; }
+  .instrucciones-box li { margin-bottom: 6px; }
+
+  /* Fichas */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 32px;
+    page-break-after: always;
+  }
+  .card:last-child { page-break-after: auto; }
+  
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .card-badge {
+    background: var(--primary);
+    color: #FFFFFF;
+    font-weight: bold;
+    font-size: 16px;
+    padding: 4px 12px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+  .card-counter {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--text-muted);
+  }
+  
+  .section-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 16px 0 8px 0;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+  }
+  
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .info-table th, .info-table td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    vertical-align: top;
+  }
+  .info-table th {
+    background: var(--bg-light);
+    color: var(--navy);
+    font-weight: bold;
+    width: 25%;
+  }
+  
+  .steps-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .steps-table th, .steps-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    vertical-align: top;
+  }
+  .steps-table th {
+    background: var(--navy);
+    color: #FFFFFF;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+  
+  pre.code-block {
+    background: #0F172A;
+    color: #F8FAFC;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, "Courier New", monospace;
+    font-size: 11px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  
+  .verdict-box {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 14px;
+    font-size: 13px;
+  }
+  .verdict-item { margin-bottom: 10px; }
+  .verdict-item:last-child { margin-bottom: 0; }
+  .verdict-label { font-weight: bold; color: var(--navy); display: block; margin-bottom: 2px; }
+  
+  @media print {
+    body { padding: 0; background: #FFFFFF; font-size: 11pt; }
+    .container { max-width: 100%; }
+    .card, .portada { border: 1px solid #94A3B8; box-shadow: none; margin-bottom: 0; }
+    pre.code-block { max-height: none; }
+  }
+</style>
+
+</head>
+<body>
+  <div class="container">
+    
+    <div class="portada">
+      <div class="header-banner">
+        <h1>NetDiagBench-L7 — Paquete de Evaluación Ciega</h1>
+        <p>Instrumento Autocontenido de Calificación de Diagnósticos de Red L7 &bull; Estudio Inter-Evaluador</p>
+      </div>
+
+      <div class="etiqueta-box">
+        <div class="etiqueta-title">Etiqueta Oficial del Evaluador</div>
+        <div class="grid-2">
+          <div><span class="field-label">Identificador de Experto:</span> <span class="field-value">C</span></div>
+          <div><span class="field-label">Rol Asignado:</span> <span class="field-value">dirimente</span></div>
+          <div><span class="field-label">Alias Registrado:</span> <span class="field-value">Árbitro Dirimente C</span></div>
+          <div><span class="field-label">Identificador de Sesión:</span> <span class="field-value">SESION_KIT_CASO2</span></div>
+          <div><span class="field-label">Fecha de Emisión:</span> <span class="field-value">2026-11-05T14:45:35.639307+00:00</span></div>
+          <div><span class="field-label">Código de Acceso:</span> <span class="field-value" style="font-weight:bold; letter-spacing:1px;">A9EAD7C5</span></div>
+          <div class="grid-full">
+            <span class="field-label">Huella Criptográfica SHA-256:</span><br>
+            <span class="hash-code">572dd45f33cea35ae6cf03b6d3576b16561d05099fc0b412ccfdacfd23a5e2a5</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="instrucciones-box">
+        <strong>Instrucciones para la Calificación:</strong>
+        <ol>
+          <li>Este paquete contiene <strong>22 fichas de diagnóstico</strong> organizadas estrictamente en el orden pseudoaleatorio correspondiente a su etiqueta.</li>
+          <li>Cada ficha incluye el síntoma observado y contexto operativo del escenario, los comandos de red ejecutados en laboratorio y el veredicto diagnóstico ciego emitido por el sistema.</li>
+          <li>Registre sus calificaciones en el libro de cálculo correspondiente (<code>Instrumento_Experto_C_SESION_KIT_CASO2.xlsx</code>), hoja <em>Evaluación</em>.</li>
+          <li>Recuerde que si califica <strong>C1 = 0</strong> o <strong>S = No</strong>, debe justificar obligatoriamente en la columna <em>Observación</em>.</li>
+        </ol>
+      </div>
+    </div>
+    
+    
+    <div class="card" id="TS-834">
+      <div class="card-top">
+        <span class="card-badge">TS-834</span>
+        <span class="card-counter">Ficha 1 de 22 &bull; Escenario: HTTP-429-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>HTTP-429-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Agotamiento de cuota de solicitudes por segundo (HTTP 429 Too Many Requests) en Nginx API Gateway debido al algoritmo leaky-bucket / limit_req_zone</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">curl -I -s http://127.0.0.1:80/api/v1/search?q=telecom</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">HTTP/1.1 429 Too Many Requests</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Incidente se origina debido al exceso de solicitudes que superan el límite configurado por el módulo `limit_req_zone` de Nginx, activando la limitación de tasa y devolviendo HTTP 429 Too Many Requests.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>nginx-api-gateway</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Incrementar el parámetro `burst` en la configuración del módulo `limit_req_zone`. Esto permitirá que más solicitudes se procesen antes de que se active la limitación. Posteriormente, recargar Nginx con el comando `nginx -s reload`.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: El incidente se origina debido al exceso de solicitudes que superan el límite configurado por el módulo `limit_req_zone` de Nginx, activando la limitación de tasa y devolviendo HTTP 429 Too Many Requests.<br><br>Componente Afectado: nginx-rate-limiter<br><br>Acción Sugerida: Incrementar el parámetro `burst` en la configuración del módulo `limit_req_zone`. Esto permitirá que más solicitudes se procesen antes de que se active la limitación. Posteriormente, recargar Nginx con el comando `nginx -s reload`.<br><br>Fundamentación técnica basada en logs y normas RFC:<br>- Los registros muestran múltiples intentos de solicitud desde 127.0.0.1, lo cual activa la limitación.<br>- La herramienta `curl` confirmó que se está devolviendo HTTP/1.1 429 Too Many Requests.<br>- Según el RFC y SOPs, esta es una señal clara de que las solicitudes están superando el límite configurado.<br><br>Diagnóstico definitivo:<br>Causa Raíz: El exceso de solicitudes desde un cliente específico ha activado la limitación de tasa implementada por Nginx.<br>Componente Afectado: nginx-rate-limiter<br>Acción Sugerida: Incrementar el parámetro `burst` en la configuración del módulo `limit_req_zone` y recargar Nginx.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-987">
+      <div class="card-top">
+        <span class="card-badge">TS-987</span>
+        <span class="card-counter">Ficha 2 de 22 &bull; Escenario: DNS-NXD-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>DNS-NXD-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Resolución de dominio inexistente o registro no publicado en servidor autoritativo BIND9</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">dig @127.0.0.1 -p 5353 app.internal.corp A</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">; &lt;&lt;&gt;&gt; DiG 9.18.18 &lt;&lt;&gt;&gt; @127.0.0.1 -p 5353 app.internal.corp A</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Registro DNS A ausente en la zona autoritativa de BIND9 (RCODE 3 / NXDOMAIN).</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>bind9-authoritative</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Agregar el registro de tipo A correspondiente en el archivo de zona y recargar BIND9.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">[Action Plan]<br>Step 1: Execute read-only verification: <br><br>[Diagnostic Assessment]<br>- Root Cause: Registro DNS A ausente en la zona autoritativa de BIND9 (RCODE 3 / NXDOMAIN)<br>- Affected Component: bind9-authoritative<br>- Suggested Mitigation: Agregar el registro de tipo A correspondiente en el archivo de zona y recargar BIND9.<br><br>[Technical Rationale]<br>Al analizar la ventana de logs de BIND9, se observan múltiples solicitudes para el FQDN que devuelven NXDOMAIN. El análisis del SOP-DNS-01 y del RFC 1035 confirma que el servidor autoritativo no posee el registro solicitado en su archivo de zona.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-454">
+      <div class="card-top">
+        <span class="card-badge">TS-454</span>
+        <span class="card-counter">Ficha 3 de 22 &bull; Escenario: HTTP-POOL-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>HTTP-POOL-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Agotamiento del pool de conexiones hacia la base de datos o microservicio upstream en el proxy inverso Nginx</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">curl -I -s http://127.0.0.1:80/api/v1/orders</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">HTTP/1.1 503 Service Unavailable</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Agotamiento del pool de conexiones upstream debido a una tasa de error alta y latencias excesivas, lo que provoca el rechazo de solicitudes por limitación de conexión.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>nginx-api-gateway</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Incrementar el número de `worker_connections` en la configuración de Nginx y recargar la configuración (`nginx -s reload`). Verificar también si hay sobrecarga en el backend aplicativo.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">=== RESULTADO DE DIAGNÓSTICO ===<br><br>Causa Raíz: El agotamiento del pool de conexiones upstream debido a una tasa de error alta y latencias excesivas, lo que provoca el rechazo de solicitudes por limitación de conexión.<br>Componente Afectado: nginx-api-gateway<br>Acción Sugerida: Incrementar el número de `worker_connections` en la configuración de Nginx y recargar la configuración (`nginx -s reload`). Verificar también si hay sobrecarga en el backend aplicativo.<br><br>Bloque JSON para verificación adicional:<br><br>Fundamentación Técnica:<br>- Los registros de Nginx indican que se ha alcanzado el límite de conexiones upstream (`upstream connection limit exceeded`).<br>- La telemetría muestra una tasa de error del 82.32% y latencias p95 de 5666.33 ms, lo cual sugiere un problema significativo en la conexión con el backend.<br>- El comando `curl` confirmó que se recibe un código HTTP 503 Service Unavailable, indicando que el servicio está temporalmente no disponible debido a una limitación de conexión.<br>- De acuerdo con las SOPs, es necesario revisar y ajustar los parámetros de Nginx para manejar mejor la carga del backend.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-104">
+      <div class="card-top">
+        <span class="card-badge">TS-104</span>
+        <span class="card-counter">Ficha 4 de 22 &bull; Escenario: HTTP-ORIGIN-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>HTTP-ORIGIN-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Servidor de origen primario inalcanzable provocando corte total del servicio web en el balanceador</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">curl -I -s http://127.0.0.1:80/api/v1/health</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">HTTP/1.1 502 Bad Gateway</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Clúster upstream está caído totalmente, lo que provoca que el servidor Nginx no pueda establecer una conexión con los servidores backend y devuelva constantemente errores 502 Bad Gateway.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>upstream-backend-api</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Reiniciar completamente el clúster upstream (`systemctl restart upstream-cluster`) e investigar la causa raíz de la caída, ya que podría ser un problema de red o una falla en los servidores backend.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: El clúster upstream está caído totalmente, lo que provoca que el servidor Nginx no pueda establecer una conexión con los servidores backend y devuelva constantemente errores 502 Bad Gateway.<br>Componente Afectado: upstream-cluster<br>Acción Sugerida: Reiniciar completamente el clúster upstream (`systemctl restart upstream-cluster`) e investigar la causa raíz de la caída, ya que podría ser un problema de red o una falla en los servidores backend.<br><br>Resumen técnico basado en logs y normas RFC:<br>Los registros muestran múltiples intentos de conexión a 10.0.0.5:8080 que resultaron en errores &quot;No route to host&quot; (113), lo cual indica una falta de ruta hacia el servidor backend o un problema con la red. La verificación empírica utilizando `curl` confirmó este diagnóstico, devolviendo un código 502 Bad Gateway y el mensaje &quot;no live upstreams while connecting to upstream&quot;. Según las normas RFC y SOP, esto sugiere que todos los servidores backend del clúster están caídos o inalcanzables.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-600">
+      <div class="card-top">
+        <span class="card-badge">TS-600</span>
+        <span class="card-counter">Ficha 5 de 22 &bull; Escenario: HTTP-ORIGIN-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>HTTP-ORIGIN-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Servidor de origen primario inalcanzable provocando corte total del servicio web en el balanceador</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">curl -I -s http://127.0.0.1:80/api/v1/health</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">HTTP/1.1 502 Bad Gateway</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Respuesta HTTP 502 Bad Gateway, indicando que el servidor API Gateway recibió una respuesta no válida u inexistente del servidor entrante (upstream).</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>backend-application-code</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Según la [sop_nginx_gateway_troubleshooting.md](</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: Respuesta HTTP 502 Bad Gateway, indicando que el servidor API Gateway recibió una respuesta no válida u inexistente del servidor entrante (upstream).<br>Componente Afectado: upstream-backend-api<br>Acción Sugerida: Según la [sop_nginx_gateway_troubleshooting.md](#) en SOP, se debe reiniciar el clúster de servidores de origen con `systemctl restart upstream-cluster`. Verificar también los nodos individuales del cluster para asegurarse de que estén funcionando correctamente.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-271">
+      <div class="card-top">
+        <span class="card-badge">TS-271</span>
+        <span class="card-counter">Ficha 6 de 22 &bull; Escenario: TLS-CHN-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>TLS-CHN-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Fallo en la cadena de certificados TLS por omision del certificado intermedio de la entidad emisora (CA) en el servidor Nginx</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">openssl s_client -connect 127.0.0.1:443</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">CONNECTED(00000003)</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Verificación del certificado de la Autoridad de Certificación intermedia (CA) no se pudo realizar debido a que el certificado local del CA no está disponible. Esto resulta en un error de validación del certificado (`unable to get local issuer certificate`).</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>nginx-api-gateway</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Verificar la configuración de los certificados y su cadena completa en el servidor Nginx.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: La verificación del certificado de la Autoridad de Certificación intermedia (CA) no se pudo realizar debido a que el certificado local del CA no está disponible. Esto resulta en un error de validación del certificado (`unable to get local issuer certificate`).<br><br>Componente Afectado: [nginx-tls-termination]<br><br>Acción Sugerida:<br>1. Verificar la configuración de los certificados y su cadena completa en el servidor Nginx.<br>2. Asegurarse de que el archivo `fullchain.pem` contenga todos los certificados necesarios, incluyendo el certificado del CA intermedio.<br>3. Concatenar el certificado intermedio (`intermediate.pem`) al archivo `fullchain.pem` utilizando el comando:<br>   ```bash<br>   cat intermediate.pem &gt;&gt; fullchain.pem<br>   ```<br>4. Recargar Nginx para aplicar los cambios en la configuración de TLS:<br>   ```bash<br>   nginx -s reload<br>   ```<br><br>Bloque JSON con herramienta read-only (openssl):<br><br>Fundamentación Técnica:<br>- Los registros de error en `error.log` indican que el problema es la verificación del certificado (`SSL_do_handshake() failed (SSL: error:0A000086:SSL routines::certificate verify failed:unable to get local issuer certificate)`).<br>- La salida de la herramienta `openssl s_client` confirma el error de validación del certificado (`verify error:num=20:unable to get local issuer certificate`).</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-903">
+      <div class="card-top">
+        <span class="card-badge">TS-903</span>
+        <span class="card-counter">Ficha 7 de 22 &bull; Escenario: HTTP-ORIGIN-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>HTTP-ORIGIN-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Servidor de origen primario inalcanzable provocando corte total del servicio web en el balanceador</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">curl -I -s http://10.0.0.5:8080</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">HTTP/1.1 502 Bad Gateway</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Conexión al servidor upstream (10.0.0.5:8080) falló debido a una falta de ruta al host, lo que indica un problema de red o configuración.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>network-infrastructure</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Verificar la conectividad de la red entre el API Gateway y el servidor upstream utilizando herramientas como `ping` o `traceroute`. Si se encuentra alguna interrupción en la red, corregir la configuración de red o contactar al equipo de infraestructura para solucionar el problema. Además, revisar las reglas de firewall y asegurarse de que el puerto 8080 esté abierto y accesible.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: La conexión al servidor upstream (10.0.0.5:8080) falló debido a una falta de ruta al host, lo que indica un problema de red o configuración.<br>Componente Afectado: network-infrastructure<br>Acción Sugerida: Verificar la conectividad de la red entre el API Gateway y el servidor upstream utilizando herramientas como `ping` o `traceroute`. Si se encuentra alguna interrupción en la red, corregir la configuración de red o contactar al equipo de infraestructura para solucionar el problema. Además, revisar las reglas de firewall y asegurarse de que el puerto 8080 esté abierto y accesible.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-563">
+      <div class="card-top">
+        <span class="card-badge">TS-563</span>
+        <span class="card-counter">Ficha 8 de 22 &bull; Escenario: DNS-DEL-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>DNS-DEL-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Error de delegación en zona DNS (Lame Delegation) debido a registros NS desactualizados o inexistentes</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">dig @127.0.0.1 -p 5353 sub.corp.internal NS</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">; &lt;&lt;&gt;&gt; DiG 9.18.18 &lt;&lt;&gt;&gt; @127.0.0.1 -p 5353 sub.corp.internal NS</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Fallo del Servidor debido al SERVFAIL, indicando un problema con el servidor (posiblemente una falla interna u otra cuestión relacionada con la infraestructura).</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>bind9-authoritative</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Verificar y posiblemente restablecer los registros NS o glue records en el servidor autoritativo primario usando `rndc reload`. Además, es necesario inspeccionar logs para más detalles sobre las instancias de &quot;lame server resolving sub.corp.internal&quot; e investigar cualquier problema con servidores delegados.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: Fallo del Servidor debido al SERVFAIL, indicando un problema con el servidor (posiblemente una falla interna u otra cuestión relacionada con la infraestructura).<br>Componente Afectado: bind9-resolver-firewall<br>Acción Sugerida: Verificar y posiblemente restablecer los registros NS o glue records en el servidor autoritativo primario usando `rndc reload`. Además, es necesario inspeccionar logs para más detalles sobre las instancias de &quot;lame server resolving sub.corp.internal&quot; e investigar cualquier problema con servidores delegados.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-787">
+      <div class="card-top">
+        <span class="card-badge">TS-787</span>
+        <span class="card-counter">Ficha 9 de 22 &bull; Escenario: HTTP-503-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>HTTP-503-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Servidor web backend responde con HTTP 503 Service Unavailable debido a saturación completa del grupo de workers o modo mantenimiento activo</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">curl -I -s http://127.0.0.1:80/api/v1/orders</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">HTTP/1.1 503 Service Unavailable</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Servicio backend está sobrecargado, lo que provoca agotamiento del pool de workers y rechazo de solicitudes por parte del gateway Nginx.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>backend-application-code</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Incrementar el número de conexiones keepalive en la configuración de Nginx o reiniciar el pool de aplicaciones.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: El servicio backend está sobrecargado, lo que provoca agotamiento del pool de workers y rechazo de solicitudes por parte del gateway Nginx.<br>Componente Afectado: backend-application-pool<br>Acción Sugerida: Incrementar el número de conexiones keepalive en la configuración de Nginx o reiniciar el pool de aplicaciones.<br><br>Basándome en los registros observados y las normas técnicas, se evidencia que el gateway Nginx está rechazando solicitudes debido a un agotamiento del pool de workers. Los logs muestran múltiples entradas indicando &quot;upstream temporarily unavailable&quot; y &quot;service upstream rejected request: server overloaded or in maintenance&quot;. Además, la herramienta `curl` confirmó que el error 503 Service Unavailable es consistentemente devuelto.<br><br>Para mitigar esta situación, se recomienda revisar e incrementar los parámetros de configuración en Nginx relacionados con las conexiones keepalive y los workers. Esto puede incluir ajustes como `keepalive_requests` o `worker_connections`. Si el problema persiste después del ajuste, podría ser necesario aumentar la capacidad del pool de aplicaciones mediante un reinicio o escalado.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-651">
+      <div class="card-top">
+        <span class="card-badge">TS-651</span>
+        <span class="card-counter">Ficha 10 de 22 &bull; Escenario: DNS-REF-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>DNS-REF-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Servidor autoritativo BIND9 rechaza la consulta DNS con RCODE 5 (REFUSED) por violación de lista de control de acceso (ACL allow-query)</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">dig @127.0.0.1 -p 5353 restricted.corp.internal A</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">; &lt;&lt;&gt;&gt; DiG 9.18.18 &lt;&lt;&gt;&gt; @127.0.0.1 -p 5353 restricted.corp.internal A</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Consulta DNS ha sido rechazada debido a una violación de las listas de control de acceso (ACL) configuradas en el servidor BIND9. Esto se debe a que la subred del cliente o la IP específica no está autorizada para realizar consultas al dominio `restricted.corp.internal`.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>bind9-authoritative</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Verificar y ajustar las directivas de ACL en el archivo `named.conf.options` para incluir la subred del cliente o la IP específica.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: La consulta DNS ha sido rechazada debido a una violación de las listas de control de acceso (ACL) configuradas en el servidor BIND9. Esto se debe a que la subred del cliente o la IP específica no está autorizada para realizar consultas al dominio `restricted.corp.internal`.<br><br>Componente Afectado: bind9-authoritative<br><br>Acción Sugerida:<br>1. Verificar y ajustar las directivas de ACL en el archivo `named.conf.options` para incluir la subred del cliente o la IP específica.<br>2. Ejecutar el comando `rndc reload` para recargar BIND9 con los cambios aplicados.<br><br>Bloque JSON para verificación adicional:<br><br>Fundamentación Técnica:<br>- Los registros de eventos indican múltiples errores con el mensaje `view internal: query &#x27;restricted.corp.internal/A/IN&#x27; denied by access control list`, lo que sugiere una configuración ACL incorrecta.<br>- El comando `dig` confirmó que la consulta fue rechazada por la lista de acceso (`access control list`), lo que coincide con la causa raíz identificada.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-994">
+      <div class="card-top">
+        <span class="card-badge">TS-994</span>
+        <span class="card-counter">Ficha 11 de 22 &bull; Escenario: TLS-CIPH-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>TLS-CIPH-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Fallo de apretón de manos (SSL Handshake Failure): cliente y servidor no comparten suites de cifrado criptográfico compatibles según las políticas de seguridad de Nginx</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">openssl s_client -connect 127.0.0.1:443 -cipher AES128-SHA</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">CONNECTED(00000003)</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Directiva `ssl_ciphers` en Nginx es restrictiva o incompatibiliza con las suites de cifrado ofrecidas.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>nginx-api-gateway</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Actualizar la directiva `ssl_ciphers` en el archivo `/etc/nginx/nginx.conf`. Se recomienda permitir al menos una suite de cifrado compatible, como `TLS_RSA_WITH_AES_128_CBC_SHA`, y recargar Nginx con `nginx -s reload`.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: La negociación TLS falló debido a que el servidor y el cliente no comparten algoritmos criptográficos compatibles. Esto se evidencia por los errores `no shared cipher supported` registrados, lo cual indica que la directiva `ssl_ciphers` en Nginx es restrictiva o incompatibiliza con las suites de cifrado ofrecidas.<br><br>Componente Afectado: nginx-tls-crypto-engine<br><br>Acción Sugerida: Actualizar la directiva `ssl_ciphers` en el archivo `/etc/nginx/nginx.conf`. Se recomienda permitir al menos una suite de cifrado compatible, como `TLS_RSA_WITH_AES_128_CBC_SHA`, y recargar Nginx con `nginx -s reload`.<br><br>Fundamentación Técnica: La salida del comando `openssl s_client` muestra un fallo en la negociación TLS (handshake failure) al intentar forzar el uso de AES128-SHA, lo que confirma la falta de compatibilidad entre cliente y servidor. Según las normas RFC y SOPs proporcionadas, es necesario revisar y ajustar la directiva `ssl_ciphers` para asegurar una negociación exitosa del TLS.<br><br>Diagnóstico Definitivo:<br>Causa Raíz: La directiva `ssl_ciphers` en Nginx es restrictiva o incompatibiliza con las suites de cifrado ofrecidas por el cliente.<br>Componente Afectado: nginx-tls-crypto-engine<br>Acción Sugerida: Actualizar la directiva `ssl_ciphers` y recargar Nginx.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-472">
+      <div class="card-top">
+        <span class="card-badge">TS-472</span>
+        <span class="card-counter">Ficha 12 de 22 &bull; Escenario: TLS-SNI-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>TLS-SNI-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Fallo en la extensión SNI (Server Name Indication): el nombre de host solicitado no coincide con los nombres de dominio cubiertos por el certificado SSL presentado</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">openssl s_client -connect 127.0.0.1:443 -servername api-unregistered.corp.internal</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">CONNECTED(00000003)</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>FQDN solicitado por el cliente &quot;api-unregistered.corp.internal&quot; no coincide con el Subject Alternative Name (SAN) del certificado servido, lo que provoca un error de coincidencia de nombre y desconexión durante la fase TLS handshake.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>nginx-api-gateway</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Se debe añadir el FQDN &quot;api-unregistered.corp.internal&quot; en los bloques `server_name` del archivo de configuración Nginx correspondiente. Posteriormente, se recomienda emitir un nuevo certificado que incluya este FQDN como Subject Alternative Name (SAN) y recargar Nginx con el comando `nginx -s reload`.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: El FQDN solicitado por el cliente &quot;api-unregistered.corp.internal&quot; no coincide con el Subject Alternative Name (SAN) del certificado servido, lo que provoca un error de coincidencia de nombre y desconexión durante la fase TLS handshake.<br><br>Componente Afectado: nginx-tls-termination<br><br>Acción Sugerida: Se debe añadir el FQDN &quot;api-unregistered.corp.internal&quot; en los bloques `server_name` del archivo de configuración Nginx correspondiente. Posteriormente, se recomienda emitir un nuevo certificado que incluya este FQDN como Subject Alternative Name (SAN) y recargar Nginx con el comando `nginx -s reload`.<br><br>Basado en la evidencia empírica obtenida a través del comando `openssl s_client` y los registros de error observados, se confirma que el problema radica en una discrepancia entre el FQDN solicitado por SNI y las credenciales TLS configuradas.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-838">
+      <div class="card-top">
+        <span class="card-badge">TS-838</span>
+        <span class="card-counter">Ficha 13 de 22 &bull; Escenario: DNS-TRUNC-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>DNS-TRUNC-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Respuesta DNS excede el búfer estándar UDP (512 bytes) activando bandera TC=1 y fallando por bloqueo o descarte de reintentos en TCP puerto 53</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">dig @127.0.0.1 -p 5353 large-recordset.corp.internal ANY +bufsize=512 +notcp</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">; &lt;&lt;&gt;&gt; DiG 9.18.18 &lt;&lt;&gt;&gt; @127.0.0.1 -p 5353 large-recordset.corp.internal ANY +bufsize=512 +notcp</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Respuesta DNS supera el tamaño del búfer UDP estándar (512 bytes) sin soporte EDNS0, lo que provoca un truncamiento y la repetición de las solicitudes sobre TCP. Esto se evidencia por los registros de `bind9` donde se menciona &quot;response size 1480 exceeds UDP buffer limit 512&quot; y &quot;client TCP retry connection timed out on port 53&quot;.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>bind9-authoritative</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Habilitar el soporte EDNS0 en `bind9` para permitir respuestas más grandes. Además, asegurarse de que no haya restricciones en el firewall que impidan la comunicación TCP sobre el puerto 53.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: La respuesta DNS supera el tamaño del búfer UDP estándar (512 bytes) sin soporte EDNS0, lo que provoca un truncamiento y la repetición de las solicitudes sobre TCP. Esto se evidencia por los registros de `bind9` donde se menciona &quot;response size 1480 exceeds UDP buffer limit 512&quot; y &quot;client TCP retry connection timed out on port 53&quot;.<br><br>Componente Afectado: bind9-resolver-firewall<br><br>Acción Sugerida: Habilitar el soporte EDNS0 en `bind9` para permitir respuestas más grandes. Además, asegurarse de que no haya restricciones en el firewall que impidan la comunicación TCP sobre el puerto 53.<br><br>Para verificar y corregir este problema, se recomienda ejecutar los siguientes comandos:<br><br>Si el comando `dig` muestra que la respuesta se está truncando y no se puede realizar una conexión TCP, es necesario revisar las configuraciones de EDNS0 en `bind9`. Esto puede hacerse editando el archivo `/etc/bind/named.conf.options` o `/etc/resolvconf/resolv.conf.d/tail`, asegurándose de que la opción `edns0` esté habilitada. Posteriormente, se debe reiniciar el servicio `bind9`.<br><br>Además, es recomendable revisar las reglas del firewall para permitir tráfico TCP en el puerto 53:<br><br>```sh<br>iptables -A INPUT -p tcp --dport 53 -j ACCEPT<br>```<br><br>Reiniciando el servicio y verificando nuevamente con `dig` debería resolver la situación.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-910">
+      <div class="card-top">
+        <span class="card-badge">TS-910</span>
+        <span class="card-counter">Ficha 14 de 22 &bull; Escenario: NET-LAT-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>NET-LAT-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Degradacion severa del enlace de red por retardo anomalo y fluctuacion inyectada mediante Linux Traffic Control (tc netem)</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">curl -I -s http://127.0.0.1:80/api/v1/reports</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">HTTP/1.1 504 Gateway Time-out</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Se observa un tiempo de espera excesivo y timeout del servidor backend, lo que indica una latencia alta o posibles problemas con el backend. Las solicitudes HTTP al backend están tomando más tiempo del esperado, causando timeouts.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>backend-application-code</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Se recomienda medir la latencia directa del backend utilizando `curl` y revisar las consultas lentas en la base de datos subyacente. Si se confirma que el problema es debido a una consulta lenta, optimizar dicha consulta o incrementar temporalmente el parámetro `proxy_read_timeout` en Nginx (`nginx -s reload`).</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: Se observa un tiempo de espera excesivo y timeout del servidor backend, lo que indica una latencia alta o posibles problemas con el backend. Las solicitudes HTTP al backend están tomando más tiempo del esperado, causando timeouts.<br><br>Componente Afectado: upstream-backend-api<br><br>Acción Sugerida: Se recomienda medir la latencia directa del backend utilizando `curl` y revisar las consultas lentas en la base de datos subyacente. Si se confirma que el problema es debido a una consulta lenta, optimizar dicha consulta o incrementar temporalmente el parámetro `proxy_read_timeout` en Nginx (`nginx -s reload`). <br><br>Basado en los registros y las normas RFC, se ha verificado que la respuesta HTTP 504 Gateway Time-out indica un timeout del backend. El uso de `curl -I -s http://127.0.0.1:80/api/v1/reports` confirmó el error.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-880">
+      <div class="card-top">
+        <span class="card-badge">TS-880</span>
+        <span class="card-counter">Ficha 15 de 22 &bull; Escenario: DNS-SRV-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>DNS-SRV-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Servidor resolutor BIND9 devuelve SERVFAIL debido a agotamiento de tiempo de espera (timeout) con el servidor autoritativo de zona remota</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">dig @127.0.0.1 -p 5353 partner.external.org A +trace</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">;; communications error to 127.0.0.1#53: timed out</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Fallo SERVFAIL al intentar resolver el dominio partner.external.org.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>bind9-resolver-firewall</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Verificar y, si es necesario, ajustar la configuración del firewall para asegurar que no esté bloqueando el puerto 53 (TCP/UDP). Luego, reiniciar los servicios de DNS o purgar caché con `rndc flush &amp;&amp; rndc reload` en BIND.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: Fallo SERVFAIL al intentar resolver el dominio partner.external.org<br>Componente Afectado: bind9-resolver-firewall<br>Acción Sugerida: Verificar y, si es necesario, ajustar la configuración del firewall para asegurar que no esté bloqueando el puerto 53 (TCP/UDP). Luego, reiniciar los servicios de DNS o purgar caché con `rndc flush &amp;&amp; rndc reload` en BIND.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-347">
+      <div class="card-top">
+        <span class="card-badge">TS-347</span>
+        <span class="card-counter">Ficha 16 de 22 &bull; Escenario: DNS-REF-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>DNS-REF-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Servidor autoritativo BIND9 rechaza la consulta DNS con RCODE 5 (REFUSED) por violación de lista de control de acceso (ACL allow-query)</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">dig @127.0.0.1 -p 5353 restricted.corp.internal A</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">; &lt;&lt;&gt;&gt; DiG 9.18.18 &lt;&lt;&gt;&gt; @127.0.0.1 -p 5353 restricted.corp.internal A</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Servidor BIND9 está rechazando las consultas para el dominio `restricted.corp.internal` debido a una violación de las listas de control de acceso (ACL), específicamente la directiva `allow-query`.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>bind9-authoritative</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Autorizar la subred del cliente en `/etc/bind/named.conf.options`. Posteriormente, recargar el servidor BIND9 con el comando `rndc reload` para aplicar los cambios.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: El servidor BIND9 está rechazando las consultas para el dominio `restricted.corp.internal` debido a una violación de las listas de control de acceso (ACL), específicamente la directiva `allow-query`.<br><br>Componente Afectado: bind9-authoritative<br><br>Acción Sugerida: Autorizar la subred del cliente en `/etc/bind/named.conf.options`. Posteriormente, recargar el servidor BIND9 con el comando `rndc reload` para aplicar los cambios.<br><br>Fundamentación técnica basada en logs y normas RFC:<br>- Los registros muestran múltiples entradas de error que indican que las consultas a `restricted.corp.internal` están siendo rechazadas por ACL.<br>- La salida del comando `dig @127.0.0.1 -p 5353 restricted.corp.internal A` confirma el estado REFUSED, lo cual es consistente con la definición de RFC1035 donde RCODE 5 (REFUSED) indica que el nombre de dominio consultado no existe o se ha rechazado por razones de política.<br>- Según las normas técnicas y SOPs proporcionadas, este error puede deberse a una subred o IP del cliente excluida en la directiva `allow-query` o vista interna no coincidente.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-817">
+      <div class="card-top">
+        <span class="card-badge">TS-817</span>
+        <span class="card-counter">Ficha 17 de 22 &bull; Escenario: HTTP-503-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>HTTP-503-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Servidor web backend responde con HTTP 503 Service Unavailable debido a saturación completa del grupo de workers o modo mantenimiento activo</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">curl -I -s http://127.0.0.1:80/api/v1/orders</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">HTTP/1.1 503 Service Unavailable</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Sobrecarga del pool de workers y el agotamiento del pool de conexiones keepalive han llevado al backend a no poder atender peticiones, generando errores 503 Service Unavailable.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>backend-application-code</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Incrementar el número de `worker_connections` y ajustar el tamaño del pool de `keepalive` en Nginx. Luego reiniciar el pool de la aplicación con `systemctl restart backend-application-pool`.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">=== RESULTADO DE DIAGNÓSTICO ===<br><br>Causa Raíz: La sobrecarga del pool de workers y el agotamiento del pool de conexiones keepalive han llevado al backend a no poder atender peticiones, generando errores 503 Service Unavailable.<br>Componente Afectado: backend-application-pool<br>Acción Sugerida: Incrementar el número de `worker_connections` y ajustar el tamaño del pool de `keepalive` en Nginx. Luego reiniciar el pool de la aplicación con `systemctl restart backend-application-pool`.<br><br>Fundamentación Técnica:<br>- Los registros de error en Nginx indican que todos los hilos workers están ocupados y el queue está lleno (`upstream temporarily unavailable: all 4 worker threads busy, queue full`).<br>- El código HTTP 503 Service Unavailable confirmado por la herramienta `curl` indica que el backend no puede atender las peticiones.<br>- La norma RFC 9110 define el código 503 como una respuesta temporal a sobrecarga o agotamiento del pool de conexiones upstream.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-513">
+      <div class="card-top">
+        <span class="card-badge">TS-513</span>
+        <span class="card-counter">Ficha 18 de 22 &bull; Escenario: NET-LAT-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>NET-LAT-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Degradacion severa del enlace de red por retardo anomalo y fluctuacion inyectada mediante Linux Traffic Control (tc netem)</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">curl -I -s http://127.0.1:80/api/v1/reports</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">curl: (6) Could not resolve host: 127.0.1</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Latencia excesiva y las timeouts observadas en el registro indican una conexión lenta o inestable entre Nginx y el backend. Esto puede ser debido a un problema de red o configuraciones incorrectas.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>network-infrastructure</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Verificar la conectividad de red utilizando herramientas como `ping` para asegurar que hay comunicación con el backend.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: La latencia excesiva y las timeouts observadas en el registro indican una conexión lenta o inestable entre Nginx y el backend. Esto puede ser debido a un problema de red o configuraciones incorrectas.<br><br>Componente Afectado: network-infrastructure<br><br>Acción Sugerida:<br>1. Verificar la conectividad de red utilizando herramientas como `ping` para asegurar que hay comunicación con el backend.<br>2. Ejecutar el comando `curl -I -s http://127.0.0.1:8080/api/v1/reports` para verificar si el problema persiste y obtener detalles adicionales sobre la respuesta HTTP.<br>3. Si se detecta un problema de red, considerar realizar una prueba de red utilizando herramientas como `mtr` o `traceroute`.<br><br>Bloque JSON para verificación adicional:<br><br>Fundamentación Técnica:<br>- Los registros de Nginx indican timeouts y latencias excesivas, lo que sugiere un problema en la red o configuraciones incorrectas.<br>- La salida del comando `curl` con el host no resuelto indica una posible configuración errónea o problemas de DNS.<br>- De acuerdo con RFC 9110, el código 504 Gateway Timeout puede ser causado por latencias severas en el canal de red.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-895">
+      <div class="card-top">
+        <span class="card-badge">TS-895</span>
+        <span class="card-counter">Ficha 19 de 22 &bull; Escenario: TLS-CHN-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>TLS-CHN-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Fallo en la cadena de certificados TLS por omision del certificado intermedio de la entidad emisora (CA) en el servidor Nginx</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">openssl s_client -connect 127.0.0.1:443 -servername secure.corp.internal</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">CONNECTED(00000003)</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Cadena de certificación intermedia no está correctamente configurada, lo que provoca un fallo durante el proceso de verificación del certificado (certificate verify failed).</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>nginx-api-gateway</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Concatenar el certificado intermedio en el archivo `fullchain.pem` y recargar Nginx (`cat intermediate.pem &gt;&gt; fullchain.pem &amp;&amp; nginx -s reload`). Esto asegurará que la cadena de confianza esté completa, permitiendo una verificación exitosa del certificado.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: La cadena de certificación intermedia no está correctamente configurada, lo que provoca un fallo durante el proceso de verificación del certificado (certificate verify failed).<br><br>Componente Afectado: nginx-tls-termination<br><br>Acción Sugerida: Concatenar el certificado intermedio en el archivo `fullchain.pem` y recargar Nginx (`cat intermediate.pem &gt;&gt; fullchain.pem &amp;&amp; nginx -s reload`). Esto asegurará que la cadena de confianza esté completa, permitiendo una verificación exitosa del certificado.<br><br>Fundamentación técnica: La salida empírica obtenida con el comando `openssl s_client` muestra claramente un error num=20 (unable to get local issuer certificate), lo cual coincide exactamente con la definición de la norma RFC proporcionada. Además, los registros de eventos en Nginx muestran múltiples intentos fallidos de negociación TLS debido a este problema.<br><br>Diagnóstico definitivo:<br><br>Causa Raíz: La cadena de certificación intermedia no está correctamente configurada, lo que provoca un fallo durante el proceso de verificación del certificado (certificate verify failed).<br><br>Componente Afectado: nginx-tls-termination<br><br>Acción Sugerida: Concatenar el certificado intermedio en el archivo `fullchain.pem` y recargar Nginx (`cat intermediate.pem &gt;&gt; fullchain.pem &amp;&amp; nginx -s reload`).</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-124">
+      <div class="card-top">
+        <span class="card-badge">TS-124</span>
+        <span class="card-counter">Ficha 20 de 22 &bull; Escenario: HTTP-502-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>HTTP-502-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Nginx Gateway devuelve 502 Bad Gateway debido a que el servicio backend (upstream) no está escuchando o fue detenido</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">curl -I -s http://127.0.0.1:80/api/v1/users</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">HTTP/1.1 502 Bad Gateway</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>API Gateway está recibiendo 502 Bad Gateway debido a que no puede establecer una conexión con el backend, lo cual se evidencia por los mensajes de error `connect() failed (111: Connection refused)`.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>upstream-backend-api</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Verificar si el servicio del backend está activo y escuchando en la dirección IP/puerto configurados. Ejecutar la siguiente herramienta read-only:</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: El API Gateway está recibiendo 502 Bad Gateway debido a que no puede establecer una conexión con el backend, lo cual se evidencia por los mensajes de error `connect() failed (111: Connection refused)`.<br><br>Componente Afectado: upstream-backend-api<br><br>Acción Sugerida: Verificar si el servicio del backend está activo y escuchando en la dirección IP/puerto configurados. Ejecutar la siguiente herramienta read-only:<br><br>Además, revisar los registros de health checks y el estado del backend para asegurarse de que no haya fallas en la disponibilidad o en las conexiones.<br><br>Fundamentación técnica basada en logs y normas RFC:<br>- Los registros muestran múltiples intentos de conexión rechazados (`connect() failed (111: Connection refused)`), lo cual indica un problema con el backend.<br>- Según la norma [rfc9110_http_excerpts.md], el código 502 sugiere que el upstream no está disponible o ha fallado en responder correctamente a las solicitudes.<br><br>Diagnóstico definitivo:<br>Causa Raíz: El API Gateway no puede establecer una conexión con el backend debido a un problema de disponibilidad del servicio.<br>Componente Afectado: upstream-backend-api<br>Acción Sugerida: Verificar y asegurarse de que el backend esté activo y escuchando en la dirección IP/puerto configurados. Realizar health checks para confirmar su estado operativo.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-316">
+      <div class="card-top">
+        <span class="card-badge">TS-316</span>
+        <span class="card-counter">Ficha 21 de 22 &bull; Escenario: HTTP-429-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>HTTP-429-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Agotamiento de cuota de solicitudes por segundo (HTTP 429 Too Many Requests) en Nginx API Gateway debido al algoritmo leaky-bucket / limit_req_zone</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">curl -I -s http://127.0.0.1:80/api/v1/search?q=telecom</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">HTTP/1.1 429 Too Many Requests</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Tasa de peticiones del cliente ha superado la tasa configurada en el módulo de limitación de tráfico (`limit_req_zone`) de Nginx, activando el algoritmo leaky bucket y generando un error HTTP 429 Too Many Requests.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>nginx-api-gateway</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Verificar los parámetros `rate` y `burst` en la configuración del módulo de limitación de tráfico (`limit_req_zone`) en el archivo `nginx.conf`.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">=== RESULTADO DE VERIFICACIÓN EMPÍRICA (HERRAMIENTA: curl) ===<br><br>Causa Raíz: La tasa de peticiones del cliente ha superado la tasa configurada en el módulo de limitación de tráfico (`limit_req_zone`) de Nginx, activando el algoritmo leaky bucket y generando un error HTTP 429 Too Many Requests.<br><br>Componente Afectado: nginx-api-gateway<br><br>Acción Sugerida:<br>1. Verificar los parámetros `rate` y `burst` en la configuración del módulo de limitación de tráfico (`limit_req_zone`) en el archivo `nginx.conf`.<br>2. Incrementar el valor del parámetro `burst` para permitir una ráfaga mayor de peticiones o ajustar la tasa `rate` si es necesario.<br>3. Recargar Nginx con el comando `nginx -s reload` para aplicar los cambios.<br><br>Bloque JSON para verificación adicional:<br><br>Fundamentación Técnica:<br>- Los registros de error en el log de Nginx indican que se ha alcanzado el límite de peticiones configuradas para la zona `req_limit_per_ip` (error) y se han procesado solicitudes adicionales.<br>- El comando `curl` confirmó el retorno del código HTTP 429 Too Many Requests, lo cual es consistente con los registros de error.<br>- La causa raíz está relacionada con una sobrecarga en la tasa de peticiones, que debe ser mitigada ajustando los parámetros de limitación.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="TS-327">
+      <div class="card-top">
+        <span class="card-badge">TS-327</span>
+        <span class="card-counter">Ficha 22 de 22 &bull; Escenario: DNS-REF-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>DNS-REF-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Servidor autoritativo BIND9 rechaza la consulta DNS con RCODE 5 (REFUSED) por violación de lista de control de acceso (ACL allow-query)</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">diagnostico</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">Inspección pasiva de telemetría y logs del escenario</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">Logs preprocesados del servicio analizados en contexto</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Análisis inicial de logs y telemetría</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Refusal del servidor BIND9 para procesar la consulta debido a una violación de listas de control de acceso (ACL allow-query o match-clients).</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>bind9-authoritative</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Revisar el archivo `/etc/bind/named.conf.options` y autorizar la subred cliente en las directivas `acl`, `allow-query` y `allow-recursion`. Luego, recargar BIND9 con el comando `rndc reload`.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Causa Raíz: Refusal del servidor BIND9 para procesar la consulta debido a una violación de listas de control de acceso (ACL allow-query o match-clients).<br>Componente Afectado: bind9-zone-delegation<br>Acción Sugerida: Revisar el archivo `/etc/bind/named.conf.options` y autorizar la subred cliente en las directivas `acl`, `allow-query` y `allow-recursion`. Luego, recargar BIND9 con el comando `rndc reload`.</div>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</body>
+</html>

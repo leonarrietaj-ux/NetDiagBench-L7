@@ -41,3 +41,9 @@ evaluation_metrics:
   - "estimated_energy_kwh"
   - "explanation_rubric_score"
   - "evidence_backed_rate"
+
+security:
+  airgap_mode: false # Si es true, prohíbe descargas externas y peticiones remotas
+  min_free_disk_gb: 5.0 # Espacio mínimo en disco (GB) para admitir descargas de modelos
+  require_api_key_remote: true # Exige API Key para clientes remotos (no localhost)
+
