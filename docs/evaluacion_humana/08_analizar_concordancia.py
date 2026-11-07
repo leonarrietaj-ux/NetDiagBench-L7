@@ -66,7 +66,7 @@ def main():
         a = p[args.e1].to_numpy()
         b = p[args.e2].to_numpy()
         if criterion in ORDINAL:
-            # Validar valores numéricos ordinales; adaptar según escala oficial A1.3.
+            # Validar valores numéricos ordinales; adaptar según escala formalizada en Actividad A1.3.
             a = pd.to_numeric(pd.Series(a), errors="coerce").to_numpy()
             b = pd.to_numeric(pd.Series(b), errors="coerce").to_numpy()
             valid = np.isfinite(a) & np.isfinite(b)

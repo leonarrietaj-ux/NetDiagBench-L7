@@ -23,7 +23,7 @@ Este paquete prepara la evaluación humana de los diagnósticos generados por Ne
 9. `09_Guia_anonimizacion_y_adjudicacion.md`: procedimiento de cegamiento y resolución de discrepancias.
 
 ## Reglas que no se deben romper
-- Transcribir C1-C6, descriptores y pesos exactamente desde el acta A1.3 aprobada.
+- Transcribir C1-C6, descriptores y pesos exactamente desde la formalización metodológica de la Actividad A1.3 del cronograma de investigación.
 - No inferir ni inventar pesos.
 - No mostrar a los evaluadores el nombre del modelo ni su puntuación automática.
 - No revelar al evaluador la respuesta esperada antes de que realice su calificación independiente, salvo que el protocolo aprobado requiera explícitamente una ficha de referencia.
@@ -44,4 +44,4 @@ Este paquete prepara la evaluación humana de los diagnósticos generados por Ne
 9. Exportar datos originales, adjudicados y reporte estadístico por separado.
 
 ## Advertencia
-El paquete es una propuesta operativa. Antes de aplicarlo, el director debe confirmar que el protocolo y la rúbrica coinciden con el acta A1.3, los lineamientos éticos y los requisitos de la Universidad.
+El paquete es una propuesta operativa. Antes de aplicarlo, el director debe confirmar que el protocolo y la rúbrica coinciden con la Actividad A1.3 del cronograma de investigación, los lineamientos éticos y los requisitos de la Universidad.

@@ -1,7 +1,7 @@
 # Plan de análisis de concordancia humana
 
 ## 1. Congelamiento
-Antes del análisis, congelar la versión del archivo de calificaciones, la rúbrica A1.3 y el inventario de casos. Registrar hashes SHA-256 y fecha.
+Antes del análisis, congelar la versión del archivo de calificaciones, la rúbrica validada en la Actividad A1.3 del cronograma de investigación y el inventario de casos. Registrar hashes SHA-256 y fecha.
 
 ## 2. Análisis primario
 Para dos evaluadores:
@@ -25,4 +25,4 @@ No imputar automáticamente. Informar cuántos pares se excluyeron en cada crite
 Kappa no sustituye el análisis cualitativo. Revisar los desacuerdos por tipo: causa raíz, evidencia, componente, explicación o recomendación. La adjudicación puede identificar ambigüedades de la rúbrica que deban corregirse en una versión posterior.
 
 ## 7. Escala
-El script de ejemplo asume que C1-C6 son ordinales codificados como enteros comparables. Antes de ejecutarlo, comprobar que la escala de A1.3 realmente es ordinal y adaptar el script si no lo es. No convertir texto libre a números sin un diccionario aprobado.
+El script de ejemplo asume que C1-C6 son ordinales codificados como enteros comparables. Antes de ejecutarlo, comprobar que la escala formalizada en la Actividad A1.3 realmente es ordinal y adaptar el script si no lo es. No convertir texto libre a números sin un diccionario aprobado.

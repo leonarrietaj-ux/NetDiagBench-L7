@@ -2,7 +2,7 @@
 
 **Proyecto:** NetDiagBench-L7 — Universidad de Pamplona  
 **Fecha de Validación:** Noviembre de 2026  
-**Rúbrica:** Versión 3.0.0 (Acta A1.3)  
+**Rúbrica:** Versión 3.0.0 (Actividad A1.3 del cronograma de investigación)  
 **Muestra Evaluada:** 54 unidades estratificadas (3 modelos × 18 escenarios de red)  
 
 ---
