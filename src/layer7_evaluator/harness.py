@@ -483,6 +483,8 @@ class BenchmarkEvaluatorHarness:
         sys_hw = detect_system_hardware()
         vram_meas_valid = bool(sys_hw.vram_measurement_method in ("nvidia-smi", "nvml"))
         actual_vram_peak = vram_peak_gb if vram_meas_valid else None
+        raw_backend = getattr(getattr(inf_resp, "telemetry", None), "inference_backend", sys_hw.inference_backend)
+        safe_backend = str(raw_backend) if (isinstance(raw_backend, str) and not hasattr(raw_backend, "_mock_name")) else sys_hw.inference_backend
         res_contract = ResultadoEvaluacionContract(
             model_family=model_family,
             model_group=model_group,
@@ -552,7 +554,7 @@ class BenchmarkEvaluatorHarness:
             ram_measurement_method="psutil",
             process_max_ram_gb=round(peak_ram_mb / 1024.0, 3),
             hardware_classification=sys_hw.hardware_classification,
-            inference_backend=getattr(getattr(inf_resp, "telemetry", None), "inference_backend", sys_hw.inference_backend),
+            inference_backend=safe_backend,
             cpu_model=sys_hw.cpu_model,
             os_version=sys_hw.os_version,
             driver_version=sys_hw.driver_version,

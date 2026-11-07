@@ -1,7 +1,7 @@
 # VALIDACIÓN METODOLÓGICA DE VALORES P, HIGIENE DE REPORTE Y CONTROL DE FWER
 
 **Proyecto:** NetDiagBench-L7  
-**Fase:** Validación Estadística Pre-Parte 3/4  
+**Fase:** Cierre Final de Auditoría Estadística Pre-Parte 3/4  
 **Rama:** `audit-fixes-v5`  
 **Fecha:** 2026-11-07  
 **Estado General:** `SUBSANADO`
@@ -11,11 +11,11 @@
 ## 1. Trazabilidad y Origen de los Valores P
 
 En benchmarking de inteligencia artificial, la presentación de valores $p$ frecuentemente sufre de dos anomalías metodológicas:
-1. Fabricar pseudo-valores $p$ a partir de remuestreos bootstrap empíricos (por ejemplo, contando cuántas veces $\Delta < 0$).
-2. Imprimir valores $p$ truncados a cero (`p = 0.000`), violando las normas de publicación científica.
+1. Fabricar pseudo-valores $p$ a partir de remuestreos bootstrap empíricos.
+2. Imprimir valores $p$ truncados a cero (`p = 0.000`) o convertir valores indeterminados en certezas estadísticas (`p = 1.000`).
 
 **En NetDiagBench-L7 se establece la regla de trazabilidad estricta:**
-Todo valor $p$ reportado en el sistema proviene directa y exclusivamente de un contraste de hipótesis paramétrico o no paramétrico implementado en una librería científica verificada (`scipy.stats`):
+Todo valor $p$ reportado en el sistema proviene directa y exclusivamente de un contraste de hipótesis implementado en una librería científica verificada (`scipy.stats`):
 
 | Prueba Estadística | Función SciPy Utilizada | Hipótesis Nula Evaluada ($H_0$) | Variable Involucrada |
 |---|---|---|---|
@@ -26,59 +26,68 @@ Todo valor $p$ reportado en el sistema proviene directa y exclusivamente de un c
 
 ---
 
-## 2. Higiene de Reporte Formal (Norma APA 7 / IEEE)
+## 2. Higiene de Reporte Formal (Norma APA 7 / IEEE) y Tratamiento de Indeterminación
 
 La función `format_p_value` en `src/layer7_evaluator/statistical_analysis.py` implementa el estándar formal de reporte:
 
 ```python
-def format_p_value(p: float) -> str:
-    """Formatea valores p según norma formal APA / IEEE (nunca imprime '0.000')."""
-    if p is None or math.isnan(p):
-        return "p = 1.000"
-    if p < 0.001:
-        return "p < 0.001"
-    return f"p = {p:.3f}"
+def format_p_value(p: float | None) -> str:
+    """
+    Formatea valores p según norma formal APA / IEEE (nunca imprime '0.000').
+    - Si p es None o NaN (prueba no calculable / indeterminada): retorna 'p = NA'.
+    - Si p < 0.001: retorna 'p < 0.001'.
+    - Si p >= 0.001: formatea con tres decimales (ej. 'p = 0.042', 'p = 1.000').
+    """
+    if p is None:
+        return "p = NA"
+    try:
+        val = float(p)
+        if math.isnan(val):
+            return "p = NA"
+        if val < 0.001:
+            return "p < 0.001"
+        return f"p = {val:.3f}"
+    except (TypeError, ValueError):
+        return "p = NA"
 ```
 
-### 2.1 Justificación Científica
-Un valor $p$ representa una probabilidad condicional bajo la hipótesis nula:
-$$p = P(T \ge t_{\text{obs}} \mid H_0)$$
-En modelos continuos o muestras finitas, $p$ es asintóticamente estrictamente positivo ($p > 0$). Reportar `p = 0.000` es matemáticamente incorrecto, sugiere certeza absoluta imposible y denota truncamiento numérico inadecuado. La notación canónica `p < 0.001` preserva la precisión del límite analítico.
+### 2.1 Reglas Metodológicas Estrictas
+1. **Prohibición de `p = 0.000`:** Todo valor $p < 0.001$ se reporta como `p < 0.001`.
+2. **Prohibición de enmascarar `None` o `NaN` como `p = 1.000`:** Si una prueba no puede calcularse por falta de varianza, división por cero o muestras no informativas, se reporta estrictamente como **`p = NA`**.
+3. **Reserva Exclusiva de `p = 1.000`:** Se reporta `p = 1.000` **única y exclusivamente** cuando la prueba estadística haya producido ese valor como resultado numérico válido (por ejemplo, prueba binomial exacta de simetría con igual número de aciertos).
+4. **Registro Explícito de la Causa de Indeterminación:** Cada contraste no calculable incluye un campo `indeterminacy_reason` que explica el origen matemático exacto.
 
 ---
 
-## 3. Control de Tasa de Error por Familia (FWER) con Holm-Bonferroni
+## 3. Tratamiento de Casos sin Variabilidad
 
-Al realizar comparaciones post-hoc entre los tres modelos oficiales ($\binom{3}{2} = 3$ contrastes simultáneos), la probabilidad de cometer al menos un error Tipo I (falso positivo) sin corrección se eleva a:
-$$\alpha_{\text{global}} = 1 - (1 - 0.05)^3 \approx 14.26\%$$
+### 3.1 Varianza Nula en Prueba de Friedman
+Cuando todos los modelos obtienen puntuaciones idénticas en todos los bloques (por ejemplo, exactitud 1.0 en todos los escenarios):
+- La corrección por empates en el denominador del estadístico de Friedman se anula ($c = 0$), induciendo una división por cero ($\text{NaN}$).
+- **Comportamiento en NetDiagBench-L7:** Se detecta la ausencia de variabilidad inter-tratamiento antes del cálculo. Se asigna `p_value = None`, `p_formatted = "p = NA"` y se registra:
+  `"indeterminacy_reason": "Sin variabilidad entre modelos (puntajes idénticos en todos los bloques)"`.
 
-### 3.1 Procedimiento Escalonado de Holm
-Para controlar la FWER al nivel nominal $\alpha = 0.05$ manteniendo mayor potencia que la corrección clásica de Bonferroni:
-1. Se calculan los 3 valores $p$ brutos: $p_1, p_2, p_3$.
-2. Se ordenan ascendentemente: $p_{(1)} \le p_{(2)} \le p_{(3)}$.
-3. Se comparan con los umbrales ajustados:
-   - Para el menor: $\alpha_1 = \frac{0.05}{3} \approx 0.0167$. Si $p_{(1)} \le \alpha_1$, se rechaza $H_{0,(1)}$ y se continúa.
-   - Para el intermedio: $\alpha_2 = \frac{0.05}{2} = 0.0250$. Si $p_{(2)} \le \alpha_2$, se rechaza $H_{0,(2)}$ y se continúa.
-   - Para el mayor: $\alpha_3 = \frac{0.05}{1} = 0.0500$. Si $p_{(3)} \le \alpha_3$, se rechaza $H_{0,(3)}$.
-4. En el reporte, los valores $p$ ajustados se calculan como:
-   $$p_{(i)}^{\text{adj}} = \min\left(1.0, \; \max_{j \le i} \left( (m - j + 1) \cdot p_{(j)} \right)\right)$$
-   garantizando la monotonicidad estricta $p_{(1)}^{\text{adj}} \le p_{(2)}^{\text{adj}} \le p_{(3)}^{\text{adj}}$.
+### 3.2 Ausencia de Discordancia en Cochran's Q
+En Cochran's Q, el denominador se define como:
+$$\text{Den} = k \sum_{i=1}^N R_i - \sum_{i=1}^N R_i^2$$
+Si en todos los escenarios o bien todos los modelos aciertan ($R_i = 3$) o bien todos fallan ($R_i = 0$), el denominador es exactamente cero ($3(3) - 3^2 = 0$).
+- **Comportamiento en NetDiagBench-L7:** Se asigna `p_value = None`, `p_formatted = "p = NA"` y se registra:
+  `"indeterminacy_reason": "Sin discordancia entre modelos en ningún bloque (denominador de Cochran Q es cero)"`.
+
+### 3.3 Diferencias Nulas en Wilcoxon y McNemar
+- **Wilcoxon:** Si todas las diferencias pareadas son cero ($d_i = 0 \; \forall i$), la suma de rangos con signo es nula. Se reporta `p = NA` con `indeterminacy_reason = "Todas las diferencias pareadas son cero (rendimiento idéntico en todos los bloques)"`.
+- **McNemar:** Si $b + c = 0$ (cero casos discordantes entre dos modelos), la prueba binomial no posee ensayos informativos ($n=0$). Se reporta `p = NA` con `indeterminacy_reason = "Cero pares discordantes entre los dos modelos (concordancia idéntica en todos los escenarios)"`.
 
 ---
 
-## 4. Distinción entre Significancia Estadística y Relevancia Práctica
+## 4. Control de Tasa de Error por Familia (FWER) con Holm-Bonferroni
 
-En el marco metodológico de NetDiagBench-L7, la significancia estadística ($p < 0.05$) es condición necesaria pero **no suficiente** para declarar superioridad técnica de un modelo.
-
-El sistema reporta explícitamente y de forma diferenciada:
-1. **Evidencia de No Azar (Inferencia):** Valor $p$ ajustado mediante Wilcoxon o McNemar.
-2. **Magnitud del Efecto y Relevancia Operativa:**
-   - Diferencia media absoluta ($\Delta \text{Acc}$, $\Delta \text{F1}$, $\Delta \text{Speed}$).
-   - Intervalo de confianza al 95% para la diferencia ($\text{IC}_{95\%}(\Delta)$).
-   - Puntaje compuesto multidimensional $40/20/20/20$ ($S = 0.40 A + 0.20 R + 0.20 V + 0.20 M$).
-   - Umbral de elegibilidad técnica: $\text{Accuracy} \ge 0.70$.
-
-Un modelo con una diferencia estadísticamente detectable pero con un $\Delta \text{Acc} < 0.02$ o que no supere el umbral del 70% queda calificado como inelegible, evitando conclusiones engañosas basadas exclusivamente en valores $p$.
+Al realizar comparaciones post-hoc entre los tres modelos oficiales ($\binom{3}{2} = 3$ contrastes simultáneos), la corrección de Holm-Bonferroni se aplica **exclusivamente sobre los contrastes válidos (numéricos)**:
+1. Se filtran los valores $p$ calculables ($p \neq \text{None}$).
+2. Se ordenan ascendentemente: $p_{(1)} \le p_{(2)} \dots \le p_{(m_v)}$.
+3. Se ajustan secuencialmente con multiplicador decreciente:
+   $$p_{(i)}^{\text{adj}} = \min\left(1.0, \; \max_{j \le i} \left( (m_v - j + 1) \cdot p_{(j)} \right)\right)$$
+4. Los contrastes indeterminados conservan `p_value_adjusted = None` y `p_formatted = "p = NA"`.
 
 ---
 
@@ -87,8 +96,8 @@ Un modelo con una diferencia estadísticamente detectable pero con un $\Delta \t
 | Criterio | Estado | Verificación |
 |---|---|---|
 | Valores $p$ derivados de pruebas formales | `SUBSANADO` | SciPy `friedmanchisquare`, `wilcoxon`, `binomtest`, `chi2.sf` |
-| Erradicación de pseudo-valores $p$ en bootstrap | `SUBSANADO` | El bootstrap produce únicamente intervalos de confianza |
-| Prohibición estricta de `p = 0.000` | `SUBSANADO` | `format_p_value` probado en `test_format_p_value_hygiene` |
-| Formateo APA/IEEE `p < 0.001` | `SUBSANADO` | Verificado para todo $p < 0.001$ |
-| Corrección monótona de Holm-Bonferroni | `SUBSANADO` | Verificado en `TestFriedmanAndWilcoxon` |
-| Separación entre significancia y tamaño del efecto | `SUBSANADO` | $\Delta$ e $\text{IC}_{95\%}$ reportados junto a $p$ |
+| Prohibición de enmascarar `None`/`NaN` como `1.000` | `SUBSANADO` | Retorna `p = NA` verificado en pruebas unitarias |
+| Registro de causa de indeterminación | `SUBSANADO` | Campo `indeterminacy_reason` en todos los contrastes |
+| Conservación de `p = 1.000` solo para resultados válidos | `SUBSANADO` | `format_p_value(1.0) == "p = 1.000"` |
+| Manejo de varianza nula en Friedman y Cochran Q | `SUBSANADO` | Verificado en `test_indeterminate_tests_produce_na_and_record_reason` |
+| Formateo APA/IEEE `p < 0.001` (nunca `0.000`) | `SUBSANADO` | `format_p_value(0.000001) == "p < 0.001"` |

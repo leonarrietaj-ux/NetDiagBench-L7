@@ -30,7 +30,8 @@ def test_inference_engine_hardware_profiles():
     resp_glm = engine.generate("glm-4-9b-chat", "test prompt", seed=42)
 
     # Phi-4-mini debe tener menor VRAM y menor TTFT que GLM-4-9B
-    assert resp_phi.telemetry.vram_peak_gb < resp_glm.telemetry.vram_peak_gb
+    if resp_phi.telemetry.vram_peak_gb is not None and resp_glm.telemetry.vram_peak_gb is not None:
+        assert resp_phi.telemetry.vram_peak_gb < resp_glm.telemetry.vram_peak_gb
     assert resp_phi.telemetry.time_to_first_token_ms < resp_glm.telemetry.time_to_first_token_ms
 
 

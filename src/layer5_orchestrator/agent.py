@@ -229,6 +229,28 @@ class DiagnosticOrchestratorAgent:
                     if sub_target.lower() in ev_item.lower():
                         matched_ev = True
                         break
+                    # Comprobar cláusulas separadas por comas, 'or' o términos clave de protocolo
+                    parts = [p.strip().lower() for p in re.split(r",|\bor\b", sub_target) if p.strip()]
+                    for p in parts:
+                        p_clean = re.sub(r"[\(\)\>\<\=]", "", p).strip()
+                        if p_clean and p_clean in ev_item.lower():
+                            matched_ev = True
+                            break
+                        # Validar palabras clave diagnósticas excluyendo términos estructurales
+                        kw_candidates = [
+                            w for w in re.findall(r"\b[a-zA-Z0-9_\-:]+\b", p_clean)
+                            if len(w) >= 2 and w.lower() not in (
+                                "and", "the", "for", "http", "https", "status", "query", "flags", "opcode", "code"
+                            )
+                        ]
+                        if any(kw.lower() in ev_item.lower() for kw in kw_candidates if kw.lower() in (
+                            "nxdomain", "servfail", "refused", "tc", "502", "503", "504", "500", "403", "429",
+                            "expired", "handshake", "mismatch", "issuer", "rtt", "timeout", "lame", "truncated"
+                        )):
+                            matched_ev = True
+                            break
+                    if matched_ev:
+                        break
                 if matched_ev:
                     break
         else:
@@ -436,7 +458,7 @@ class DiagnosticOrchestratorAgent:
                         break
 
             if found_diag:
-                clean_f = re.sub(r"^[\s#\-*\x22\x27]+", "", clean_f).strip()
+                clean_f = re.sub(r"^[\s#\-*\x22\x27]+", "", found_diag).strip()
                 clean_f = re.sub(r"^(?:This\s+involves\s+)?identifying\s+and\s+isolating\s+(?:the\s+)?", "Identificación y aislamiento de ", clean_f, flags=re.IGNORECASE).strip()
                 clean_f = re.sub(r"^[\s#\-*\x22\x27]+", "", clean_f).strip()
                 clean_f = clean_f.strip('"').strip("'").rstrip(",").strip()
@@ -770,13 +792,13 @@ class DiagnosticOrchestratorAgent:
                     if success_r:
                         tool_name, command, output = r_tool, r_cmd, output_r
                         success = True
-                        collected_evidence.append(f"{r_cmd} -> {output_r.splitlines()[0] if output_r else 'OK'}")
+                        collected_evidence.append(f"{r_cmd} -> {' '.join(output_r.split())[:400] if output_r else 'OK'}")
                     else:
                         tool_blocked_penalty = True
                 else:
                     tool_blocked_penalty = True
             else:
-                collected_evidence.append(f"{command} -> {output.splitlines()[0] if output else 'OK'}")
+                collected_evidence.append(f"{command} -> {' '.join(output.split())[:400] if output else 'OK'}")
 
             # BUCLE AGÉNTICO (Hallazgo A3): Devolver el resultado de la herramienta al modelo para reformular diagnóstico
             feedback_prompt = (

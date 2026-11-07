@@ -211,7 +211,7 @@ class TestF1MacroCanonicalAndUnknownPenalty:
 
 
 class TestPValueHygiene:
-    """Verifica que ningún valor p imprima '0.000' y respete norma APA / IEEE."""
+    """Verifica que ningún valor p imprima '0.000', use 'p = NA' para indeterminados y respete norma APA / IEEE."""
 
     def test_format_p_value_hygiene(self):
         assert format_p_value(0.000001) == "p < 0.001"
@@ -219,4 +219,49 @@ class TestPValueHygiene:
         assert format_p_value(0.001) == "p = 0.001"
         assert format_p_value(0.0498) == "p = 0.050"
         assert format_p_value(0.500) == "p = 0.500"
-        assert format_p_value(None) == "p = 1.000"
+        assert format_p_value(1.0) == "p = 1.000"
+        assert format_p_value(None) == "p = NA"
+        assert format_p_value(float("nan")) == "p = NA"
+
+    def test_indeterminate_tests_produce_na_and_record_reason(self, mock_162_benchmark_rows):
+        # Crear filas donde todos los modelos tienen rendimiento 100% idéntico (sin varianza)
+        identical_rows = []
+        for r in mock_162_benchmark_rows:
+            r_copy = dict(r)
+            r_copy["is_root_cause_correct"] = True
+            r_copy["rubric_score"] = 5.0
+            identical_rows.append(r_copy)
+
+        res = compute_paired_friedman_and_wilcoxon(identical_rows, metric="accuracy")
+        f = res["friedman"]
+        assert f["p_value"] is None
+        assert f["p_formatted"] == "p = NA"
+        assert f["indeterminacy_reason"] is not None
+        assert "Sin variabilidad" in f["indeterminacy_reason"] or "Varianza nula" in f["indeterminacy_reason"]
+
+        for pair_k, w_data in res["post_hoc_wilcoxon_holm"].items():
+            assert w_data["p_value_adjusted"] is None
+            assert w_data["p_formatted"] == "p = NA"
+            assert "Todas las diferencias pareadas son cero" in w_data["indeterminacy_reason"]
+
+        cq = res["cochran_q_consensus"]
+        assert cq["p_value"] is None
+        assert cq["p_formatted"] == "p = NA"
+        assert "Sin discordancia" in cq["indeterminacy_reason"]
+
+    def test_diagnostic_confusion_matrix_with_unknown(self):
+        # Probar que compute_classification_metrics genere matriz diagnóstica con categoría UNKNOWN
+        from src.layer7_evaluator.metrics import load_evaluator_concepts
+        catalog = load_evaluator_concepts().get("classes", {})
+        canonical_labels = sorted(list(catalog.keys()))
+
+        rows_with_unknown = [
+            {"scenario_id": f"SC-{i}", "fault_class": cls, "fault_class_predicted": cls if i % 2 == 0 else "UNKNOWN"}
+            for i, cls in enumerate(canonical_labels)
+        ]
+        res = compute_classification_metrics(rows_with_unknown, n_bootstrap=20, seed=42)
+        assert "confusion_matrix_diagnostic" in res
+        assert "confusion_matrix_diagnostic_labels" in res
+        assert "UNKNOWN" in res["confusion_matrix_diagnostic_labels"]
+        assert res["unknown_predictions_count"] == 9
+        assert res["error_report"]["unknown_predictions_count"] == 9

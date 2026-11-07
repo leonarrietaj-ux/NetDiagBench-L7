@@ -181,7 +181,8 @@ class TestBootstrapAndStats:
         assert format_p_value(0.0000001) == "p < 0.001"
         assert format_p_value(0.0009) == "p < 0.001"
         assert format_p_value(0.042) == "p = 0.042"
-        assert format_p_value(None) == "p = 1.000"
+        assert format_p_value(None) == "p = NA"
+        assert format_p_value(1.0) == "p = 1.000"
 
     def test_cluster_bootstrap_scenario_unit(self):
         # Crear 18 conglomerados de prueba simulando el diseño experimental emparejado

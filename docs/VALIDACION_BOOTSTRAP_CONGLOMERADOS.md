@@ -1,7 +1,7 @@
 # VALIDACIÓN FORMAL DE BOOTSTRAP POR CONGLOMERADOS ESTRATIFICADO
 
 **Proyecto:** NetDiagBench-L7  
-**Fase:** Validación Estadística Pre-Parte 3/4  
+**Fase:** Cierre Final de Auditoría Estadística Pre-Parte 3/4  
 **Rama:** `audit-fixes-v5`  
 **Fecha:** 2026-11-07  
 **Estado General:** `SUBSANADO`
@@ -16,6 +16,7 @@ En el benchmarking de modelos de lenguaje sobre sistemas de telecomunicaciones, 
 
 El muestreo simple de filas con reemplazo ($162$ filas) destruiría la correlación intra-escenario, violando el supuesto de independencia idéntica e inflando artificialmente la precisión estadística. Por tanto, el remuestreo debe realizarse a nivel de **conglomerado completo (Cluster Resampling)**:
 - Cada vez que un escenario es seleccionado con reemplazo en una réplica bootstrap, **las 3 semillas correspondientes se incorporan de manera conjunta e íntegra**.
+- Los escenarios seleccionados múltiples veces en una réplica conservan todas sus multiplicidades (agregando los conjuntos de 3 semillas tantas veces como fue sorteado el escenario).
 
 ---
 
@@ -33,6 +34,25 @@ En cada réplica $b \in \{1, \dots, B\}$ ($B = 1000$):
 2. Se extraen con reemplazo $15$ escenarios del conjunto $S_{\text{syn}}$.
 3. Se unen los escenarios seleccionados para conformar la muestra bootstrap $\mathcal{S}^{(b)}$ de tamaño $18$.
 4. **Propiedad Garantizada:** El 100% de las réplicas contiene exactamente 3 escenarios emulados y 15 sintéticos.
+
+### 2.2 Limitación Estadística Derivada del Tamaño del Estrato Emulado ($N_{\text{emu}} = 3$)
+El estrato emulado consta de exactamente $3$ escenarios independientes. Bajo muestreo con reemplazo de tamaño $k=3$ a partir de un conjunto de $n=3$ elementos, el número total de combinaciones multiconjunto únicas (distribución de frecuencias) es finito y exactamente:
+$$\binom{n + k - 1}{k} = \binom{3 + 3 - 1}{3} = \binom{5}{3} = 10 \text{ configuraciones multiconjunto únicas}$$
+
+Las 10 posibles configuraciones muestrales del estrato emulado son:
+1. $\{A, A, A\}$
+2. $\{B, B, B\}$
+3. $\{C, C, C\}$
+4. $\{A, A, B\}$
+5. $\{A, A, C\}$
+6. $\{B, B, A\}$
+7. $\{B, B, C\}$
+8. $\{C, C, A\}$
+9. $\{C, C, B\}$
+10. $\{A, B, C\}$
+
+**Consecuencia Metodológica:**
+La distribución empírica del sub-rendimiento emulado posee una discretización intrínseca de 10 estados discretos de soporte. Por tanto, los intervalos bootstrap al 95% del estrato emulado reflejan la incertidumbre combinatoria de este soporte finito y no deben interpretarse como un continuo suave. Esta limitación queda formalmente documentada en el campo `limitations` de la función `compute_model_bootstrap_ci95`.
 
 ---
 
@@ -59,25 +79,15 @@ Los intervalos de confianza al 95% se obtienen mediante los percentiles empíric
 - Límite superior: Percentil 97.5% ($q_{0.975}$)
 
 ### 4.2 Rechazo y Prohibición de la Etiqueta "BCa"
-En auditorías metodológicas rigurosas, etiquetar intervalos como "BCa" (Bias-Corrected and Accelerated) sin estimar explícitamente:
-1. El parámetro de sesgo $z_0 = \Phi^{-1}\left( \frac{1}{B} \sum \mathbb{I}(\hat{\theta}^* < \hat{\theta}) \right)$
-2. El parámetro de aceleración $a$ derivado de las influencias de jackknife o momentos de tercer orden:
-   $$a = \frac{\sum_{i=1}^N ( \bar{\theta}_{(\cdot)} - \hat{\theta}_{(i)} )^3}{6 \left[ \sum_{i=1}^N ( \bar{\theta}_{(\cdot)} - \hat{\theta}_{(i)} )^2 \right]^{3/2}}$$
-
-constituye una tergiversación metodológica.
-
-**Disposición Normativa en NetDiagBench-L7:**
+En NetDiagBench-L7 rige la siguiente disposición normativa:
 - El método se denomina y documenta formal y exclusivamente como:  
   **`cluster_bootstrap_percentile`** (o `cluster_bootstrap_percentile_stratified`).
-- Queda expresamente prohibido referirse a estos intervalos como "BCa" en los reportes, código y anexos.
+- Queda expresamente prohibido referirse a estos intervalos como "BCa" (Bias-Corrected and Accelerated) al no haberse estimado formalmente los parámetros de sesgo y aceleración de jackknife.
 
 ---
 
 ## 5. Delimitación Epistemológica: IC vs. Pruebas de Hipótesis
 
-Un error frecuente en benchmarking es confundir la estimación de intervalos de confianza vía bootstrap con pruebas de significancia estadística o cálculo de valores $p$.
-
-En NetDiagBench-L7 rige la siguiente delimitación formal:
 1. **Bootstrap por Conglomerados:** Cuantifica la **incertidumbre muestral**, el error estándar y el rango de variación plausible ($\text{IC}_{95\%}$) de las métricas descriptivas y de las diferencias de rendimiento.
 2. **Pruebas No Paramétricas Formales (Friedman, Wilcoxon, Cochran Q, McNemar):** Contrastan hipótesis nulas ($H_0$) y generan los **valores $p$ formales** con corrección de comparaciones múltiples.
 3. **El Bootstrap NO emite valores $p$** en el sistema.
@@ -108,9 +118,10 @@ En NetDiagBench-L7 rige la siguiente delimitación formal:
 |---|---|---|
 | Conglomerado = Escenario (18 unidades) | `SUBSANADO` | `compute_model_bootstrap_ci95` |
 | Preservación de 3 semillas conjuntas | `SUBSANADO` | Extracción de todas las filas del escenario por réplica |
-| Estratificación 3 emulados : 15 sintéticos | `SUBSANADO` | Sub-remuestreo independiente por estrato |
-| Remuestreo pareado simultáneo entre modelos | `SUBSANADO` | `available_pairs` evaluados en la misma réplica $\mathcal{S}^{(b)}$ |
+| Multiplicidades completas conservadas | `SUBSANADO` | Escenarios repetidos multiplican todas sus filas de semillas |
+| Estratificación 3 emulados : 15 sintéticos | `SUBSANADO` | Sub-remuestreo independiente por estrato en el 100% de réplicas |
+| Remuestreo pareado simultáneo entre modelos | `SUBSANADO` | Los 3 modelos evalúan exactamente la misma muestra $\mathcal{S}^{(b)}$ |
 | Cálculo de $\text{IC}_{95\%}$ para $\Delta \text{Acc}$, $\Delta \text{F1}$, $\Delta \text{Speed}$ | `SUBSANADO` | `pairwise_differences` en diccionario de salida |
 | 1000 réplicas con semilla reproducible (42) | `SUBSANADO` | `n_bootstrap=1000`, `rng = np.random.default_rng(42)` |
-| Eliminación de terminología espuria "BCa" | `SUBSANADO` | Etiquetado como `cluster_bootstrap_percentile` |
+| Documentación de limitación $N_{\text{emu}}=3$ (10 multiconjuntos) | `SUBSANADO` | Sección 2.2 de este documento y metadatos de limitations |
 | Separación estricta entre IC y valores $p$ | `SUBSANADO` | No se generan p-valores en bootstrap |

@@ -92,7 +92,7 @@ def calculate_model_composite_scores(
         rub_raw = m.get("rubric", m.get("rub", m.get("rubric_score")))
         spd_raw = m.get("tokens_per_sec", m.get("tok_s"))
         vrm_peak_raw = m.get("vram_peak_gb", m.get("vram_gb", m.get("vram")))
-        vrm_est_raw = m.get("vram_estimated_gb", m.get("vram_declared_gb"))
+        vrm_est_raw = m.get("vram_estimated_gb", m.get("vram_declared_gb", m.get("vram_gb", m.get("vram"))))
         vrm_valid = bool(m.get("vram_measurement_valid", False))
 
         missing_fields = []
