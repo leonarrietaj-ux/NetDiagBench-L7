@@ -1,3 +1,4 @@
+EXPERIMENT_SEEDS: list[int] = [42, 1337, 2026]
 import os
 import shutil
 import subprocess
@@ -153,7 +154,12 @@ class BenchmarkEvaluatorHarness:
             target_scenarios = all_scenarios
 
         target_seeds = seeds or self.config.benchmark.seeds
-        reps_count = repetitions or self.config.benchmark.repetitions_per_scenario
+        if repetitions is not None:
+            reps_count = repetitions
+        elif len(target_seeds) >= self.config.benchmark.repetitions_per_scenario:
+            reps_count = 1
+        else:
+            reps_count = self.config.benchmark.repetitions_per_scenario
 
         total_runs = len(target_models) * len(target_scenarios) * len(target_seeds) * reps_count
         logger.info(

@@ -44,7 +44,7 @@ def mock_162_benchmark_rows():
     sc_to_class = dict(zip(all_scenarios, canonical_classes))
 
     models = ["glm-4-9b-chat", "qwen3-8b", "phi-4-mini-instruct"]
-    seeds = [42, 43, 44]
+    seeds = [42, 1337, 2026]
 
     rows = []
     # Definir capacidades diagnósticas diferenciadas para verificar Friedman y Wilcoxon
@@ -265,3 +265,47 @@ class TestPValueHygiene:
         assert "UNKNOWN" in res["confusion_matrix_diagnostic_labels"]
         assert res["unknown_predictions_count"] == 9
         assert res["error_report"]["unknown_predictions_count"] == 9
+
+    def test_holm_bonferroni_family_preservation_and_indeterminate_handling(self):
+        """
+        Verifica que la corrección de Holm-Bonferroni:
+        1. Mantenga la familia completa de 3 comparaciones (m = 3).
+        2. Los contrastes indeterminados conserven p = NA.
+        3. NO reduzca el número de comparaciones (el multiplicador debe basarse en m = 3, no en n_valid).
+        4. Verifique las semillas autorizadas EXPERIMENT_SEEDS = [42, 1337, 2026].
+        """
+        from src.core.config import EXPERIMENT_SEEDS
+        from src.layer7_evaluator.statistical_analysis import compute_paired_friedman_and_wilcoxon
+        assert EXPERIMENT_SEEDS == [42, 1337, 2026]
+
+        # Crear 18 escenarios donde:
+        # GLM y Qwen tienen diferencias sistemáticas (W significativo)
+        # Phi es idéntico a Qwen en todos los 18 escenarios (diferencias = 0, p = NA)
+        rows = []
+        for i in range(1, 19):
+            sc_id = f"SC-{i:02d}"
+            # Para cada semilla de las autorizadas
+            for s in EXPERIMENT_SEEDS:
+                # GLM obtiene velocidad alta diferenciada
+                rows.append({"scenario_id": sc_id, "model_id": "glm-4-9b-chat", "seed": s, "total_time_ms": 100.0 + i, "is_root_cause_correct": True, "rubric_score": 5.0})
+                # Qwen obtiene velocidad media
+                rows.append({"scenario_id": sc_id, "model_id": "qwen3-8b", "seed": s, "total_time_ms": 300.0 + i * 2, "is_root_cause_correct": False, "rubric_score": 3.0})
+                # Phi es IDÉNTICO a Qwen
+                rows.append({"scenario_id": sc_id, "model_id": "phi-4-mini-instruct", "seed": s, "total_time_ms": 300.0 + i * 2, "is_root_cause_correct": False, "rubric_score": 3.0})
+
+        res = compute_paired_friedman_and_wilcoxon(rows, metric="latency")
+        wilc = res["post_hoc_wilcoxon_holm"]
+        assert len(wilc) == 3, "Deben existir exactamente 3 comparaciones en la familia"
+
+        # qwen vs phi debe ser indeterminado (diferencias = 0)
+        qwen_phi = wilc["qwen3-8b_vs_phi-4-mini-instruct"]
+        assert qwen_phi["p_value_adjusted"] is None
+        assert qwen_phi["p_formatted"] == "p = NA"
+        assert "Todas las diferencias pareadas son cero" in qwen_phi["indeterminacy_reason"]
+
+        # glm vs qwen y glm vs phi deben ser válidos y tener ajuste con m = 3
+        glm_qwen = wilc["glm-4-9b-chat_vs_qwen3-8b"]
+        assert glm_qwen["p_value_raw"] is not None
+        # Con m = 3, el menor p-value se multiplica por m = 3 (NO por n_valid = 2)
+        expected_adj_first = min(glm_qwen["p_value_raw"] * 3, 1.0)
+        assert abs(glm_qwen["p_value_adjusted"] - expected_adj_first) < 1e-4

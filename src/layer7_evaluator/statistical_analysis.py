@@ -1,3 +1,4 @@
+EXPERIMENT_SEEDS = [42, 1337, 2026]
 """
 NetDiagBench-L7: Layer 7 - Statistical Correlation & Significance Analysis
 Implementa el analisis correlacional requerido por la Tarea 4.1.2 y el OE4:
@@ -1503,9 +1504,8 @@ def compute_paired_friedman_and_wilcoxon(
     if valid_indices:
         sorted_valid = sorted(valid_indices, key=lambda k: p_vals_wilc[k])
         running_max = 0.0
-        n_valid = len(valid_indices)
         for rank, idx in enumerate(sorted_valid):
-            multiplier = n_valid - rank
+            multiplier = m_comp - rank
             raw_val = p_vals_wilc[idx]
             val_adj = min(raw_val * multiplier, 1.0)
             running_max = max(running_max, val_adj)
@@ -1575,9 +1575,8 @@ def compute_paired_friedman_and_wilcoxon(
     if valid_mcnemar_indices:
         running_max_m = 0.0
         sorted_mcnemar = sorted(valid_mcnemar_indices, key=lambda k: p_vals_mcnemar[k])
-        n_valid_m = len(valid_mcnemar_indices)
         for rank, idx in enumerate(sorted_mcnemar):
-            multiplier = n_valid_m - rank
+            multiplier = m_comp - rank
             raw_val = p_vals_mcnemar[idx]
             val_adj = min(raw_val * multiplier, 1.0)
             running_max_m = max(running_max_m, val_adj)

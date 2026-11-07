@@ -1,3 +1,4 @@
+EXPERIMENT_SEEDS: list[int] = [42, 1337, 2026]
 """
 NetDiagBench-L7 Configuration Loader
 Carga y valida los perfiles de hardware, modelos y parámetros del benchmark.
