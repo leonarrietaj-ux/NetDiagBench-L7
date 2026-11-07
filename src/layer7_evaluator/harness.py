@@ -630,7 +630,24 @@ class BenchmarkEvaluatorHarness:
         if not prompt_text:
             prompt_text = f"INCIDENTE {scenario.scenario_id}"
 
-        prompt_hash = hashlib.sha256(prompt_text.encode("utf-8")).hexdigest()
+        # Hashes criptográficos diferenciados
+        prompt_sha256 = hashlib.sha256(prompt_text.encode("utf-8")).hexdigest()
+        resp_text = str(getattr(inf_resp, "raw_response_text", "") or res_contract.model_diagnosis_text or "")
+        response_sha256 = hashlib.sha256(resp_text.encode("utf-8")).hexdigest()
+
+        template_file = PROJECT_ROOT / "data" / "templates" / "context_window.j2"
+        if template_file.exists():
+            with open(template_file, "rb") as tf:
+                template_sha256 = hashlib.sha256(tf.read()).hexdigest()
+        else:
+            template_sha256 = "unknown_template_sha256"
+
+        config_file = PROJECT_ROOT / "configs" / "benchmark_config.yaml"
+        if config_file.exists():
+            with open(config_file, "rb") as cf:
+                config_sha256 = hashlib.sha256(cf.read()).hexdigest()
+        else:
+            config_sha256 = "unknown_config_sha256"
 
         steps = getattr(traza, "steps", getattr(traza, "pasos", [])) or []
         tools_called = [str(getattr(s, "tool_name", "")) for s in steps]
@@ -648,26 +665,47 @@ class BenchmarkEvaluatorHarness:
         raw_gt = getattr(tel, "generated_tokens", 0)
         tokens_val = int(raw_gt) if (isinstance(raw_gt, (int, float)) and not hasattr(raw_gt, "_mock_name")) else 0
 
+        # Estado de evidencia y estructuración
+        if res_contract.evidence_backed:
+            ev_status = "backed"
+        elif getattr(res_contract, "factual_accuracy_c6", 0) == 1:
+            ev_status = "partial"
+        else:
+            ev_status = "unbacked"
+
+        diag_dict = diag.model_dump() if hasattr(diag, "model_dump") else (diag if isinstance(diag, dict) else {})
+
         trace_entry = {
+            "campaign_id": f"campana_l7_oficial_{seed}",
             "run_id": run_id,
-            "scenario_id": scenario.scenario_id,
+            "attempt_id": rep_index,
             "model_id": model_id,
-            "engine_mode": res_contract.engine_mode,
+            "scenario_id": scenario.scenario_id,
+            "seed": seed,
             "execution_mode": res_contract.execution_mode,
+            "engine_mode": res_contract.engine_mode,
+            "execution_backend": getattr(res_contract, "inference_backend", "CPU"),
+            "template_sha256": template_sha256,
+            "prompt_sha256": prompt_sha256,
+            "response_sha256": response_sha256,
+            "config_sha256": config_sha256,
             "timestamp": res_contract.timestamp or datetime.now(UTC).isoformat(),
             "prompt": prompt_text,
-            "template_sha256": prompt_hash,
-            "evaluator_version": res_contract.evaluator_version,
-            "response": str(getattr(inf_resp, "raw_response_text", "") or res_contract.model_diagnosis_text or ""),
+            "response": resp_text,
             "tools_called": tools_called,
             "outputs": outputs,
             "return_codes": return_codes,
             "ttft_s": res_contract.ttft_s,
+            "latency_s": round(res_contract.total_time_ms / 1000.0, 4),
             "tokens": tokens_val,
-            "speed": res_contract.tokens_per_sec,
-            "energy_kwh": res_contract.energy_kwh,
-            "vram_peak_gb": res_contract.peak_vram_gb,
             "ram_gb": res_contract.ram_gb,
+            "vram_peak_gb": res_contract.peak_vram_gb,
+            "energy_kwh": res_contract.energy_kwh,
+            "diagnostico": diag_dict,
+            "evidence_status": ev_status,
+            # Campos complementarios de compatibilidad
+            "speed": res_contract.tokens_per_sec,
+            "evaluator_version": res_contract.evaluator_version,
             "root_cause_expected": scenario.ground_truth.root_cause,
             "root_cause_predicted": res_contract.root_cause,
             "factual_accuracy_c6": res_contract.factual_accuracy_c6,

@@ -231,12 +231,24 @@ def import_expert_responses(
             f"pero se procesaron {len(parsed_rows)} filas."
         )
 
-    # 4. Guardar CSV en data/human_eval/<sesion>/respuestas_<ID>.csv
+    # 4. Guardar CSV en data/human_eval/<sesion>/respuestas_<ID>.csv conservando historial
     if output_dir is None:
         output_dir = etiquetas_path.parent
 
     output_dir.mkdir(parents=True, exist_ok=True)
     csv_file = output_dir / f"respuestas_{expert_id}.csv"
+
+    # Si ya existe un archivo previo, respaldar con marca temporal para trazabilidad histórica
+    if csv_file.exists():
+        import shutil
+        import datetime
+        ts_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H%M%S")
+        hist_file = output_dir / f"respuestas_{expert_id}_{ts_str}.bak.csv"
+        try:
+            shutil.copy2(csv_file, hist_file)
+            logger.info(f"Historial conservado: {csv_file.name} respaldado en {hist_file.name}")
+        except Exception as e:
+            logger.warning(f"No se pudo crear copia de historial para {csv_file}: {e}")
 
     fieldnames = ["codigo", "c1", "c2", "c3", "c4", "c5", "c6", "s", "u", "observacion", "rubrica"]
     with open(csv_file, "w", newline="", encoding="utf-8") as f_out:

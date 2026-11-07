@@ -183,6 +183,77 @@ class DiagnosticOrchestratorAgent:
 
         return None
 
+    @staticmethod
+    def _evaluate_factual_accuracy_c6(
+        evidence_list: list[str],
+        req_ev: list[str],
+        root_cause: str,
+        tool_blocked_penalty: bool = False,
+    ) -> tuple[int, bool]:
+        """
+        Evalúa la exactitud factual (C6) y la sustentación empírica (S) conforme a la rúbrica oficial:
+        C6: 2 (sin errores factuales, evidencia plena verificable),
+            1 (imprecisiones menores, evidencia parcial o incompleta),
+            0 (errores de protocolo, alucinación, comando bloqueado o sin evidencia).
+        S: True (Sustentado) únicamente si C6 == 2.
+        """
+        if tool_blocked_penalty or not evidence_list:
+            return 0, False
+
+        # 1. Comprobar que haya salidas verificables reales (no vacías ni errores de ejecución)
+        has_verifiable_output = False
+        for ev in evidence_list:
+            if " -> " in ev:
+                _, out = ev.split(" -> ", 1)
+                out_clean = out.strip()
+                if out_clean and not any(err in out_clean.lower() for err in ["security_error", "bloqueado", "command not found", "error de seguridad"]):
+                    has_verifiable_output = True
+                    break
+
+        if not has_verifiable_output:
+            return 0, False
+
+        # 2. Comprobar correspondencia con evidencias requeridas del escenario
+        matched_ev = False
+        if req_ev:
+            for ev_item in evidence_list:
+                for r_item in req_ev:
+                    sub_target = r_item.split(" -> ")[-1].strip() if " -> " in r_item else r_item.strip()
+                    if sub_target.lower() in ev_item.lower():
+                        matched_ev = True
+                        break
+                if matched_ev:
+                    break
+        else:
+            matched_ev = True
+
+        # 3. Comprobar ausencia de contradicciones de protocolo factuales
+        rc_lower = (root_cause or "").lower()
+        has_contradiction = False
+
+        for ev_item in evidence_list:
+            ev_low = ev_item.lower()
+            if "nxdomain" in ev_low or "rcode: 3" in ev_low or "status: nxdomain" in ev_low:
+                if "servfail" in rc_lower or "rcode 2" in rc_lower:
+                    has_contradiction = True
+                    break
+            elif "servfail" in ev_low or "rcode: 2" in ev_low or "status: servfail" in ev_low:
+                if "nxdomain" in rc_lower or "rcode 3" in rc_lower:
+                    has_contradiction = True
+                    break
+            elif "certificate has expired" in ev_low or "expired" in ev_low:
+                if "503 service unavailable" in rc_lower or "worker" in rc_lower:
+                    has_contradiction = True
+                    break
+
+        if has_contradiction:
+            return 0, False
+
+        if matched_ev:
+            return 2, True
+        else:
+            return 1, False
+
     def _parse_final_diagnosis(
         self,
         scenario: EscenarioLabContract,
@@ -464,31 +535,14 @@ class DiagnosticOrchestratorAgent:
         if clean_exp and is_predominantly_english(clean_exp):
             clean_exp = translate_english_to_spanish(clean_exp)
 
-        # 6. Evidencias y evaluación de respaldo (estrictamente empírico)
-        if tool_blocked_penalty or not evidence_list:
-            c6_val = 0
-            is_backed = False
-        else:
-            req_ev = getattr(scenario.ground_truth, "minimum_required_evidence", [])
-            matched_ev = False
-            if req_ev:
-                for ev_item in evidence_list:
-                    for r_item in req_ev:
-                        sub_target = r_item.split(" -> ")[-1].strip() if " -> " in r_item else r_item.strip()
-                        if sub_target.lower() in ev_item.lower():
-                            matched_ev = True
-                            break
-                    if matched_ev:
-                        break
-            else:
-                matched_ev = True
-
-            if matched_ev:
-                c6_val = 2
-                is_backed = True
-            else:
-                c6_val = 1
-                is_backed = True
+        # 6. Evidencias y evaluación de respaldo (estrictamente empírico y factual conforme a C6)
+        req_ev = getattr(scenario.ground_truth, "minimum_required_evidence", [])
+        c6_val, is_backed = self._evaluate_factual_accuracy_c6(
+            evidence_list=evidence_list,
+            req_ev=req_ev,
+            root_cause=root_cause,
+            tool_blocked_penalty=tool_blocked_penalty
+        )
 
         score_components = [bool(root_cause), bool(affected), bool(action), is_backed]
         confidence_val = round(sum(score_components) / len(score_components), 2)

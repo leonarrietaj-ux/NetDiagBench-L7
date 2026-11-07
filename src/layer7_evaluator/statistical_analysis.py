@@ -378,6 +378,56 @@ def format_p_value(p: float) -> str:
     return f"p = {p:.3f}"
 
 
+
+def parse_fault_class_predicted(
+    model_text: str,
+    concepts_catalog: dict[str, Any] | None = None
+) -> tuple[str, bool, dict[str, int]]:
+    """
+    Extrae y normaliza deterministamente la clase de falla a partir exclusivamente
+    de la respuesta original emitida por el modelo (Cero Fuga de Datos / Zero Data Leakage).
+    Relaciona el texto con el catálogo normativo oficial (evaluator_concepts.yaml).
+
+    Retorna: (predicted_class: str, is_ambiguous: bool, candidate_scores: dict[str, int])
+    - Si el texto está vacío o no coincide con ninguna clase: ("UNKNOWN", False, {})
+    - Si existe empate en la máxima puntuación positiva: (clase_ganadora, True, scores)
+    - Si existe una clase ganadora unívoca: (clase_ganadora, False, scores)
+    """
+    if not model_text or not str(model_text).strip():
+        return "UNKNOWN", False, {}
+
+    if concepts_catalog is None:
+        from src.layer7_evaluator.metrics import load_evaluator_concepts
+        concepts_catalog = load_evaluator_concepts().get("classes", {})
+
+    from src.layer7_evaluator.metrics import _clean_text, _match_group, _match_term
+
+    cleaned = _clean_text(model_text)
+    scores: dict[str, int] = {}
+
+    for cls_name, cls_def in concepts_catalog.items():
+        score = 0
+        for g in cls_def.get("cause_groups", []):
+            if _match_group(g, cleaned):
+                score += 3
+        for c in cls_def.get("cause_concepts", []):
+            if _match_term(c, cleaned):
+                score += 1
+        for n in cls_def.get("neighbor_concepts", []):
+            if _match_term(n, cleaned):
+                score -= 1
+        if score > 0:
+            scores[cls_name] = score
+
+    if not scores:
+        return "UNKNOWN", False, {}
+
+    sorted_scores = sorted(scores.items(), key=lambda x: x[1], reverse=True)
+    top_score = sorted_scores[0][1]
+    top_tied = [cls for cls, sc in sorted_scores if sc == top_score]
+    is_ambiguous = len(top_tied) > 1
+
+    return top_tied[0], is_ambiguous, scores
 def compute_classification_metrics(
     rows: list[dict[str, Any]],
     n_bootstrap: int = 1000,
@@ -385,10 +435,10 @@ def compute_classification_metrics(
 ) -> dict[str, Any]:
     """
     Calcula métricas de clasificación diagnóstica formal:
-    - F1 Macro ponderado/no-ponderado vía scikit-learn
+    - F1 Macro vía scikit-learn (sin fuga de datos)
     - Precisión y Recall Macro
     - Matriz de confusión multicriterio
-    - Intervalo de confianza al 95% para F1 Macro mediante Bootstrap pareado por corrida.
+    - Intervalo de confianza al 95% para F1 Macro mediante Bootstrap pareado por conglomerados (escenarios).
     """
     if not rows:
         return {
@@ -403,47 +453,20 @@ def compute_classification_metrics(
 
     import numpy as np
     from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score
-
-    from src.layer7_evaluator.metrics import load_evaluator_concepts, _clean_text, _match_group, _match_term
+    from src.layer7_evaluator.metrics import load_evaluator_concepts
 
     concepts_catalog = load_evaluator_concepts().get("classes", {})
     canonical_labels = sorted(list(concepts_catalog.keys())) if concepts_catalog else []
 
     def _infer_canonical_fault_class(row: dict[str, Any]) -> str:
+        # Cero fuga de información: la predicción procede exclusivamente de la respuesta original
         if row.get("fault_class_predicted"):
-            return str(row["fault_class_predicted"])
-        exp = str(row.get("fault_class", "UNKNOWN"))
-        if row.get("is_root_cause_correct"):
-            return exp
+            val = str(row["fault_class_predicted"]).strip()
+            if val and val.upper() != "NONE":
+                return val
         pred_txt = str(row.get("root_cause") or row.get("model_diagnosis_text") or row.get("response") or "")
-        cleaned = _clean_text(pred_txt)
-        best_class = None
-        best_score = 0
-        for cls_name, cls_def in concepts_catalog.items():
-            if cls_name == exp:
-                continue
-            score = 0
-            for g in cls_def.get("cause_groups", []):
-                if _match_group(g, cleaned):
-                    score += 3
-            for c in cls_def.get("cause_concepts", []):
-                if _match_term(c, cleaned):
-                    score += 1
-            for n in cls_def.get("neighbor_concepts", []):
-                if _match_term(n, cleaned):
-                    score += 2
-            if score > best_score:
-                best_score = score
-                best_class = cls_name
-        if best_class is None:
-            cat = str(row.get("category", "")).upper()
-            if "DNS" in cat or "bind" in pred_txt.lower() or "dns" in pred_txt.lower():
-                best_class = "SERVFAIL"
-            elif "TLS" in cat or "tls" in pred_txt.lower() or "cert" in pred_txt.lower():
-                best_class = "TLS_CHAIN_INVALID"
-            else:
-                best_class = "HTTP_500_INTERNAL"
-        return best_class
+        pred_cls, _, _ = parse_fault_class_predicted(pred_txt, concepts_catalog)
+        return pred_cls
 
     y_true = [str(r.get("fault_class", "UNKNOWN")) for r in rows]
     y_pred = [_infer_canonical_fault_class(r) for r in rows]
@@ -1380,10 +1403,12 @@ def compute_model_bootstrap_ci95(
     seed: int = 42
 ) -> dict[str, dict[str, Any]]:
     """
-    Calcula intervalos de confianza al 95% mediante Bootstrap percentil (1000 réplicas)
-    para las 5 métricas experimentales por modelo:
+    Calcula intervalos de confianza al 95% mediante Bootstrap por conglomerados (Cluster Bootstrap)
+    utilizando el escenario como unidad de conglomerado (18 escenarios), preservando el diseño
+    experimental emparejado entre modelos y semillas (1000 réplicas).
+    Métricas evaluadas por modelo:
     - Exactitud diagnóstica
-    - F1 Macro
+    - F1 Macro (sin fuga de datos)
     - Rúbrica explicativa
     - Velocidad (tokens/s)
     - Latencia total (ms)
@@ -1392,12 +1417,24 @@ def compute_model_bootstrap_ci95(
     from sklearn.metrics import f1_score
     from src.layer7_evaluator.metrics import load_evaluator_concepts
 
+    concepts_cat = load_evaluator_concepts().get("classes", {})
+    canonical_labels = sorted(list(concepts_cat.keys())) if concepts_cat else []
+
     by_model: dict[str, list[dict[str, Any]]] = {}
     for r in rows:
         by_model.setdefault(r["model_id"], []).append(r)
 
-    concepts_cat = load_evaluator_concepts().get("classes", {})
-    canonical_labels = sorted(list(concepts_cat.keys())) if concepts_cat else []
+    # Identificar escenarios únicos como unidades de conglomerado
+    scenarios = sorted(list(set(str(r["scenario_id"]) for r in rows if r.get("scenario_id"))))
+    n_clusters = len(scenarios)
+
+    # Organizar datos por modelo y escenario para remuestreo por bloques emparejados
+    model_scenario_rows: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for mid, mrows in by_model.items():
+        model_scenario_rows[mid] = {}
+        for r in mrows:
+            sc_id = str(r["scenario_id"])
+            model_scenario_rows[mid].setdefault(sc_id, []).append(r)
 
     rng = np.random.default_rng(seed)
     results: dict[str, dict[str, Any]] = {}
@@ -1406,41 +1443,101 @@ def compute_model_bootstrap_ci95(
         n = len(mrows)
         if n == 0:
             continue
-        y_true_m = np.array([str(r.get("fault_class", "UNKNOWN")) for r in mrows])
-        y_pred_m = np.array([
-            str(r.get("fault_class_predicted") or (r.get("fault_class") if r.get("is_root_cause_correct") else "UNKNOWN"))
-            for r in mrows
-        ])
-        acc_m = np.array([1.0 if r.get("is_root_cause_correct") else 0.0 for r in mrows])
-        rub_m = np.array([float(r.get("rubric_score") or 0.0) for r in mrows])
-        spd_m = np.array([float(r.get("tokens_per_sec") or 0.0) for r in mrows])
-        lat_m = np.array([float(r.get("total_time_ms") or 0.0) for r in mrows])
+
+        # Extraer predicciones honestas procedentes exclusivamente de la respuesta
+        y_true_m = []
+        y_pred_m = []
+        acc_m = []
+        rub_m = []
+        spd_m = []
+        lat_m = []
+
+        for r in mrows:
+            y_true_m.append(str(r.get("fault_class", "UNKNOWN")))
+            pred = str(r.get("fault_class_predicted") or "")
+            if not pred or pred == "UNKNOWN":
+                raw_t = str(r.get("root_cause") or r.get("model_diagnosis_text") or r.get("response") or "")
+                pred, _, _ = parse_fault_class_predicted(raw_t, concepts_cat)
+            y_pred_m.append(pred)
+            acc_m.append(1.0 if r.get("is_root_cause_correct") else 0.0)
+            rub_m.append(float(r.get("rubric_score") or 0.0))
+            spd_m.append(float(r.get("tokens_per_sec") or 0.0))
+            lat_m.append(float(r.get("total_time_ms") or 0.0))
+
+        y_true_arr = np.array(y_true_m)
+        y_pred_arr = np.array(y_pred_m)
+        acc_arr = np.array(acc_m)
+        rub_arr = np.array(rub_m)
+        spd_arr = np.array(spd_m)
+        lat_arr = np.array(lat_m)
+
+        labels_to_use = canonical_labels if canonical_labels else sorted(list(set(y_true_m + y_pred_m)))
 
         boot_accs, boot_f1s, boot_rubs, boot_spds, boot_lats = [], [], [], [], []
-        for _ in range(n_bootstrap):
-            idx = rng.integers(0, n, size=n)
-            boot_accs.append(acc_m[idx].mean())
-            labels_to_use = canonical_labels if canonical_labels else sorted(list(set(y_true_m)))
-            f1_val = f1_score(y_true_m[idx], y_pred_m[idx], labels=labels_to_use, average="macro", zero_division=0)
-            boot_f1s.append(f1_val)
-            boot_rubs.append(rub_m[idx].mean())
-            boot_spds.append(spd_m[idx].mean())
-            boot_lats.append(lat_m[idx].mean())
+
+        if n_clusters > 1:
+            # Remuestreo por conglomerados (escenarios como clusters)
+            for _ in range(n_bootstrap):
+                sampled_scenarios = rng.choice(scenarios, size=n_clusters, replace=True)
+                sample_yt, sample_yp = [], []
+                sample_acc, sample_rub, sample_spd, sample_lat = [], [], [], []
+
+                for sc in sampled_scenarios:
+                    sc_rows = model_scenario_rows[mid].get(sc, [])
+                    for r in sc_rows:
+                        sample_yt.append(str(r.get("fault_class", "UNKNOWN")))
+                        pred = str(r.get("fault_class_predicted") or "")
+                        if not pred or pred == "UNKNOWN":
+                            raw_t = str(r.get("root_cause") or r.get("model_diagnosis_text") or r.get("response") or "")
+                            pred, _, _ = parse_fault_class_predicted(raw_t, concepts_cat)
+                        sample_yp.append(pred)
+                        sample_acc.append(1.0 if r.get("is_root_cause_correct") else 0.0)
+                        sample_rub.append(float(r.get("rubric_score") or 0.0))
+                        sample_spd.append(float(r.get("tokens_per_sec") or 0.0))
+                        sample_lat.append(float(r.get("total_time_ms") or 0.0))
+
+                if sample_yt:
+                    boot_accs.append(float(np.mean(sample_acc)))
+                    f1_val = f1_score(sample_yt, sample_yp, labels=labels_to_use, average="macro", zero_division=0)
+                    boot_f1s.append(f1_val)
+                    boot_rubs.append(float(np.mean(sample_rub)))
+                    boot_spds.append(float(np.mean(sample_spd)))
+                    boot_lats.append(float(np.mean(sample_lat)))
+        else:
+            for _ in range(n_bootstrap):
+                idx = rng.integers(0, n, size=n)
+                boot_accs.append(float(acc_arr[idx].mean()))
+                f1_val = f1_score(y_true_arr[idx], y_pred_arr[idx], labels=labels_to_use, average="macro", zero_division=0)
+                boot_f1s.append(f1_val)
+                boot_rubs.append(float(rub_arr[idx].mean()))
+                boot_spds.append(float(spd_arr[idx].mean()))
+                boot_lats.append(float(lat_arr[idx].mean()))
 
         def _get_ci(arr: list[float]) -> tuple[float, float]:
+            if not arr:
+                return (0.0, 0.0)
             s = sorted(arr)
-            lo = float(s[int(0.025 * n_bootstrap)])
-            hi = float(s[int(0.975 * n_bootstrap) - 1])
+            lo = float(s[int(0.025 * len(s))])
+            hi = float(s[min(int(0.975 * len(s)), len(s) - 1)])
             return round(lo, 4), round(hi, 4)
+
+        base_f1 = float(f1_score(y_true_arr, y_pred_arr, labels=labels_to_use, average="macro", zero_division=0))
 
         results[mid] = {
             "model_id": mid,
-            "accuracy": {"mean": round(float(acc_m.mean()), 4), "ci95": _get_ci(boot_accs)},
-            "f1_macro": {"mean": round(float(np.mean(boot_f1s)), 4), "ci95": _get_ci(boot_f1s)},
-            "rubric": {"mean": round(float(rub_m.mean()), 4), "ci95": _get_ci(boot_rubs)},
-            "speed_tok_s": {"mean": round(float(spd_m.mean()), 4), "ci95": _get_ci(boot_spds)},
-            "latency_ms": {"mean": round(float(lat_m.mean()), 4), "ci95": _get_ci(boot_lats)},
-            "method": "percentile_1000_replicates",
+            "accuracy": {"mean": round(float(acc_arr.mean()), 4), "ci95": _get_ci(boot_accs)},
+            "f1_macro": {"mean": round(base_f1, 4), "ci95": _get_ci(boot_f1s)},
+            "rubric": {"mean": round(float(rub_arr.mean()), 4), "ci95": _get_ci(boot_rubs)},
+            "speed_tok_s": {"mean": round(float(spd_arr.mean()), 4), "ci95": _get_ci(boot_spds)},
+            "latency_ms": {"mean": round(float(lat_arr.mean()), 4), "ci95": _get_ci(boot_lats)},
+            "method": "cluster_bootstrap_percentile",
+            "cluster_unit": "scenario_id",
+            "n_clusters": n_clusters,
+            "n_bootstrap": n_bootstrap,
+            "confidence_level": 0.95,
+            "seed": seed,
+            "sample_size": n,
+            "limitations": "Muestra finita de 18 escenarios de red L7; el remuestreo por conglomerados preserva la correlación intrascenario y el diseño emparejado entre modelos.",
         }
 
     return results

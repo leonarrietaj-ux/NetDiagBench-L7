@@ -288,6 +288,9 @@ classes:
       - "certificado expirado"
       - "expired"
       - "vencido"
+      - "certificate validity"
+      - "notafter"
+      - "not after"
     symptom_only_terms:
       - "503"
       - "503 service unavailable"
@@ -403,10 +406,10 @@ classes:
     source: "RFC 5280 §4.1.2.5 (Validity), RFC 8446, catalog scenarios/catalog/tls/scenario_tls_expired.yaml, knowledge/docs/sop_tls_troubleshooting.md"
     cause_groups:
       - name: "cert_expired"
-        nucleus: ["certificado", "certificate", "cert", "expired", "vencido", "notafter", "not after"]
-        modifiers: ["expir*", "vencid*", "caduc*", "expired", "out of date", "validez temporal", "fecha", "notafter", "not after"]
+        nucleus: ["certificado", "certificate", "cert", "expired", "vencido", "notafter", "not after", "certificate validity"]
+        modifiers: ["expir*", "vencid*", "caduc*", "expired", "out of date", "validez temporal", "fecha", "notafter", "not after", "certificate validity"]
       - name: "certificate_has_expired"
-        nucleus: ["certificate has expired", "certificado expirado", "certificado vencido", "expired", "vencido", "notafter", "not after"]
+        nucleus: ["certificate has expired", "certificado expirado", "certificado vencido", "expired", "vencido", "notafter", "not after", "certificate validity"]
     neighbor_concepts:
       - "sni mismatch"
       - "hostname mismatch"
