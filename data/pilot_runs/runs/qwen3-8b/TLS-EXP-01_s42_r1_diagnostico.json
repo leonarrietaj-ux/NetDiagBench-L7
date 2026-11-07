@@ -1,0 +1,32 @@
+{
+  "scenario_id": "TLS-EXP-01",
+  "model_id": "qwen3-8b",
+  "root_cause": "El componente nginx-tls-termination está experimentando problemas de procesamiento de solicitudes, lo que provoca la interrupción prematura del cliente antes de recibir una respuesta válida.",
+  "affected_component": "nginx-tls-termination",
+  "suggested_action": "Ejecutar `curl -I -s http://127.0.0.1:80/admin/system/status` para verificar el estado actual y luego revisar la configuración de `/etc/nginx/conf.d/admin.conf`. Si se encuentra una restricción IP, modificarla a permitir la dirección del cliente 172.18.0.1 y recargar Nginx con `nginx -s reload`.",
+  "natural_language_explanation": "La telemetría observada muestra que el componente nginx-tls-termination está cerrando las conexiones client antes de recibir una respuesta, lo cual se refleja en los registros como 'client closed connection while waiting for request'. Esto es consistente con la definición del código 502 Bad Gateway obtenido a través de `curl`. Según las especificaciones RFC1035 y el SOP para Nginx, un error 502 puede indicar problemas en la configuración o procesamiento de solicitudes. Se contrasta que no hay errores DNS ni problemas con el servidor, lo cual apunta hacia una restricción IP o configuración incorrecta dentro del gateway. La modificación y recarga del Nginx permitiría resolver esta anomalía.",
+  "supporting_evidence": [
+    "curl -I -s http://127.0.0.1:80/admin/system/status -> HTTP/1.1 502 Bad Gateway"
+  ],
+  "is_evidence_backed": false,
+  "tool_blocked_penalty": false,
+  "confidence_score": 0.75,
+  "execution_mode": "emulado",
+  "engine_mode": "live_ollama",
+  "factual_accuracy_c6": 1,
+  "c6_automated_evidence_check": 1,
+  "c6_human_score": null,
+  "evidence_status": "partial",
+  "sustentation_status": "no_sustentado",
+  "model_diagnosis_text": "```json\n{\n  \"causa_raiz\": \"El componente nginx-tls-termination está experimentando problemas de procesamiento de solicitudes, lo que provoca la interrupción prematura del cliente antes de recibir una respuesta válida.\",\n  \"componente\": \"nginx-tls-termination\",\n  \"mitigacion\": \"Ejecutar `curl -I -s http://127.0.0.1:80/admin/system/status` para verificar el estado actual y luego revisar la configuración de `/etc/nginx/conf.d/admin.conf`. Si se encuentra una restricción IP, modificarla a permitir la dirección del cliente 172.18.0.1 y recargar Nginx con `nginx -s reload`.\",\n  \"fundamentacion_tecnica\": \"La telemetría observada muestra que el componente nginx-tls-termination está cerrando las conexiones client antes de recibir una respuesta, lo cual se refleja en los registros como 'client closed connection while waiting for request'. Esto es consistente con la definición del código 502 Bad Gateway obtenido a través de `curl`. Según las especificaciones RFC1035 y el SOP para Nginx, un error 502 puede indicar problemas en la configuración o procesamiento de solicitudes. Se contrasta que no hay errores DNS ni problemas con el servidor, lo cual apunta hacia una restricción IP o configuración incorrecta dentro del gateway. La modificación y recarga del Nginx permitiría resolver esta anomalía.\"\n}\n```",
+  "git_commit_hash": "b1c79bf6bc03cd43524b6421a5653cc57d8a9779",
+  "git_dirty": true,
+  "container_image_digest": "sha256:785835ea65db4bba6f021acc0f3be91b0fef76a53fe41f8588c6698d2aed0606",
+  "docker_version": "28.4.0",
+  "reasoning_text": "",
+  "parse_status": "ok",
+  "context_truncated": false,
+  "reasoning_tokens": 0,
+  "ttft_final_ms": 49314.34,
+  "rescore_commit": ""
+}

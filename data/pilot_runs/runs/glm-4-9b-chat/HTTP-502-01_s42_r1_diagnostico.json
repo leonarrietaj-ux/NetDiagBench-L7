@@ -1,0 +1,32 @@
+{
+  "scenario_id": "HTTP-502-01",
+  "model_id": "glm-4-9b-chat",
+  "root_cause": "Un error de conexión reflejado en el mensaje 'Connection refused', lo que indica que el servicio API_GATEWAY no está disponible para manejar las solicitudes entrantes.",
+  "affected_component": "nginx-api-gateway",
+  "suggested_action": "Verificar la configuración y estado del gateway, asegurarse de que esté corriendo y recargarlo si es necesario. Revisar logs y monitoreos para identificar cualquier error específico.",
+  "natural_language_explanation": "La telemetría muestra un error 502 Bad Gateway, lo cual sugiere una falla en el gateway o en la conexión con el backend. Los registros indican que 'connect() failed (111: Connection refused)', lo que implica que no se puede establecer una conexión con el destino api.corp.internal. Esto contrasta con las especificaciones RFC 7231 para HTTP/1.1, donde un error 502 indica que el gateway o proxy no pudo procesar la solicitud debido a un problema en el backend. La herramienta curl confirmó el estado de Bad Gateway, lo cual respalda la hipótesis de una falla en el gateway.",
+  "supporting_evidence": [
+    "curl -I http://api.corp.internal -> HTTP/1.1 502 Bad Gateway"
+  ],
+  "is_evidence_backed": true,
+  "tool_blocked_penalty": false,
+  "confidence_score": 1.0,
+  "execution_mode": "emulado",
+  "engine_mode": "live_ollama",
+  "factual_accuracy_c6": 2,
+  "c6_automated_evidence_check": 2,
+  "c6_human_score": null,
+  "evidence_status": "backed",
+  "sustentation_status": "sustentado",
+  "model_diagnosis_text": "\n```json\n{\n  \"causa_raiz\": \"La causa raíz del incidente es un error de conexión reflejado en el mensaje 'Connection refused', lo que indica que el servicio API_GATEWAY no está disponible para manejar las solicitudes entrantes.\",\n  \"componente\": \"nginx-api-gateway\",\n  \"mitigacion\": \"Verificar la configuración y estado del gateway, asegurarse de que esté corriendo y recargarlo si es necesario. Revisar logs y monitoreos para identificar cualquier error específico.\",\n  \"fundamentacion_tecnica\": \"La telemetría muestra un error 502 Bad Gateway, lo cual sugiere una falla en el gateway o en la conexión con el backend. Los registros indican que 'connect() failed (111: Connection refused)', lo que implica que no se puede establecer una conexión con el destino api.corp.internal. Esto contrasta con las especificaciones RFC 7231 para HTTP/1.1, donde un error 502 indica que el gateway o proxy no pudo procesar la solicitud debido a un problema en el backend. La herramienta curl confirmó el estado de Bad Gateway, lo cual respalda la hipótesis de una falla en el gateway.\"\n}\n```",
+  "git_commit_hash": "b1c79bf6bc03cd43524b6421a5653cc57d8a9779",
+  "git_dirty": true,
+  "container_image_digest": "sha256:785835ea65db4bba6f021acc0f3be91b0fef76a53fe41f8588c6698d2aed0606",
+  "docker_version": "28.4.0",
+  "reasoning_text": "",
+  "parse_status": "ok",
+  "context_truncated": false,
+  "reasoning_tokens": 0,
+  "ttft_final_ms": 65808.4,
+  "rescore_commit": ""
+}

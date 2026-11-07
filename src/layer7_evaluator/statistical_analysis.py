@@ -3,7 +3,7 @@ NetDiagBench-L7: Layer 7 - Statistical Correlation & Significance Analysis
 Implementa el analisis correlacional requerido por la Tarea 4.1.2 y el OE4:
   - Correlacion de Spearman (rho) y Pearson (r) entre parametros del modelo
     y metricas de rendimiento (latencia, tokens/s, energia).
-  - Intervalos de confianza al 95% via bootstrap (BCa).
+  - Intervalos de confianza al 95% via bootstrap percentil por conglomerados.
   - Prueba de Kruskal-Wallis (no parametrica) para diferencias significativas
     entre modelos en metricas continuas.
   - Descriptivos consolidados (media, sigma, CV, p50, p95) por modelo.
@@ -464,7 +464,7 @@ def compute_classification_metrics(
             val = str(row["fault_class_predicted"]).strip()
             if val and val.upper() != "NONE":
                 return val
-        pred_txt = str(row.get("root_cause") or row.get("model_diagnosis_text") or row.get("response") or "")
+        pred_txt = str(row.get("root_cause_predicted") or row.get("model_diagnosis_text") or row.get("response") or row.get("root_cause") or "")
         pred_cls, _, _ = parse_fault_class_predicted(pred_txt, concepts_catalog)
         return pred_cls
 
@@ -523,6 +523,7 @@ def compute_classification_metrics(
         "confusion_matrix": cm,
         "labels": labels,
         "per_class": per_class,
+        "support_total": len(rows),
     }
 
 

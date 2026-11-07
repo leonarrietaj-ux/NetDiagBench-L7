@@ -519,7 +519,7 @@ def _build_sheet_kruskal(ws, corr: dict[str, Any]):
 
 def _build_sheet_bootstrap(ws, corr: dict[str, Any]):
     """Intervalos de confianza bootstrap al 95% por modelo y métrica."""
-    ws["A1"] = "Intervalos de Confianza Bootstrap al 95% (1.000 Remuestreos BCa)"
+    ws["A1"] = "Intervalos de Confianza Bootstrap al 95% (1.000 Remuestreos Percentil por Conglomerados)"
     ws["A1"].font = TITLE_FONT
 
     headers = ["Modelo SLM", "Métrica Continua", "IC 95% Inferior", "IC 95% Superior", "Amplitud del IC"]

@@ -224,14 +224,16 @@ class TestFactualAccuracyC6:
         req_ev = ["dig @127.0.0.1 app.internal -> status: NXDOMAIN"]
         root_cause = "Registro DNS inexistente en la zona (NXDOMAIN / RCODE 3)"
 
-        c6, is_backed = DiagnosticOrchestratorAgent._evaluate_factual_accuracy_c6(
+        c6_auto, is_backed, ev_status, sust_status = DiagnosticOrchestratorAgent._evaluate_factual_accuracy_c6(
             evidence_list=evidence,
             req_ev=req_ev,
             root_cause=root_cause,
             tool_blocked_penalty=False
         )
-        assert c6 == 2
+        assert c6_auto == 2
         assert is_backed is True  # S = 1
+        assert ev_status == "backed"
+        assert sust_status == "sustentado"
 
     def test_c6_partial_evidence_not_fully_backed(self):
         # Caso parcial: herramienta ejecutada pero evidencia incompleta respecto al requerimiento
@@ -239,14 +241,16 @@ class TestFactualAccuracyC6:
         req_ev = ["curl -I -s http://127.0.0.1:80/api/v1/orders -> HTTP/1.1 503 Service Unavailable"]
         root_cause = "Degradación en servicio HTTP"
 
-        c6, is_backed = DiagnosticOrchestratorAgent._evaluate_factual_accuracy_c6(
+        c6_auto, is_backed, ev_status, sust_status = DiagnosticOrchestratorAgent._evaluate_factual_accuracy_c6(
             evidence_list=evidence,
             req_ev=req_ev,
             root_cause=root_cause,
             tool_blocked_penalty=False
         )
-        assert c6 == 1
+        assert c6_auto == 1
         assert is_backed is False  # S = 0 cuando C6 == 1
+        assert ev_status == "partial"
+        assert sust_status == "no_sustentado"
 
     def test_c6_protocol_contradiction_penalized(self):
         # Caso contradicción: salida muestra NXDOMAIN (RCODE 3), pero diagnóstico concluye SERVFAIL (RCODE 2)
@@ -254,25 +258,29 @@ class TestFactualAccuracyC6:
         req_ev = ["dig @127.0.0.1 app.internal -> status: NXDOMAIN"]
         root_cause = "Fallo de resolución SERVFAIL debido a servidor autoritativo caído"
 
-        c6, is_backed = DiagnosticOrchestratorAgent._evaluate_factual_accuracy_c6(
+        c6_auto, is_backed, ev_status, sust_status = DiagnosticOrchestratorAgent._evaluate_factual_accuracy_c6(
             evidence_list=evidence,
             req_ev=req_ev,
             root_cause=root_cause,
             tool_blocked_penalty=False
         )
-        assert c6 == 0
+        assert c6_auto == 0
         assert is_backed is False  # S = 0 por contradicción factual de protocolo
+        assert ev_status == "contradictory"
+        assert sust_status == "no_sustentado"
 
     def test_c6_tool_blocked_or_empty(self):
         # Si el comando fue bloqueado o no hay evidencia
-        c6, is_backed = DiagnosticOrchestratorAgent._evaluate_factual_accuracy_c6(
+        c6_auto, is_backed, ev_status, sust_status = DiagnosticOrchestratorAgent._evaluate_factual_accuracy_c6(
             evidence_list=[],
             req_ev=["some requirement"],
             root_cause="Diagnóstico inventado sin herramientas",
             tool_blocked_penalty=False
         )
-        assert c6 == 0
+        assert c6_auto == 0
         assert is_backed is False
+        assert ev_status == "no_evidence"
+        assert sust_status == "no_sustentado"
 
 
 # ── 5. AISLAMIENTO TLS Y HTTP 503 ──────────────────────────────────────────

@@ -992,18 +992,20 @@ def api_emit_tiebreak(sesion_id: Optional[str] = None):
 
             continue
 
-        c1_a = int(r_a["c1"])
+        # Verificar discrepancias en TODOS los criterios normativos (C1-C6 y variable S)
+        has_disc = False
+        for crit in ["c1", "c2", "c3", "c4", "c5", "c6"]:
+            try:
+                if int(r_a[crit]) != int(r_b[crit]):
+                    has_disc = True
+                    break
+            except (ValueError, TypeError, KeyError):
+                pass
 
-        c1_b = int(r_b["c1"])
+        if not has_disc and r_a.get("s", "").strip().lower() != r_b.get("s", "").strip().lower():
+            has_disc = True
 
-        s_a = r_a["s"].strip().lower()
-
-        s_b = r_b["s"].strip().lower()
-
-
-
-        if abs(c1_a - c1_b) >= 1 or s_a != s_b:
-
+        if has_disc:
             disagreements.append(code)
 
 

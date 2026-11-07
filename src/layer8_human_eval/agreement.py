@@ -266,9 +266,10 @@ def calculate_consensus(
 ) -> list[dict[str, Any]]:
     """
     Construye el consenso corrida por corrida entre Evaluador A, B y Dirimente C:
-    - Si A == B: consenso = A
-    - Si A != B (|C1A - C1B| >= 1 o S distinto): el valor de C si existe; si no, queda 'pendiente' (None)
-    - Correcto humano = (C1 consenso == 2)
+    - Evalúa discrepancias en TODOS los criterios (C1 a C6 y variable S).
+    - Si A == B: consenso = valor unánime de A y B.
+    - Si A != B: si C existe, prevalece la calificación dirimente de C para los criterios discrepantes.
+    - Conserva intactos los datos originales de A, B y C con trazabilidad completa del motivo de adjudicación.
     """
     map_a = {r["codigo"]: r for r in resp_a}
     map_b = {r["codigo"]: r for r in resp_b}
@@ -282,58 +283,86 @@ def calculate_consensus(
         b = map_b.get(code, a)
         c = map_c.get(code)
 
-        c1_a, c1_b = a["c1"], b["c1"]
-        s_a, s_b = a["s"], b["s"]
+        discrepancies: list[str] = []
+        for crit in ["c1", "c2", "c3", "c4", "c5", "c6"]:
+            if a.get(crit) != b.get(crit):
+                discrepancies.append(crit)
 
-        desacuerdo_c1 = abs(c1_a - c1_b) >= 1
-        desacuerdo_s = (s_a != s_b)
-        requiere_dirimente = desacuerdo_c1 or desacuerdo_s
+        s_a = str(a.get("s", "")).strip().lower()
+        s_b = str(b.get("s", "")).strip().lower()
+        if s_a != s_b:
+            discrepancies.append("s")
 
-        # Consenso C1
-        if not desacuerdo_c1:
-            c1_consenso = c1_a
-        elif c is not None and "c1" in c:
-            c1_consenso = c["c1"]
-        else:
-            c1_consenso = None
+        requiere_dirimente = len(discrepancies) > 0
 
-        # Consenso S
-        if not desacuerdo_s:
-            s_consenso = s_a
-        elif c is not None and "s" in c:
-            s_consenso = c["s"]
+        # Adjudicación de cada criterio C1..C6
+        c_consensus: dict[str, Any] = {}
+        for crit in ["c1", "c2", "c3", "c4", "c5", "c6"]:
+            if crit not in discrepancies:
+                c_consensus[crit] = a.get(crit)
+            elif c is not None and c.get(crit) is not None:
+                c_consensus[crit] = c.get(crit)
+            else:
+                c_consensus[crit] = None
+
+        # Adjudicación de S
+        if "s" not in discrepancies:
+            s_consenso = a.get("s")
+        elif c is not None and c.get("s") is not None:
+            s_consenso = c.get("s")
         else:
             s_consenso = None
 
-        # Correcto humano: C1 == 2
-        if c1_consenso is None:
+        # Correcto humano: C1 consenso == 2
+        c1_cons = c_consensus["c1"]
+        if c1_cons is None:
             humano_correcto = None
         else:
-            humano_correcto = 1 if c1_consenso == 2 else 0
+            humano_correcto = 1 if c1_cons == 2 else 0
 
-        # Rúbrica promedio entre A y B (el dirimente C dirime C1 y S según protocolo)
-        rubrica_humana = round((a["rubrica"] + b["rubrica"]) / 2.0, 3)
+        # Rúbrica calculada a partir del consenso de C2..C5
+        c2, c3, c4, c5 = c_consensus["c2"], c_consensus["c3"], c_consensus["c4"], c_consensus["c5"]
+        if all(x is not None for x in [c2, c3, c4, c5]):
+            suma_c2_c5 = c2 + c3 + c4 + c5
+            rubrica_humana = round_rubric(suma_c2_c5)
+        else:
+            rubrica_humana = round((a.get("rubrica", 0.0) + b.get("rubrica", 0.0)) / 2.0, 3)
 
-        u_medio = round((a["u"] + b["u"]) / 2.0, 2)
-        c6_medio = round((a["c6"] + b["c6"]) / 2.0, 2)
+        u_medio = round((float(a.get("u", 3)) + float(b.get("u", 3))) / 2.0, 2)
+        c6_val = c_consensus["c6"] if c_consensus["c6"] is not None else round((float(a.get("c6", 0)) + float(b.get("c6", 0))) / 2.0, 2)
+
+        if not requiere_dirimente:
+            motivo_adj = "No requerido: consenso unánime E1-E2"
+        elif c is not None:
+            motivo_adj = f"Discrepancias en [{', '.join(d.upper() for d in discrepancies)}] dirimidas por E3"
+        else:
+            motivo_adj = f"Discrepancias en [{', '.join(d.upper() for d in discrepancies)}] pendientes de dirimente E3"
 
         consensus_list.append({
             "codigo": code,
-            "c1_a": c1_a,
-            "c1_b": c1_b,
-            "c1_c": c["c1"] if c else None,
-            "c1_consenso": c1_consenso,
-            "s_a": s_a,
-            "s_b": s_b,
-            "s_c": c["s"] if c else None,
+            "c1_a": a.get("c1"),
+            "c1_b": b.get("c1"),
+            "c1_c": c.get("c1") if c else None,
+            "c1_consenso": c_consensus["c1"],
+            "c2_consenso": c_consensus["c2"],
+            "c3_consenso": c_consensus["c3"],
+            "c4_consenso": c_consensus["c4"],
+            "c5_consenso": c_consensus["c5"],
+            "c6_consenso": c_consensus["c6"],
+            "s_a": a.get("s"),
+            "s_b": b.get("s"),
+            "s_c": c.get("s") if c else None,
             "s_consenso": s_consenso,
             "desacuerdo": requiere_dirimente,
+            "discrepancias": [d.upper() for d in discrepancies],
             "humano_correcto": humano_correcto,
-            "rubrica_a": a["rubrica"],
-            "rubrica_b": b["rubrica"],
+            "rubrica_a": a.get("rubrica"),
+            "rubrica_b": b.get("rubrica"),
+            "rubrica_c": c.get("rubrica") if c else None,
             "rubrica_humana": rubrica_humana,
             "u_medio": u_medio,
-            "c6_medio": c6_medio,
+            "c6_medio": c6_val,
+            "motivo_adjudicacion": motivo_adj,
             "a": a,
             "b": b,
             "c": c,

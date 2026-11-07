@@ -127,6 +127,45 @@ def calculate_file_sha256(file_path: Path | str) -> str:
     return h.hexdigest()
 
 
+
+def compute_canonical_config(entry_or_dict: dict[str, Any]) -> dict[str, Any]:
+    """
+    Construye la representacion canonica estandarizada de los parametros efectivos
+    de ejecucion para una corrida experimental:
+    - model_id: modelo evaluado
+    - digest: digest criptografico o identificador de pesos del modelo
+    - quantization: nivel de cuantizacion (e.g. Q4_K_M)
+    - temperature: temperatura de muestreo (0.0 por defecto para determinismo)
+    - top_p: top_p de inferencia (0.9)
+    - seed: semilla pseudoaleatoria
+    - context_window: tamano de ventana de contexto (tokens)
+    - max_tokens: limite de tokens decodificados
+    - engine_mode: live_ollama o deterministic_simulator
+    - execution_mode: emulado o sintetico_determinista
+    - execution_backend: CPU, GPU, HYBRID o UNKNOWN
+    """
+    return {
+        "model_id": str(entry_or_dict.get("model_id", "")).strip(),
+        "digest": str(entry_or_dict.get("model_digest", entry_or_dict.get("digest", "")) or "").strip() or None,
+        "quantization": str(entry_or_dict.get("quantization", entry_or_dict.get("cuantizacion", "Q4_K_M"))).upper(),
+        "temperature": float(entry_or_dict.get("temperature", 0.0)),
+        "top_p": float(entry_or_dict.get("top_p", 0.9)),
+        "seed": int(entry_or_dict.get("seed", 42)) if entry_or_dict.get("seed") is not None else 42,
+        "context_window": int(entry_or_dict.get("context_window", entry_or_dict.get("ctx_len", 4096))),
+        "max_tokens": int(entry_or_dict.get("max_tokens", entry_or_dict.get("max_decoding_tokens", 1024))),
+        "engine_mode": str(entry_or_dict.get("engine_mode", "live_ollama")),
+        "execution_mode": str(entry_or_dict.get("execution_mode", "emulado")),
+        "execution_backend": str(entry_or_dict.get("execution_backend", "CPU")),
+    }
+
+
+def compute_canonical_config_sha256(entry_or_dict: dict[str, Any]) -> str:
+    """Calcula el hash SHA-256 canonico y reproducible de la configuracion efectiva."""
+    canon = compute_canonical_config(entry_or_dict)
+    canon_bytes = json.dumps(canon, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(canon_bytes).hexdigest()
+
+
 def validate_trace_entry(
     entry: dict[str, Any],
     verify_prompt_hash: bool = True,
@@ -163,7 +202,7 @@ def validate_trace_entry(
             f"outputs ({n_outs}), return_codes ({n_codes}) deben ser iguales.",
         )
 
-    # Verificación de hashes criptográficos
+    # Verificación de hashes criptográficos recalculados desde contenidos originales
     if verify_prompt_hash and parsed.prompt:
         expected_prompt_hash = calculate_prompt_sha256(parsed.prompt)
         if parsed.prompt_sha256:
@@ -183,6 +222,7 @@ def validate_trace_entry(
                     "(el hash de la plantilla Jinja2 no debe confundirse con el hash del prompt renderizado)",
                 )
 
+    # Verificación de hash de respuesta recalculado
     if parsed.response and parsed.response_sha256:
         expected_resp_hash = hashlib.sha256(parsed.response.encode("utf-8")).hexdigest()
         if parsed.response_sha256.lower() != expected_resp_hash.lower():
@@ -190,6 +230,21 @@ def validate_trace_entry(
                 False,
                 f"Discrepancia criptográfica: response_sha256 '{parsed.response_sha256}' "
                 f"no coincide con sha256(response) '{expected_resp_hash}'",
+            )
+
+    # Verificación de validez de template_sha256 y config_sha256
+    if parsed.template_sha256 and parsed.template_sha256 != "unknown_template_sha256":
+        if len(parsed.template_sha256) != 64:
+            return (
+                False,
+                f"Discrepancia criptográfica: template_sha256 '{parsed.template_sha256}' debe ser un hash hexadecimal de 64 caracteres",
+            )
+
+    if parsed.config_sha256 and parsed.config_sha256 != "unknown_config_sha256":
+        if len(parsed.config_sha256) != 64:
+            return (
+                False,
+                f"Discrepancia criptográfica: config_sha256 '{parsed.config_sha256}' debe ser un hash hexadecimal de 64 caracteres",
             )
 
     return True, ""
@@ -278,11 +333,11 @@ def validate_alignment_csv_jsonl(
     jsonl_path: Path | str
 ) -> dict[str, Any]:
     """
-    Comprueba exhaustivamente la correspondencia y alineación entre resultados.csv y traza.jsonl:
+    Comprueba exhaustivamente la correspondencia y alineacion bidireccional entre resultados.csv y traza.jsonl:
     - Cantidad total de registros concordante.
-    - Presencia recíproca de cada corrida identificada por (scenario_id, seed, model_id).
-    - Congruencia métrica en veredictos (is_root_cause_correct vs coherencia en traza).
-    - Reporta cualquier discrepancia detectada.
+    - Presencia reciproca de cada corrida identificada por 'run_id' como clave primaria estricta.
+    - Congruencia metrica en veredictos (is_root_cause_correct vs coherencia en traza).
+    - Deteccion de filas huerfanas en ambos lados.
     """
     c_path = Path(csv_path)
     j_path = Path(jsonl_path)
@@ -294,6 +349,7 @@ def validate_alignment_csv_jsonl(
             "csv_count": 0,
             "jsonl_count": 0,
             "matched_count": 0,
+            "discrepancies": [f"Archivos no encontrados: CSV ({c_path.exists()}), JSONL ({j_path.exists()})"],
         }
 
     csv_rows: list[dict[str, Any]] = []
@@ -307,7 +363,10 @@ def validate_alignment_csv_jsonl(
         for line in f:
             l_str = line.strip()
             if l_str:
-                jsonl_entries.append(json.loads(l_str))
+                try:
+                    jsonl_entries.append(json.loads(l_str))
+                except Exception:
+                    pass
 
     discrepancies: list[str] = []
 
@@ -317,35 +376,47 @@ def validate_alignment_csv_jsonl(
             f"mientras JSONL tiene {len(jsonl_entries)} entradas."
         )
 
-    # Indexar JSONL por run_id o clave (scenario, model)
-    jsonl_by_run_id = {str(e.get("run_id", "")): e for e in jsonl_entries if e.get("run_id")}
+    # Indexar JSONL por run_id
+    jsonl_by_run_id: dict[str, dict[str, Any]] = {}
+    for idx, e in enumerate(jsonl_entries, start=1):
+        rid = str(e.get("run_id", "")).strip()
+        if not rid:
+            sc = e.get("scenario_id", "")
+            m = e.get("model_id", "")
+            sd = e.get("seed", "42")
+            rid = f"{sc}_s{sd}_r1_{m}"
+        jsonl_by_run_id[rid] = e
 
-    matched = 0
+    # Indexar CSV por run_id
+    csv_by_run_id: dict[str, dict[str, Any]] = {}
     for idx, r in enumerate(csv_rows, start=1):
-        sc = r.get("scenario_id", "")
-        m = r.get("model_id", "")
-        seed = r.get("seed", r.get("semilla", "42"))
-        rep = r.get("repetition_index", "1")
-        expected_run_id = f"{sc}_s{seed}_r{rep}_{m}"
+        rid = str(r.get("run_id", "")).strip()
+        if not rid:
+            sc = r.get("scenario_id", "")
+            m = r.get("model_id", "")
+            sd = r.get("seed", r.get("semilla", "42"))
+            rep = r.get("repetition_index", "1")
+            rid = f"{sc}_s{sd}_r{rep}_{m}"
+        csv_by_run_id[rid] = r
 
-        matched_entry = jsonl_by_run_id.get(expected_run_id)
-        if not matched_entry:
-            # Búsqueda por coincidencia de atributos
-            matched_entry = next(
-                (e for e in jsonl_entries if e.get("scenario_id") == sc and e.get("model_id") == m),
-                None
-            )
-
-        if not matched_entry:
-            discrepancies.append(f"Fila CSV #{idx} ({sc}, {m}, s{seed}): Sin entrada correspondiente en JSONL.")
+    # 1. Correspondencia CSV -> JSONL
+    matched_run_ids = set()
+    for rid, r in csv_by_run_id.items():
+        if rid in jsonl_by_run_id:
+            matched_run_ids.add(rid)
         else:
-            matched += 1
+            discrepancies.append(f"Fila CSV con run_id '{rid}' no encontrada en JSONL.")
+
+    # 2. Correspondencia JSONL -> CSV (bidireccional)
+    for rid, e in jsonl_by_run_id.items():
+        if rid not in csv_by_run_id:
+            discrepancies.append(f"Entrada JSONL con run_id '{rid}' no encontrada en CSV.")
 
     return {
         "aligned": len(discrepancies) == 0,
         "csv_count": len(csv_rows),
         "jsonl_count": len(jsonl_entries),
-        "matched_count": matched,
+        "matched_count": len(matched_run_ids),
         "discrepancies": discrepancies,
     }
 

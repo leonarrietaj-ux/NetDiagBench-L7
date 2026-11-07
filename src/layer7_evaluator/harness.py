@@ -308,12 +308,16 @@ class BenchmarkEvaluatorHarness:
         exec_mode: str = "sintetico_determinista",
     ) -> tuple[TrazaOrquestacionContract, DiagnosticoFinalContract, RespuestaInferenciaContract]:
         """Ejecuta Capa 4 (Inferencia Local Ollama) y Capa 5 (Orquestación ReAct/CoT)."""
+        max_tok = 1024
+        if hasattr(self.config, "benchmark") and hasattr(self.config.benchmark, "max_decoding_tokens"):
+            max_tok = self.config.benchmark.max_decoding_tokens
         return self.orchestrator.run_diagnosis(
             scenario=sc,
             ventana=ventana,
             contexto_rag=contexto_rag,
             model_id=model_id,
             seed=seed,
+            max_tokens=max_tok,
             cancel_check=cancel_check,
             execution_mode=exec_mode
         )
@@ -520,9 +524,13 @@ class BenchmarkEvaluatorHarness:
             root_cause=str(getattr(diag, "root_cause", "")),
             git_commit_hash=git_hash,
             git_dirty=git_dirty,
-            # Engine mode y exactitud factual C6
+            # Engine mode y exactitud factual C6 separada
             engine_mode=safe_engine_mode,
             factual_accuracy_c6=safe_c6,
+            c6_automated_evidence_check=safe_c6,
+            c6_human_score=None,
+            evidence_status=str(getattr(diag, "evidence_status", "backed" if is_ev_backed else "unbacked")),
+            sustentation_status=str(getattr(diag, "sustentation_status", "sustentado" if is_ev_backed else "no_sustentado")),
             # Unidades normalizadas
             ttft_s=round(ttft_ms / 1000.0, 4),
             tokens_per_kwh=round(gen_tokens / energy_kwh, 2) if energy_kwh > 0 else 0.0,
@@ -642,12 +650,22 @@ class BenchmarkEvaluatorHarness:
         else:
             template_sha256 = "unknown_template_sha256"
 
-        config_file = PROJECT_ROOT / "configs" / "benchmark_config.yaml"
-        if config_file.exists():
-            with open(config_file, "rb") as cf:
-                config_sha256 = hashlib.sha256(cf.read()).hexdigest()
-        else:
-            config_sha256 = "unknown_config_sha256"
+        model_def = next((m for m in self.config.get_all_models() if m.id == model_id), None)
+        from src.core.trace_validator import compute_canonical_config_sha256
+        canon_cfg = {
+            "model_id": model_id,
+            "seed": seed,
+            "engine_mode": getattr(res_contract, "engine_mode", "live_ollama"),
+            "execution_mode": exec_mode or getattr(res_contract, "execution_mode", "emulado"),
+            "execution_backend": getattr(res_contract, "inference_backend", "CPU"),
+            "temperature": 0.0,
+            "top_p": 0.9,
+            "max_tokens": 1024,
+            "context_window": 4096,
+            "quantization": getattr(model_def, "quantization", "Q4_K_M") if model_def else "Q4_K_M",
+            "digest": getattr(model_def, "digest", None) if model_def else None,
+        }
+        config_sha256 = compute_canonical_config_sha256(canon_cfg)
 
         steps = getattr(traza, "steps", getattr(traza, "pasos", [])) or []
         tools_called = [str(getattr(s, "tool_name", "")) for s in steps]

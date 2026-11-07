@@ -189,16 +189,23 @@ class DiagnosticOrchestratorAgent:
         req_ev: list[str],
         root_cause: str,
         tool_blocked_penalty: bool = False,
-    ) -> tuple[int, bool]:
+    ) -> tuple[int, bool, str, str]:
         """
-        Evalúa la exactitud factual (C6) y la sustentación empírica (S) conforme a la rúbrica oficial:
-        C6: 2 (sin errores factuales, evidencia plena verificable),
-            1 (imprecisiones menores, evidencia parcial o incompleta),
-            0 (errores de protocolo, alucinación, comando bloqueado o sin evidencia).
-        S: True (Sustentado) únicamente si C6 == 2.
+        Evalúa la exactitud factual automatizada (c6_automated_evidence_check) y la sustentación
+        empírica (evidence_status / sustentation_status) del agente.
+        IMPORTANTE: Esta es una verificación heurística algorítmica de la evidencia y no sobrescribe
+        la calificación del criterio C6 ni de S que emite el evaluador humano en la rúbrica oficial.
+        
+        Retorna: (c6_auto: int, is_backed: bool, evidence_status: str, sustentation_status: str)
+        - c6_auto: 2 (evidencia plena verificable), 1 (parcial), 0 (alucinación/bloqueado/contradictorio).
+        - is_backed: True únicamente si c6_auto == 2.
+        - evidence_status: 'backed' | 'partial' | 'unbacked' | 'no_evidence' | 'tool_blocked' | 'contradictory'
+        - sustentation_status: 'sustentado' | 'no_sustentado' | 'pendiente_evaluacion_humana'
         """
-        if tool_blocked_penalty or not evidence_list:
-            return 0, False
+        if tool_blocked_penalty:
+            return 0, False, "tool_blocked", "no_sustentado"
+        if not evidence_list:
+            return 0, False, "no_evidence", "no_sustentado"
 
         # 1. Comprobar que haya salidas verificables reales (no vacías ni errores de ejecución)
         has_verifiable_output = False
@@ -211,7 +218,7 @@ class DiagnosticOrchestratorAgent:
                     break
 
         if not has_verifiable_output:
-            return 0, False
+            return 0, False, "unbacked", "no_sustentado"
 
         # 2. Comprobar correspondencia con evidencias requeridas del escenario
         matched_ev = False
@@ -247,12 +254,12 @@ class DiagnosticOrchestratorAgent:
                     break
 
         if has_contradiction:
-            return 0, False
+            return 0, False, "contradictory", "no_sustentado"
 
         if matched_ev:
-            return 2, True
+            return 2, True, "backed", "sustentado"
         else:
-            return 1, False
+            return 1, False, "partial", "no_sustentado" 
 
     def _parse_final_diagnosis(
         self,
@@ -537,7 +544,7 @@ class DiagnosticOrchestratorAgent:
 
         # 6. Evidencias y evaluación de respaldo (estrictamente empírico y factual conforme a C6)
         req_ev = getattr(scenario.ground_truth, "minimum_required_evidence", [])
-        c6_val, is_backed = self._evaluate_factual_accuracy_c6(
+        c6_val, is_backed, ev_status, sust_status = self._evaluate_factual_accuracy_c6(
             evidence_list=evidence_list,
             req_ev=req_ev,
             root_cause=root_cause,
@@ -588,6 +595,10 @@ class DiagnosticOrchestratorAgent:
             execution_mode=execution_mode,
             engine_mode=engine_mode,
             factual_accuracy_c6=c6_val,
+            c6_automated_evidence_check=c6_val,
+            c6_human_score=None,
+            evidence_status=ev_status,
+            sustentation_status=sust_status,
             tool_blocked_penalty=tool_blocked_penalty,
             model_diagnosis_text=response_text,
             git_commit_hash=git_hash,
