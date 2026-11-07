@@ -111,6 +111,6 @@ tests/test_promotion_pipeline.py .....                                   [100%]
 Conforme a la regla mandatoria número 8 y la Sección 10 de las instrucciones rectoras:
 
 > **LAS 162 CORRIDAS EXPERIMENTALES DEFINITIVAS NO HAN SIDO EJECUTADAS.**  
-> El sistema se encuentra en estado de espera activa, con los contenedores Docker listos, el servidor Ollama con los 3 modelos cargados, el harness configurado en modo staging y el pipeline de promoción validado.
+> El sistema se encuentra en estado de espera activa, con los contenedores Docker listos, el servidor Ollama con los 3 modelos canónicos verificados físicamente (incluyendo Qwen3-8B digest `500a1f067a9f...`, GLM-4-9B-Chat y Phi-4-mini-instruct), el harness configurado en modo staging y el pipeline de promoción validado.
 
 Quedamos a la espera de la instrucción explícita del usuario para dar inicio a la **PARTE 3/4**.

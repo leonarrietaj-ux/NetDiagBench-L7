@@ -42,11 +42,11 @@ Esta auditoría técnica documenta el cierre correctivo integral previo al inici
 - **Procesador (CPU):** AMD Ryzen 3 7320U with Radeon Graphics (4 núcleos físicos, 8 hilos, arquitectura x86_64).
 - **Memoria RAM del Sistema:** 13.83 GB utilizables (16.00 GB físicos instalados).
 - **Controlador Gráfico (GPU):** AMD Radeon 610M (GPU Integrada / iGPU, memoria compartida dinámica, sin VRAM dedicada GDDR).
-- **Motor de Inferencia:** Ollama versión 0.6.1 corriendo localmente en `http://127.0.0.1:11434`.
+- **Motor de Inferencia:** Ollama versión 0.34.2 corriendo localmente en `http://127.0.0.1:11434`.
 - **Modelos Oficiales Desplegados en Ollama:**
-  - `qwen3-8b` (`qwen2.5:7b-instruct-q4_K_M`, digest `86603e336824`)
-  - `glm-4-9b-chat` (`glm4:9b-chat-q4_K_M`, digest `9a58cf27adab`)
-  - `phi-4-mini-instruct` (`phi4-mini:3.8b-instruct-q4_K_M`, digest `e92701e69925`)
+  - `qwen3-8b` (`qwen3:8b` / `qwen3:8b-q4_K_M`, arquitectura `qwen3`, 8.2B parámetros, digest `500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41`)
+  - `glm-4-9b-chat` (`glm4:9b-chat-q4_K_M`, digest `5b699761eca535dc2287be177b960b73b22cfdc8dc80bdfc2826a5ca85ab067f`)
+  - `phi-4-mini-instruct` (`phi4-mini:instruct-q4_K_M`, digest `78fad5d182a7c330f6eb942f70356c9d5ad45a9dc59245a498b98eb6c761e389`)
 - **Infraestructura de Contenedores Docker Activa:**
   - `netdiag-dns-bind9` (Puerto 5353/UDP, escenario `DNS-SRV-01`)
   - `netdiag-http-502` (Puerto 8080/TCP, escenario `HTTP-502-01`)
