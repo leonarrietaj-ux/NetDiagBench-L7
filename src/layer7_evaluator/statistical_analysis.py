@@ -125,11 +125,13 @@ def descriptive_stats(values: list[float]) -> dict[str, float]:
     Calcula estadisticos descriptivos: media, sigma, CV, min, max, p50, p95.
     Retorna un diccionario con claves legibles.
     """
-    if not values:
+    valid = [float(v) for v in (values or []) if v is not None and not (isinstance(v, float) and math.isnan(v))]
+    if not valid:
         return {
             "mean": 0.0, "std": 0.0, "cv": 0.0,
             "min": 0.0, "max": 0.0, "p50": 0.0, "p95": 0.0, "n": 0,
         }
+    values = valid
     n = len(values)
     mean = statistics.mean(values)
     std = statistics.stdev(values) if n > 1 else 0.0
@@ -362,7 +364,8 @@ def load_benchmark_csv(
                 "peak_vram_gb", "energy_kwh", "co2_emissions_kg", "rubric_score",
             ]:
                 if key in row:
-                    row[key] = float(row[key])
+                    val = str(row[key]).strip()
+                    row[key] = float(val) if val and val.lower() not in ("none", "null", "nan") else None
             for key in ["is_root_cause_correct", "is_component_correct", "evidence_backed"]:
                 if key in row:
                     row[key] = row[key].strip().lower() in ("true", "1", "yes")
@@ -614,7 +617,10 @@ def run_correlation_analysis(
     for mid in model_ids:
         descriptives[mid] = {}
         for mk in metrics_keys:
-            vals = [r[mk] for r in by_model[mid]]
+            vals = [r.get(mk) for r in by_model[mid]]
+            if mk == "peak_vram_gb" and all(v is None for v in vals):
+                decl = by_model[mid][0].get("vram_declared_gb") or MODEL_QUANT_SIZES_GB.get(mid) or 0.0
+                vals = [float(decl)] * len(vals)
             descriptives[mid][mk] = descriptive_stats(vals)
 
     # ÔöÇÔöÇ 2. Correlacion: parametros del modelo vs metricas ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
@@ -629,7 +635,10 @@ def run_correlation_analysis(
         params = get_model_parameter_count(mid)
         param_vector.append(params)
         for mk in metrics_keys:
-            metric_vectors[mk].append(r[mk])
+            val_k = r.get(mk)
+            if val_k is None and mk == "peak_vram_gb":
+                val_k = r.get("vram_declared_gb") or MODEL_QUANT_SIZES_GB.get(mid) or 0.0
+            metric_vectors[mk].append(float(val_k) if val_k is not None else 0.0)
         accuracy_vector.append(1.0 if r["is_root_cause_correct"] else 0.0)
 
     correlations: dict[str, dict[str, Any]] = {}
@@ -919,7 +928,7 @@ MODEL_PROFILES: dict[str, dict[str, str]] = {
         "badge_color": "#003366",
         "description": (
             "Especializacion robusta en seguimiento de esquemas estructurados de herramientas y contexto "
-            "ultra-largo. Lidera con 88.9% de precision diagnostica, 4.41/5.0 en rubrica y score de compromiso multicriterio de 0.860."
+            "ultra-largo. Registra 74.1% de exactitud diagnostica completa (40/54), 61.1% estricta (33/54), 4.13/5.0 en rubrica humana historica y puntaje compuesto provisional de 0.7323 (ELEGIBLE)."
         ),
     },
     "qwen3-8b": {
@@ -928,8 +937,8 @@ MODEL_PROFILES: dict[str, dict[str, str]] = {
         "badge_color": "#ad3333",
         "description": (
             "Equilibrio optimo entre capacidad de razonamiento nativo (<thought>), profundidad analitica "
-            "y fidelidad en aislamiento de componentes (74.1%). Mayor calidad explicativa (4.48/5.0). "
-            "Opera con margen holgado en GPUs de 8 GB VRAM (5.5 GB) y score de 0.850."
+            "y fidelidad en aislamiento de componentes (74.1%). calidad explicativa (4.07/5.0). Registra 87.0% de exactitud diagnostica completa (47/54) y puntaje compuesto provisional de 0.7217 (ELEGIBLE). "
+            "Opera con margen holgado en GPUs de 8 GB VRAM (5.5 GB)."
         ),
     },
     "phi-4-mini-instruct": {
@@ -938,7 +947,7 @@ MODEL_PROFILES: dict[str, dict[str, str]] = {
         "badge_color": "#475569",
         "description": (
             "Maxima eficiencia computacional y minima huella de VRAM (2.8 GB, TTFT de 82.2 ms, 4.5 tok/s, 0.328 kWh). "
-            "Exactitud del 63.0% (sub-umbral autonomo del 70.0%), orientada a triaje preliminar de alta velocidad en estaciones de borde."
+            "Exactitud del 64.8% completa (35/54, sub-umbral autonomo del 70.0%) y puntaje compuesto provisional de 0.8012 (NO ELEGIBLE por umbral autonomo)."
         ),
     },
     "deepseek-r1-7b": {
