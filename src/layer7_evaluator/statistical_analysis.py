@@ -1443,7 +1443,7 @@ def compute_paired_friedman_and_wilcoxon(
         sc_id = str(r["scenario_id"])
         m_id = str(r["model_id"])
         if metric == "accuracy":
-            val = 1.0 if r.get("is_root_cause_correct") else 0.0
+            val = 1.0 if (str(r.get("is_root_cause_correct", "")).strip().lower() in ("true", "1", "yes") or r.get("is_root_cause_correct") is True) else 0.0
         elif metric == "rubric":
             val = float(r.get("rubric_score") or 0.0)
         elif metric == "speed":
@@ -1451,7 +1451,7 @@ def compute_paired_friedman_and_wilcoxon(
         elif metric == "latency":
             val = float(r.get("total_time_ms") or 0.0)
         else:
-            val = 1.0 if r.get("is_root_cause_correct") else 0.0
+            val = 1.0 if (str(r.get("is_root_cause_correct", "")).strip().lower() in ("true", "1", "yes") or r.get("is_root_cause_correct") is True) else 0.0
         scenario_model_values.setdefault(sc_id, {}).setdefault(m_id, []).append(val)
 
     # Identificar bloques de escenarios completos (donde los 3 modelos tienen evaluaciones)
