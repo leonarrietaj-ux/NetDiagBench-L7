@@ -12,6 +12,13 @@ y la gestión de estados normativos de evaluación:
 import math
 from typing import Any
 
+# Valores oficiales de VRAM declarada / estimada (configs/models.yaml)
+OFFICIAL_DECLARED_VRAM_GB: dict[str, float] = {
+    "glm-4-9b-chat": 5.9,
+    "qwen3-8b": 5.5,
+    "phi-4-mini-instruct": 2.8,
+}
+
 # Umbral normativo de viabilidad técnica (70.0%)
 ACCURACY_THRESHOLD_PCT: float = 70.0
 
@@ -77,12 +84,13 @@ def calculate_model_composite_scores(
     min_vram_measured = min(valid_vrams_measured) if valid_vrams_measured else 1.0
 
     # 3. Normalizador de VRAM estimada (provisional)
-    valid_vrams_estimated = [
-        float(m.get("vram_estimated_gb") or m.get("vram_declared_gb") or m.get("vram_gb") or 0.0)
-        for m in models_summary.values()
-        if (m.get("vram_estimated_gb") or m.get("vram_declared_gb") or m.get("vram_gb")) is not None
-        and float(m.get("vram_estimated_gb") or m.get("vram_declared_gb") or m.get("vram_gb") or 0.0) > 0.0
-    ]
+    valid_vrams_estimated = []
+    for mid, m in models_summary.items():
+        v = m.get("vram_estimated_gb")
+        if v is None or (isinstance(v, float) and math.isnan(v)) or float(v or 0.0) <= 0.0:
+            v = m.get("vram_declared_gb") or OFFICIAL_DECLARED_VRAM_GB.get(mid)
+        if v is not None and not (isinstance(v, float) and math.isnan(v)) and float(v) > 0.0:
+            valid_vrams_estimated.append(float(v))
     min_vram_estimated = min(valid_vrams_estimated) if valid_vrams_estimated else 1.0
 
     results: dict[str, dict[str, Any]] = {}
@@ -92,8 +100,17 @@ def calculate_model_composite_scores(
         rub_raw = m.get("rubric", m.get("rub", m.get("rubric_score")))
         spd_raw = m.get("tokens_per_sec", m.get("tok_s"))
         vrm_peak_raw = m.get("vram_peak_gb", m.get("vram_gb", m.get("vram")))
-        vrm_est_raw = m.get("vram_estimated_gb", m.get("vram_declared_gb", m.get("vram_gb", m.get("vram"))))
         vrm_valid = bool(m.get("vram_measurement_valid", False))
+
+        # Prioridad de selección VRAM (Auditoría VRAM):
+        # 1. Estimación específica del modelo, si dispone de procedencia verificable.
+        # 2. VRAM declarada en configs/models.yaml, mediante approx_vram_gb / OFFICIAL_DECLARED_VRAM_GB.
+        # 3. Si ninguno está disponible, registrar NA.
+        vrm_est_raw = m.get("vram_estimated_gb")
+        vram_origin = "estimated"
+        if vrm_est_raw is None or (isinstance(vrm_est_raw, float) and math.isnan(vrm_est_raw)) or float(vrm_est_raw or 0.0) <= 0:
+            vrm_est_raw = m.get("vram_declared_gb") or OFFICIAL_DECLARED_VRAM_GB.get(model_id)
+            vram_origin = "declared" if vrm_est_raw is not None else "NA"
 
         missing_fields = []
         if acc_raw is None or math.isnan(float(acc_raw)):
@@ -190,8 +207,8 @@ def calculate_model_composite_scores(
             estado_vrm = "medida"
             obs_tecnica = ""
         else:
-            # Medición real de VRAM no disponible
-            estado_vrm = "no_disponible"
+            # Medición real de VRAM no disponible (física)
+            estado_vrm = vram_origin if vram_origin in ("declared", "estimated") else "no_disponible"
             if vrm_est_raw is not None and not math.isnan(float(vrm_est_raw)) and float(vrm_est_raw) > 0:
                 vrm_est = float(vrm_est_raw)
                 norm_vrm_est = min(max(min_vram_estimated / max(vrm_est, 0.1), 0.0), 1.0)
@@ -223,6 +240,8 @@ def calculate_model_composite_scores(
             "vram_gb": vrm_val_reported,
             "vram_peak_gb": vrm_val_reported,
             "vram_estimated_gb": float(vrm_est_raw) if (vrm_est_raw is not None and not math.isnan(float(vrm_est_raw))) else None,
+            "vram_status": estado_vrm,
+            "vram_measurement_valid": has_valid_vram,
             "puntaje_precision": p_acc,
             "puntaje_rubrica": p_rub,
             "puntaje_velocidad": p_spd,

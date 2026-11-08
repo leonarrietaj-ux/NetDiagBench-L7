@@ -1,0 +1,32 @@
+{
+  "scenario_id": "TLS-EXP-01",
+  "model_id": "phi-4-mini-instruct",
+  "root_cause": "Respuesta del servidor no se pudo procesar debido a un problema con el gateway de terminación TLS.",
+  "affected_component": "nginx-tls-termination",
+  "suggested_action": "Verificar y ajustar la configuración del servicio Nginx, recargar las configuraciones en ejecución e inspeccionar los registros para más detalles sobre errores.",
+  "natural_language_explanation": "La telemetría indica una tasa de error completa (100.0%) con un tiempo latencia anormalmente alto p95 durante el incidente L7. Los logs muestran que la conexión se cerró mientras esperaba una solicitud del cliente, lo cual es consistente con un '502 Bad Gateway'. Esto sugiere problemas en Nginx al servir como punto de terminación TLS para conexiones entrantes (L4) a aplicaciones backend o servicios web (puede ser L7). Las normas RFC relevantes incluyen [rfc1035] sobre el formato del encabezado DNS, que no se ve directamente afectada aquí. Sin embargo, la configuración Nginx debe cumplir con las especificaciones de manejo correcto de los headers HTTP y TLS para evitar respuestas 4xx como este.",
+  "supporting_evidence": [
+    "curl -k --insecure https://172.18.0.1:443 -> HTTP/1.1 502 Bad Gateway Server: nginx/1.31.8 Date: Sat, 07 Nov 2026 15:55:52 GMT Content-Type: text/html Content-Length: 157 Connection: close <html> <head><title>502 Bad Gateway</title></head> <body> <center><h1>502 Bad Gateway</h1></center> <hr><center>nginx/1.31.8</center> </body> </html>"
+  ],
+  "is_evidence_backed": false,
+  "tool_blocked_penalty": false,
+  "confidence_score": 0.75,
+  "execution_mode": "emulado",
+  "engine_mode": "live_ollama",
+  "factual_accuracy_c6": 1,
+  "c6_automated_evidence_check": 1,
+  "c6_human_score": null,
+  "evidence_status": "partial",
+  "sustentation_status": "no_sustentado",
+  "model_diagnosis_text": "```json\n{\n  \"causa_raiz\": \"Respuesta del servidor no se pudo procesar debido a un problema con el gateway de terminación TLS.\",\n  \"componente\": \"nginx-tls-termination\",\n  \"mitigacion\": \"Verificar y ajustar la configuración del servicio Nginx, recargar las configuraciones en ejecución e inspeccionar los registros para más detalles sobre errores.\",\n  \"fundamentacion_tecnica\": \"La telemetría indica una tasa de error completa (100.0%) con un tiempo latencia anormalmente alto p95 durante el incidente L7. Los logs muestran que la conexión se cerró mientras esperaba una solicitud del cliente, lo cual es consistente con un '502 Bad Gateway'. Esto sugiere problemas en Nginx al servir como punto de terminación TLS para conexiones entrantes (L4) a aplicaciones backend o servicios web (puede ser L7). Las normas RFC relevantes incluyen [rfc1035] sobre el formato del encabezado DNS, que no se ve directamente afectada aquí. Sin embargo, la configuración Nginx debe cumplir con las especificaciones de manejo correcto de los headers HTTP y TLS para evitar respuestas 4xx como este.\"\n}\n```",
+  "git_commit_hash": "952a628e13ba8bbbe60a5c5c65a34d05becb764a",
+  "git_dirty": true,
+  "container_image_digest": "sha256:785835ea65db4bba6f021acc0f3be91b0fef76a53fe41f8588c6698d2aed0606",
+  "docker_version": "28.4.0",
+  "reasoning_text": "",
+  "parse_status": "ok",
+  "context_truncated": false,
+  "reasoning_tokens": 0,
+  "ttft_final_ms": 29279.03,
+  "rescore_commit": ""
+}
