@@ -125,17 +125,25 @@ class SystemConfig:
 
         installed_tags = {m.get("name", "") for m in ollama_models if m.get("name")}
         base_models = self._load_models()
+        base_ids = {bm.id.lower() for bm in base_models}
         dyn_models = self._load_dynamic_models()
         dyn_by_tag = {m.ollama_tag: m for m in dyn_models}
 
         updated_dyn: list[ModelDefinition] = []
         for tag in installed_tags:
+            clean_slug = re.sub(r'[^a-zA-Z0-9_\-]', '-', tag).lower().strip('-')
             is_base = False
             for bm in base_models:
-                if tag == bm.ollama_tag or (
-                    ":" in tag and ":" in bm.ollama_tag
-                    and tag.split(":")[0] == bm.ollama_tag.split(":")[0]
-                    and ("latest" in tag or "latest" in bm.ollama_tag)
+                bm_slug = re.sub(r'[^a-zA-Z0-9_\-]', '-', bm.ollama_tag).lower().strip('-')
+                tag_prefix = tag.split(":")[0].lower() if ":" in tag else tag.lower()
+                bm_prefix = bm.ollama_tag.split(":")[0].lower() if ":" in bm.ollama_tag else bm.ollama_tag.lower()
+                if (
+                    tag.lower() == bm.ollama_tag.lower()
+                    or clean_slug == bm.id.lower()
+                    or clean_slug == bm_slug
+                    or clean_slug in base_ids
+                    or (tag_prefix == bm_prefix and any(k in tag_prefix for k in ("qwen", "glm", "phi")))
+                    or (tag_prefix in bm.id.lower() and any(k in tag_prefix for k in ("qwen", "glm", "phi")))
                 ):
                     is_base = True
                     break
@@ -182,6 +190,8 @@ class SystemConfig:
 
         removed = self._load_removed_model_ids()
         for dm in dyn_models:
+            if dm.id.lower() in base_ids:
+                continue
             if dm.ollama_tag not in installed_tags and dm.id not in {m.id for m in updated_dyn}:
                 if dm.id not in removed and dm.ollama_tag not in removed:
                     updated_dyn.append(dm)
@@ -198,7 +208,8 @@ class SystemConfig:
         try:
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f) or []
-                return [ModelDefinition(**m) for m in data]
+                base_ids = {m.id.lower() for m in self._load_models()}
+                return [ModelDefinition(**m) for m in data if m.get("id", "").lower() not in base_ids]
         except Exception:
             return []
 

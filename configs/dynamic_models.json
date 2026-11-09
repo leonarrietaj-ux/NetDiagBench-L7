@@ -1,16 +1,1 @@
-[
-  {
-    "id": "qwen3-8b",
-    "name": "Qwen3 (qwen3:8b)",
-    "provider": "Ollama Local",
-    "parameters_raw": "8.2B",
-    "license": "Open (Qwen3)",
-    "quantization": "Q4_K_M",
-    "format": "GGUF",
-    "context_window_tokens": 32768,
-    "function_calling_support": "native",
-    "ollama_tag": "qwen3:8b",
-    "approx_vram_gb": 4.5,
-    "reason_for_inclusion": "Modelo qwen3:8b detectado dinámicamente en Ollama local."
-  }
-]
+[]

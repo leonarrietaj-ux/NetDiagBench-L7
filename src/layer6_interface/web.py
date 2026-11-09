@@ -252,13 +252,13 @@ def _render_model_options(models: list[ModelDefinition], selected_id: str | None
 
     """Genera las etiquetas <optgroup> y <option> para el selector de modelos."""
 
-    base_ids = {m.id for m in system_config.models}
+    official_base = system_config._load_models()
 
-    base_models = [m for m in models if m.id in base_ids]
+    base_ids = {m.id for m in official_base}
 
-    dyn_models = [m for m in models if m.id not in base_ids]
+    base_models = official_base
 
-
+    dyn_models = [m for m in models if m.id not in base_ids and m.provider == 'Ollama Local']
 
     lines = []
 
@@ -5083,24 +5083,20 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
 
 
+            const baseIds = ['qwen3-8b', 'glm-4-9b-chat', 'phi-4-mini-instruct'];
+            const seenBase = new Set();
             models.forEach(m => {
-
                 const opt = document.createElement('option');
-
                 opt.value = m.id;
-
                 opt.textContent = `${m.name} (${m.parameters_raw}, ${m.license})`;
-
-                if (m.provider === 'Ollama Local') {
-
+                if (baseIds.includes(m.id) && m.provider !== 'Ollama Local') {
+                    if (!seenBase.has(m.id)) {
+                        seenBase.add(m.id);
+                        baseGroup.appendChild(opt);
+                    }
+                } else if (!baseIds.includes(m.id)) {
                     dynGroup.appendChild(opt);
-
-                } else {
-
-                    baseGroup.appendChild(opt);
-
                 }
-
             });
 
 

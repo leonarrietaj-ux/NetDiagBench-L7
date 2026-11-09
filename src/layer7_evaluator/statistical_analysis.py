@@ -1044,7 +1044,7 @@ def build_comparative_summary(
             "latency_mean_ms": round(statistics.mean(lat_sorted), 1),
             "latency_p50_ms": round(lat_sorted[int(n * 0.50)], 1),
             "latency_p95_ms": round(lat_sorted[min(int(n * 0.95), n - 1)], 1),
-            "vram_gb": vram_peak,
+            "vram_gb": vram_peak if (vram_meas_valid and vram_peak is not None) else vram_decl,
             "vram_peak_gb": vram_peak,
             "vram_declared_gb": vram_decl,
             "vram_estimated_gb": vram_decl,
