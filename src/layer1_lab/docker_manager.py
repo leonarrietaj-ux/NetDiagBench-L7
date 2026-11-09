@@ -39,6 +39,14 @@ EMULATED_SCENARIOS = {
 }
 
 
+def _validate_safe_container_name(name: str) -> str:
+    """Valida que el identificador de contenedor sea alfanumérico seguro para prevenir inyección de argumentos."""
+    cleaned = str(name).strip()
+    if not re.match(r"^[a-zA-Z0-9_\-]+$", cleaned) or len(cleaned) > 64:
+        raise ValueError(f"Identificador de contenedor inválido o no seguro: '{name}'")
+    return cleaned
+
+
 def is_docker_available() -> bool:
     """Verifica si el comando docker está presente y el daemon responde."""
     docker_bin = shutil.which("docker")
@@ -78,6 +86,7 @@ def get_docker_version() -> str:
 
 
 def check_container_active(container_name: str) -> bool:
+    container_name = _validate_safe_container_name(container_name)
     """Comprueba si un contenedor específico está en ejecución (status=running)."""
     if not is_docker_available():
         return False
@@ -130,6 +139,7 @@ def restart_container(container_name: str, wait_seconds: float = 1.0) -> bool:
 
 
 def get_container_image_digest(container_name: str) -> str:
+    container_name = _validate_safe_container_name(container_name)
     """Obtiene el digest SHA256 inmutable de la imagen del contenedor."""
     if not is_docker_available():
         return "desconocido"

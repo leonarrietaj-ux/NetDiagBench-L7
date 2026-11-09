@@ -102,6 +102,13 @@ graph TD
 4. **Autenticidad de la Evaluación Humana:**
    - Las 108 evaluaciones de los expertos A y B son **evaluaciones humanas reales** preservadas en `data/human_eval/v2/`. La anotación `(obs: simulado)` fue un marcador técnico de plantilla por defecto y no denota evaluación ficticia.
 
+5. **Arquitectura de Seguridad y Guardrails Defensivos:**
+   - **Sandbox Read-Only:** El agente ejecuta diagnósticos no invasivos (`dig`, `curl`, `openssl`) sin permisos de escritura ni alteración del entorno de red.
+   - **Protección Anti-SSRF Multicloud:** Bloqueo preventivo de direcciones de metadatos de proveedores cloud (AWS `169.254.169.254`, `fd00:ec2::254`, Alibaba `100.100.100.200`, GCP, Tencent) y Kubernetes CoreDNS.
+   - **Cabeceras HTTP de Seguridad (OWASP):** Dashboard Web protegido con CSP estricto, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` y `Permissions-Policy`.
+   - **Sanitización de Entradas:** Mitigación de inyección de argumentos en subprocesos (regex en etiquetas Ollama, sanitización de contenedores Docker y normalización de `run_id`).
+   - Informe formal de auditoría: [`docs/INFORME_SEGURIDAD.md`](docs/INFORME_SEGURIDAD.md).
+
 ## 3. Estructura de Directorios
 
 ```
@@ -160,6 +167,8 @@ pip install -e . --no-deps
 ### 4.3. Ejecutar Pruebas Automatizadas (160 Pruebas Totales / 158 Unitarias)
 ```bash
 .venv\Scripts\pytest.exe -v tests/
+# Ejecutar suite de pruebas de seguridad y hardening defensivo
+.venv\Scripts\pytest.exe -v tests/test_security_audit.py
 ```
 
 ### 4.4. Comandos de la CLI (`benchapp`)
@@ -224,6 +233,22 @@ http://localhost:8000
 
 ---
 
+### 4.6. Resultados Oficiales de la Campaña de Benchmark (162 Corridas)
+
+Campaña experimental oficial con 18 escenarios x 3 modelos x 3 semillas deterministas (`[42, 1337, 2026]`):
+
+| Modelo | Exactitud Estricta (`root_cause`) | Diagnóstico Completo (`full_text`) | Coincidencia de Clase (`fault_class`) | Rúbrica Humana | VRAM Declarada | Puntaje Compuesto |
+|---|---:|---:|---:|---:|---:|---:|
+| **GLM-4-9B-Chat** | 33 / 54 (61.1%) | 40 / 54 (74.1%) | 40 / 54 (74.1%) | **4.13 / 5.0** | 5.9 GB | 0.8126 |
+| **Qwen3-8B** | 24 / 54 (44.4%) | **47 / 54 (87.0%)** | **47 / 54 (87.0%)** | 4.07 / 5.0 | 5.5 GB | **0.8252** |
+| **Phi-4-mini-instruct** | 14 / 54 (25.9%) | 35 / 54 (64.8%) | 33 / 54 (61.1%) | 3.55 / 5.0 | **2.8 GB** | 0.7027 |
+| **TOTAL / MEDIA** | **71 / 162 (43.8%)** | **122 / 162 (75.3%)** | **120 / 162 (74.1%)** | **3.92 / 5.0** | — | — |
+
+- **Significancia Estadística:** Prueba de Friedman $\chi^2 = 6.8205$, $p = 0.0331$ (significativa a $\alpha=0.05$).
+- **Líder Global Multicriterio:** Qwen3-8B (mayor exactitud general y mejor balance eficiencia/memoria).
+
+---
+
 ## 5. Documentación y Entregables del Proyecto de Grado
 
 - [E1: Matriz de Caracterización de 12 Modelos y Acta de Selección](docs/E1_matriz_caracterizacion_y_acta_seleccion.md)
@@ -238,5 +263,11 @@ http://localhost:8000
 - [Guía de Reproducibilidad para el Jurado Evaluador](docs/GUIA_REPRODUCIBILIDAD.md)
 - [Informe Resumen del Benchmark (OE4)](data/benchmark_results/resultados_resumen.md)
 - [Dataset Granular del Benchmark (216 corridas en CSV, 27 columnas)](data/benchmark_results/resultados.csv)
-
+- [Informe de Auditoría de Seguridad y Hardening](docs/INFORME_SEGURIDAD.md)
+- [Manual Técnico del Sistema](docs/MANUAL_TECNICO_SISTEMA.md)
+- [Manual de Usuario y Guía Operativa](docs/MANUAL_USUARIO_SISTEMA.md)
+- [Informe Parte 1: Arquitectura y Especificación](docs/INFORME_PARTE_1.md)
+- [Informe Parte 2: Implementación y Topologías](docs/INFORME_PARTE_2.md)
+- [Informe Parte 3: Ejecución Experimental y Validación](docs/INFORME_PARTE_3.md)
+- [Informe Parte 4: Integración, Consolidación y Cierre](docs/INFORME_PARTE_4.md)
 

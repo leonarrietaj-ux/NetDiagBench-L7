@@ -63,6 +63,22 @@ Para comprobar la integridad de las ocho capas arquitectónicas y los contratos 
   10. Suite estadística SciPy (Spearman, Pearson, Kruskal-Wallis, Bootstrap 95%, $d$ de Cohen).
   11. Exportadores a PDF (ReportLab), Excel multioja (.xlsx) y CSV.
 
+### 3.1. Verificación de Seguridad y Guardrails Defensivos (Hardening)
+
+Para certificar la robustez del sistema frente a riesgos de seguridad (inyección de argumentos, SSRF multicloud, sanitización de entradas y cabeceras OWASP):
+
+```powershell
+.venv\Scripts\pytest.exe -v tests/test_security_audit.py
+```
+
+**Cobertura de pruebas de seguridad:**
+1. `test_security_headers_middleware`: Cabeceras OWASP en FastAPI (`Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`).
+2. `test_ollama_model_tag_validation`: Prevención de inyección de opciones/banderas CLI en `POST /api/models/pull` (CWE-88).
+3. `test_read_only_tools_ssrf_blocking`: Bloqueo estricto anti-SSRF hacia metadatos de proveedores cloud (AWS IPv4/IPv6, Alibaba Cloud, GCP, Tencent Cloud, Kubernetes CoreDNS) y banderas mutativas (`-X POST`, `-d`, etc.).
+4. `test_diagnose_request_validation`: Validación estricta de límites y expresiones regulares en contratos Pydantic de la API.
+
+Para la auditoría exhaustiva, consulte [`docs/INFORME_SEGURIDAD.md`](file:///c:/Users/USUARIO/OneDrive/Escritorio/benchapp-ip/docs/INFORME_SEGURIDAD.md).
+
 ---
 
 ## 4. Manual de la Interfaz de Línea de Comandos (`benchapp`)
@@ -155,7 +171,7 @@ Abra el navegador en `http://127.0.0.1:8000`:
 
 ---
 
-## 4. Reproducibilidad de la Evaluación Humana (Capa 8)
+## 7. Reproducibilidad de la Evaluación Humana (Capa 8)
 
 El protocolo de validación humana opera bajo un diseño experimental de doble ciego independiente con 54 diagnósticos de la terna oficial evaluados por los expertos E1 y E2 (108 registros en total), con arbitraje dirimente por el experto E3:
 
@@ -169,3 +185,22 @@ El protocolo de validación humana opera bajo un diseño experimental de doble c
 4. **Matrices de Concordancia:**
    - Matriz $N = 41$: Casos con consenso unánime sin dirimente ($	ext{TP} = 31, 	ext{FP} = 1, 	ext{FN} = 0, 	ext{TN} = 9, \kappa = 0.932$).
    - Matriz $N = 54$: Muestra completa tras la dirimencia de E3 ($	ext{TP} = 38, 	ext{FP} = 1, 	ext{FN} = 0, 	ext{TN} = 15, \kappa = 0.955$).
+
+---
+
+## 8. Resultados Oficiales Congelados de la Campaña (162 Corridas)
+
+Para contrastar cualquier réplica experimental con la campaña oficial de referencia (18 escenarios x 3 modelos x 3 semillas deterministas `[42, 1337, 2026]`):
+
+| Métrica Oficial Congelada | GLM-4-9B-Chat | Qwen3-8B | Phi-4-mini-instruct | TOTAL / Promedio |
+|---|---:|---:|---:|---:|
+| **Aciertos Diagnósticos Completos (`full_text`)** | 40 / 54 (74.1%) | 47 / 54 (87.0%) | 35 / 54 (64.8%) | **122 / 162 (75.3%)** |
+| **Aciertos Estrictos (`root_cause`)** | 33 / 54 (61.1%) | 24 / 54 (44.4%) | 14 / 54 (25.9%) | **71 / 162 (43.8%)** |
+| **Coincidencia de Clase Canónica (`fault_class`)** | 40 / 54 (74.1%) | 47 / 54 (87.0%) | 33 / 54 (61.1%) | **120 / 162 (74.1%)** |
+| **Rúbrica Humana Adjudicada (0 a 5)** | 4.13 / 5.0 | 4.07 / 5.0 | 3.55 / 5.0 | **3.92 / 5.0** |
+| **VRAM Declarada/Estimada (`configs/models.yaml`)** | 5.9 GB | 5.5 GB | 2.8 GB | Min: 2.8 GB |
+| **Puntaje VRAM Ponderado (20%)** | 0.0949 | 0.1018 | 0.2000 | $0.20 \times \frac{2.8}{\text{VRAM}}$ |
+| **Puntaje Compuesto Provisional** | 0.8126 | 0.8252 | 0.7027 | Modelo Líder: Qwen3-8B |
+
+- **Prueba de Friedman:** $\chi^2 = 6.8205$, $p = 0.0331$ (estadísticamente significativa a $\alpha = 0.05$).
+- **Post-hoc Wilcoxon con corrección Holm:** Qwen3-8B vs Phi-4-mini ($p = 0.0357$), GLM-4-9B vs Phi-4-mini ($p = 0.4411$), Qwen3-8B vs GLM-4-9B ($p = 0.4411$).

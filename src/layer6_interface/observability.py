@@ -4185,6 +4185,10 @@ async def execute_suite_endpoint(request: Request):
 
     has_custom_run_id = bool(run_id)
 
+    if run_id:
+        clean_rid = re.sub(r"[^a-zA-Z0-9_\-]", "", str(run_id).strip())
+        run_id = clean_rid if (clean_rid and len(clean_rid) <= 128) else None
+
     if not run_id:
 
         clean_model = model_id.replace(":", "-").replace(".", "-")

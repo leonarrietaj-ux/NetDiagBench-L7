@@ -113,3 +113,59 @@ benchapp export-pdf --type all
 # Servidor web interactivo
 benchapp serve-dashboard --port 8000
 ```
+
+---
+
+## 6. Arquitectura de Seguridad, Sandboxing y Guardrails Defensivos
+
+NetDiagBench-L7 implementa una arquitectura de seguridad por capas (*Defense-in-Depth*) orientada a mitigar vectores de riesgo OWASP Top 10, CWE-78/88 (Command/Argument Injection), CWE-22 (Path Traversal) y CWE-918 (SSRF). Todos los hallazgos y mitigaciones están auditados formalmente en [`docs/INFORME_SEGURIDAD.md`](file:///c:/Users/USUARIO/OneDrive/Escritorio/benchapp-ip/docs/INFORME_SEGURIDAD.md).
+
+### 6.1. Herramientas de Red en Modo Read-Only Estricto (`src/layer5_orchestrator/tools.py`)
+- **Prohibición de Mutación:** El agente solo tiene acceso a `dig`, `curl` y `openssl s_client`. Banderas que alteren estado (`-X POST`, `-X PUT`, `-d`, `-F`, `-T`) son interceptadas y bloqueadas en tiempo de ejecución.
+- **Protección Anti-SSRF Multicloud:** El método `_assert_read_only` valida cada destino de red bloqueando rangos de metadatos de proveedores en la nube y clústeres orquestados:
+  - AWS IPv4/IPv6: `169.254.169.254`, `fd00:ec2::254`, `instance-data`.
+  - Alibaba Cloud: `100.100.100.200`.
+  - Google Cloud Platform: `metadata.google.internal`.
+  - Tencent Cloud: `169.254.0.2`.
+  - Kubernetes CoreDNS: `kubernetes.default`, `kubernetes.default.svc`.
+- **Ejecución sin Shell:** Todos los subprocesos de herramientas se despachan con argumentos como listas (`List[str]`), con `shell=False`, anulando la inyección de metacaracteres shell.
+
+### 6.2. Aislamiento de Contenedores y Validación de Nombres (`src/layer1_lab/docker_manager.py`)
+- Los nombres de contenedores Docker son validados contra la expresión regular estricta `^[a-zA-Z0-9_\-]+$` y longitud <= 64 caracteres antes de ser pasados a comandos CLI (`docker inspect`, `docker exec`, `docker compose`), previniendo inyección de opciones (`--privileged`, `--volume`).
+
+### 6.3. Guardrails de la Interfaz Web y API FastAPI (`src/layer6_interface/`)
+- **Cabeceras HTTP de Seguridad (OWASP):** Implementadas en `SecurityHeadersMiddleware`:
+  - `Content-Security-Policy`: Restringe fuentes de scripts, estilos, imágenes y conexiones a dominios autorizados y locales.
+  - `X-Frame-Options: DENY` (anti-Clickjacking).
+  - `X-Content-Type-Options: nosniff` (anti-MIME sniffing).
+  - `Referrer-Policy: strict-origin-when-cross-origin`.
+  - `Permissions-Policy: geolocation=(), camera=(), microphone=()`.
+  - `Cross-Origin-Opener-Policy: same-origin`.
+- **Validación de Esquemas Pydantic:** El endpoint `/api/diagnose` valida `scenario_id` contra regex `^[A-Z0-9_\-]+$` (longitud 3-64), `model` contra `^[a-zA-Z0-9_\-\.:]+$` y restringe `seed` al rango no negativo.
+- **Validación de Etiquetas de Modelos Ollama:** En `POST /api/models/pull`, el nombre del modelo es sanitizado contra `^[a-zA-Z0-9][a-zA-Z0-9_\-\./]*(:[a-zA-Z0-9_\-\.]+)?$`, impidiendo inyección de banderas al binario CLI de Ollama (CWE-88).
+- **Sanitización de Identificadores de Lote:** En `/api/execute-suite`, el parámetro `run_id` es normalizado eliminando cualquier secuencia fuera de `[a-zA-Z0-9_\-]`, neutralizando intentos de salto de directorio (CWE-22).
+
+### 6.4. Verificación Automatizada de Seguridad
+El marco cuenta con una suite de pruebas de seguridad automatizadas en [`tests/test_security_audit.py`](file:///c:/Users/USUARIO/OneDrive/Escritorio/benchapp-ip/tests/test_security_audit.py):
+```bash
+pytest tests/test_security_audit.py -v
+```
+Verifica el bloqueo de inyecciones, cabeceras CSP, SSRF multicloud y sanitización de esquemas con 100% de éxito.
+
+---
+
+## 7. Resultados Consolidados de la Campaña Oficial (162 Corridas)
+
+| Métrica Oficial | GLM-4-9B-Chat | Qwen3-8B | Phi-4-mini-instruct | TOTAL / Promedio |
+|---|---:|---:|---:|---:|
+| **Aciertos Diagnósticos Completos (`full_text`)** | 40 / 54 (74.1%) | 47 / 54 (87.0%) | 35 / 54 (64.8%) | **122 / 162 (75.3%)** |
+| **Aciertos Estrictos (`root_cause`)** | 33 / 54 (61.1%) | 24 / 54 (44.4%) | 14 / 54 (25.9%) | **71 / 162 (43.8%)** |
+| **Coincidencia de Clase Canónica (`fault_class`)** | 40 / 54 (74.1%) | 47 / 54 (87.0%) | 33 / 54 (61.1%) | **120 / 162 (74.1%)** |
+| **Rúbrica Humana Promedio (0 a 5)** | 4.13 / 5.0 | 4.07 / 5.0 | 3.55 / 5.0 | **3.92 / 5.0** |
+| **VRAM Declarada/Estimada (`configs/models.yaml`)** | 5.9 GB | 5.5 GB | 2.8 GB | Min: 2.8 GB |
+| **Puntaje VRAM Ponderado (20%)** | 0.0949 | 0.1018 | 0.2000 | Fórmula: $0.20 \times \frac{2.8}{\text{VRAM}}$ |
+| **Puntaje Compuesto Provisional** | 0.8126 | 0.8252 | 0.7027 | Modelo Líder: Qwen3-8B |
+
+- **Prueba de Friedman:** $\chi^2 = 6.8205$, $p = 0.0331$ (Diferencia estadísticamente significativa entre modelos a $\alpha=0.05$).
+- **Post-hoc Wilcoxon con corrección Holm:** Qwen3-8B vs Phi-4-mini ($p = 0.0357$), GLM-4-9B vs Phi-4-mini ($p = 0.4411$), Qwen3-8B vs GLM-4-9B ($p = 0.4411$).
+

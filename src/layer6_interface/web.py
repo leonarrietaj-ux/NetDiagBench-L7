@@ -36,7 +36,7 @@ from fastapi.responses import (
 
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from starlette.middleware.base import BaseHTTPMiddleware
 
@@ -98,6 +98,22 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
 
         response.headers["X-XSS-Protection"] = "1; mode=block"
+
+        response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=(), payment=(), usb=()"
+
+        response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' data: https://fonts.gstatic.com; "
+            "img-src 'self' data: blob:; "
+            "connect-src 'self' ws: http://127.0.0.1:* http://localhost:*; "
+            "frame-ancestors 'self'; "
+            "base-uri 'self'; "
+            "form-action 'self';"
+        )
 
         return response
 
@@ -210,11 +226,11 @@ orchestrator = DiagnosticOrchestratorAgent(inference_engine=inference_engine)
 
 class DiagnoseRequest(BaseModel):
 
-    scenario_id: str
+    scenario_id: str = Field(..., min_length=3, max_length=64, pattern=r"^[A-Z0-9_\-]+$")
 
-    model_id: str
+    model_id: str = Field(..., min_length=2, max_length=128, pattern=r"^[a-zA-Z0-9_\-\./:]+$")
 
-    seed: int = 42
+    seed: int = Field(42, ge=0, le=2147483647)
 
 
 
@@ -748,7 +764,8 @@ async def pull_model_endpoint(request: Request):
 
     model_name = model_name.strip()
 
-    if not model_name:
+    OLLAMA_MODEL_TAG_REGEX = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_\-\./]*(:[a-zA-Z0-9_\-\.]+)?$")
+    if not model_name or not OLLAMA_MODEL_TAG_REGEX.match(model_name) or len(model_name) > 128:
 
         err_msg = "El tag del modelo no puede estar vacío (ej. llama3.2:1b)."
 

@@ -81,11 +81,22 @@ class ReadOnlyNetworkTools:
                     f"Comando rechazado por política de solo lectura: operador de shell prohibido '{op}'"
                 )
 
-        # 2. Mitigación de SSRF contra metadatos de nube
-        if "169.254.169.254" in command or "metadata.google.internal" in cmd_lower:
-            raise SecurityPolicyViolation(
-                "Destino bloqueado por política anti-SSRF: acceso a endpoints de metadatos de nube prohibido."
-            )
+        # 2. Mitigación estricta de SSRF contra endpoints de metadatos de nube y servicios orquestados
+        SSRF_BLOCKED_TARGETS = (
+            "169.254.169.254",
+            "100.100.100.200",
+            "fd00:ec2::254",
+            "::ffff:169.254.169.254",
+            "metadata.google.internal",
+            "metadata.tencentyun.com",
+            "kubernetes.default",
+            "kubernetes.default.svc",
+        )
+        for ssrf_target in SSRF_BLOCKED_TARGETS:
+            if ssrf_target in cmd_lower:
+                raise SecurityPolicyViolation(
+                    f"Destino bloqueado por política anti-SSRF: acceso a endpoint de metadatos o servicio interno prohibido ('{ssrf_target}')."
+                )
 
         # 3. Tokenización POSIX y análisis sintáctico de banderas
         try:
