@@ -9,10 +9,13 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 from src.core.config import PROJECT_ROOT
 from src.core.contracts import ContextoRAGContract, RAGDocumentChunk
 from src.core.logger import logger
+
+_INDEX_CACHE: dict[str, dict[str, Any]] = {}
 
 
 class RAGKnowledgeEngine:
@@ -80,8 +83,19 @@ class RAGKnowledgeEngine:
 
         return chunks
 
-    def build_index(self) -> None:
-        """Construye el índice de recuperación sobre los RFCs y SOPs."""
+    def build_index(self, force_rebuild: bool = False) -> None:
+        """Construye el índice de recuperación sobre los RFCs y SOPs (con caché en memoria para alto rendimiento)."""
+        cache_key = str(self.docs_dir.resolve()) if self.docs_dir.exists() else str(self.docs_dir)
+        if not force_rebuild and cache_key in _INDEX_CACHE:
+            cached = _INDEX_CACHE[cache_key]
+            self._chunks = list(cached["chunks"])
+            self._chunk_tokens = cached["chunk_tokens"]
+            self._chunk_tfs = cached["chunk_tfs"]
+            self._chunk_lens = cached["chunk_lens"]
+            self._idf = cached["idf"].copy()
+            self._avg_doc_len = cached["avg_doc_len"]
+            return
+
         if not self.docs_dir.exists():
             logger.warning(f"Directorio de documentación no existe: {self.docs_dir}")
             return
@@ -115,6 +129,14 @@ class RAGKnowledgeEngine:
             for term, freq in doc_freq.items():
                 self._idf[term] = math.log(1.0 + (doc_count - freq + 0.5) / (freq + 0.5))
 
+        _INDEX_CACHE[cache_key] = {
+            "chunks": self._chunks,
+            "chunk_tokens": self._chunk_tokens,
+            "chunk_tfs": self._chunk_tfs,
+            "chunk_lens": self._chunk_lens,
+            "idf": self._idf,
+            "avg_doc_len": self._avg_doc_len,
+        }
         logger.info(f"Índice RAG construido con {len(self._chunks)} fragmentos.")
         self.verify_memory_budget()
 

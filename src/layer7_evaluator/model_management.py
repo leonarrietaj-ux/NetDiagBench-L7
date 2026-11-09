@@ -208,13 +208,14 @@ def refresh_dataset_bundle(full: bool = True) -> None:
             )
             import csv
             all_rows = load_benchmark_csv(CSV_PATH)
-            # Sincronizar esquema de columnas del dataset
+            # Sincronizar esquema de columnas del dataset exactamente con CSV_PATH
             with open(CSV_PATH, "r", encoding="utf-8") as f_csv:
                 csv_cols = next(csv.reader(f_csv))
-            schema_cols = bundle.setdefault("dataset_schema", {}).setdefault("columns", {})
+            old_schema = bundle.get("dataset_schema", {}).get("columns", {})
+            new_schema = {}
             for c in csv_cols:
-                if c not in schema_cols:
-                    schema_cols[c] = f"Métrica / atributo {c} del benchmark experimental"
+                new_schema[c] = old_schema.get(c, f"Métrica / atributo {c} del benchmark experimental")
+            bundle.setdefault("dataset_schema", {})["columns"] = new_schema
             # Filtrar y consolidar exclusivamente los 162 registros de la terna oficial
             official_set = {"qwen3-8b", "glm-4-9b-chat", "phi-4-mini-instruct"}
             official_rows = [r for r in all_rows if r.get("model_id") in official_set]

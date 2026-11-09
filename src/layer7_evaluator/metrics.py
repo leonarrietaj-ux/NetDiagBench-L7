@@ -21,6 +21,9 @@ CONCEPTS_YAML_PATH = PROJECT_ROOT / "configs" / "evaluator_concepts.yaml"
 
 OFFICIAL_TERNA_MODELS = {"qwen3-8b", "phi-4-mini-instruct", "glm-4-9b-chat"}
 
+_RE_NON_ALPHANUM = re.compile(r"[^a-z0-9_\-\s]")
+_RE_SPACES = re.compile(r"\s+")
+
 
 def _remove_accents(text: str) -> str:
     """Elimina tildes y diacríticos manteniendo caracteres base."""
@@ -31,8 +34,8 @@ def _remove_accents(text: str) -> str:
 def _clean_text(text: str) -> str:
     """Normaliza texto técnico a minúsculas, sin tildes ni caracteres especiales."""
     text = _remove_accents(str(text).lower())
-    text = re.sub(r"[^a-z0-9_\-\s]", " ", text)
-    return re.sub(r"\s+", " ", text).strip()
+    text = _RE_NON_ALPHANUM.sub(" ", text)
+    return _RE_SPACES.sub(" ", text).strip()
 
 
 def _match_term(term: str, text: str) -> bool:
