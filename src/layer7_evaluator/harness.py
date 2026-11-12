@@ -1979,7 +1979,7 @@ class BenchmarkEvaluatorHarness:
 
             "> 3. **Evaluacion para Despliegues de Borde y Triaje Preliminar (Edge Computing):** El modelo **phi-4-mini-instruct** presenta la menor huella fisica "
 
-            "(2.8 GB VRAM, 82.2 s TTFT, 0.328 kWh). Al registrar 63.0% de precision diagnostica (sub-umbral del 70.0%), su rol se orienta a triaje preliminar de alta velocidad en estaciones de borde.",
+            "(2.8 GB declarados, 133.7 s TTFT, 0.460 kWh). Al registrar 64.8% de exactitud diagnostica completa (sub-umbral del 70.0%), su rol se orienta a triaje preliminar de alta velocidad en estaciones de borde.",
 
             "",
 
