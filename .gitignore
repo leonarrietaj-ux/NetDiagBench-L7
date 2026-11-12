@@ -64,3 +64,6 @@ Thumbs.db
 # Archivos locales y paquetes de entrega excluidos del repositorio publico
 archivos_no_subidos/
 _archivos_no_subidos/
+
+release/
+release_audit/
