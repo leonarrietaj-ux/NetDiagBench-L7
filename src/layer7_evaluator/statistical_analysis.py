@@ -976,7 +976,7 @@ MODEL_PROFILES: dict[str, dict[str, str]] = {
         "description": (
             "Equilibrio optimo entre capacidad de razonamiento nativo (<thought>), profundidad analitica "
             "y fidelidad en aislamiento de componentes (74.1%). calidad explicativa (4.07/5.0). Registra 87.0% de exactitud diagnostica completa (47/54) y puntaje compuesto provisional de 0.7217 (ELEGIBLE). "
-            "Opera con margen holgado en GPUs de 8 GB VRAM (5.5 GB)."
+            "Opera con margen holgado bajo el limite de 8 GB (5.5 GB declarados; 6.049 GB RSS real en CPU)."
         ),
     },
     "phi-4-mini-instruct": {
@@ -1177,6 +1177,8 @@ def build_comparative_summary(
 
             noc_id = sorted(viable_models, key=_score_key, reverse=True)[0]
             m_noc = models.get(noc_id, {})
+            has_vram_noc = bool(m_noc.get("vram_measurement_valid", False))
+            mem_tag_noc = "VRAM medida" if has_vram_noc else "RAM CPU declarada"
             eff_disp = m_noc.get("efficiency_score") or m_noc.get("puntaje_compuesto_provisional") or 0.0
             noc_text = (
                 f"Tras filtrar por el umbral de exactitud viable (>= {acceptable_acc_threshold}%), "
@@ -1184,7 +1186,7 @@ def build_comparative_summary(
                 f"(Score de Compromiso: {eff_disp:.3f}), alcanzando la maxima "
                 f"precision diagnostica ({m_noc.get('accuracy_pct', 0.0):.1f}%), "
                 f"{m_noc.get('tokens_per_sec', 0.0):.1f} tok/s y una rubrica explicativa de "
-                f"{m_noc.get('rubric', 0.0):.2f}/5.0 (VRAM declarada: {m_noc.get('vram_gb', 0.0)} GB)."
+                f"{m_noc.get('rubric', 0.0):.2f}/5.0 ({mem_tag_noc}: {m_noc.get('vram_gb', 0.0)} GB)."
             )
             conclusions.append({
                 "title": "Configuracion de Mejor Compromiso Global (NOC / Ingenieria de Red)",
@@ -1196,12 +1198,15 @@ def build_comparative_summary(
 
             bounded_id = min(viable_models, key=lambda k: (models.get(k, {}).get("vram_gb") if models.get(k, {}).get("vram_gb") is not None else 99.0, models.get(k, {}).get("ttft_ms") if models.get(k, {}).get("ttft_ms") is not None else 9999.0))
             m_bounded = models.get(bounded_id, {})
+            has_vram_bnd = bool(m_bounded.get("vram_measurement_valid", False))
+            mem_tag_bnd = "VRAM medida" if has_vram_bnd else "RAM CPU (Declarada/Estimada)"
+            hw_tag_bnd = "GPU acotados (8 GB)" if has_vram_bnd else "memoria acotados (8 GB en CPU)"
             bounded_text = (
                 f"Entre los modelos que superan el umbral de exactitud viable ({acceptable_acc_threshold}%), "
-                f"{bounded_id} presenta la menor huella computacional con {m_bounded.get('vram_gb', 0.0)} GB de VRAM "
-                f"(Declarada/Estimada), el mayor aislamiento de componentes ({m_bounded.get('component_accuracy_pct', 74.1):.1f}%) "
+                f"{bounded_id} presenta la menor huella computacional con {m_bounded.get('vram_gb', 0.0)} GB de {mem_tag_bnd}, "
+                f"el mayor aislamiento de componentes ({m_bounded.get('component_accuracy_pct', 74.1):.1f}%) "
                 f"y la mas alta calidad explicativa (rubrica {m_bounded.get('rubric', 0.0):.2f}/5.0 con {m_bounded.get('accuracy_pct', 0.0):.1f}% de precision), "
-                f"configurandose como la opcion recomendada para despliegues con recursos de GPU acotados (8 GB)."
+                f"configurandose como la opcion recomendada para despliegues con recursos de {hw_tag_bnd}."
             )
             if len(model_ids) > 1 or bounded_id != noc_id:
                 conclusions.append({
@@ -1216,9 +1221,10 @@ def build_comparative_summary(
             if triage_candidates:
                 triage_id = min(triage_candidates, key=lambda k: models.get(k, {}).get("vram_gb", 99.0))
                 m_triage = models.get(triage_id, {})
+                mem_tag_tri = "VRAM" if bool(m_triage.get("vram_measurement_valid", False)) else "RAM CPU"
                 triage_text = (
                     f"El modelo {triage_id} ofrece la mayor velocidad ({m_triage.get('tokens_per_sec', 0.0):.1f} tok/s, "
-                    f"TTFT de {m_triage.get('ttft_ms', 0.0):.1f} ms) y la menor huella fisica ({m_triage.get('vram_gb', 0.0)} GB VRAM, "
+                    f"TTFT de {m_triage.get('ttft_ms', 0.0):.1f} ms) y la menor huella fisica ({m_triage.get('vram_gb', 0.0)} GB {mem_tag_tri}, "
                     f"{m_triage.get('energy_kwh', 0.0):.3f} kWh). No obstante, al obtener {m_triage.get('accuracy_pct', 0.0):.1f}% de precision "
                     f"(por debajo del umbral del {acceptable_acc_threshold}%), se clasifica exclusivamente para triaje preliminar de alta velocidad en el borde, "
                     f"requiriendo escalamiento al NOC para incidentes complejos."

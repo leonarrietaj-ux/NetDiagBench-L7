@@ -1056,7 +1056,7 @@ function renderComparativo(d) {
         hBarChart({ title: "Velocidad de decodificación", unit: "tok/s", items: items(m => m.tokens_per_sec) }) +
         hBarChart({ title: "Latencia total p50", unit: "ms", items: items(m => m.latency_p50_ms), lowerIsBetter: true, decimals: 0 }) +
         hBarChart({ title: "Latencia total p95", unit: "ms", items: items(m => m.latency_p95_ms), lowerIsBetter: true, decimals: 0 }) +
-        hBarChart({ title: "VRAM (Declarada/Estimada) pico (límite de referencia 8 GB)", unit: "GB", items: items(m => m.vram_gb), lowerIsBetter: true, limit: d.vram_limit_gb, limitLabel: "8 GB" }) +
+        hBarChart({ title: hasMeasuredVram ? "VRAM pico medida (límite de referencia 8 GB)" : "RAM CPU (Declarada / Medida) pico (límite 8 GB)", unit: "GB", items: items(m => memVal(m)), lowerIsBetter: true, limit: d.vram_limit_gb, limitLabel: "8 GB" }) +
         hBarChart({ title: "Precisión diagnóstica (causa raíz)", unit: "%", items: items(m => m.accuracy_pct) });
 
     document.getElementById("energyCharts").innerHTML =
@@ -1073,7 +1073,7 @@ function renderComparativo(d) {
         ["Tok/s", m => m.tokens_per_sec, v => fmt(v), false],
         ["Lat. p50", m => m.latency_p50_ms, v => fmt(v, 0) + " ms", true],
         ["Lat. p95", m => m.latency_p95_ms, v => fmt(v, 0) + " ms", true],
-        ["VRAM (Declarada/Estimada)", m => m.vram_gb, v => fmt(v, 1) + " GB", true],
+        [hasMeasuredVram ? "VRAM Medida" : "RAM CPU (Decl./Med.)", m => memVal(m), v => fmt(v, 1) + " GB", true],
         ["Rúbrica", m => m.rubric, v => fmt(v, 2) + " / 5", false],
         ["tok/Wh", m => m.tokens_per_wh, v => fmtC(v), false],
         ["Score", m => m.efficiency_score, v => fmt(v, 3), false]

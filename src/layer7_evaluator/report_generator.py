@@ -479,7 +479,7 @@ def generate_html_benchmark_report(
                             <th>TTFT (ms)</th>
                             <th>Velocidad (tok/s)</th>
                             <th>Latencia p50</th>
-                            <th>VRAM Pico<br><span style="font-size:0.7rem;font-weight:normal;opacity:0.85;">(Decl./Est.)</span></th>
+                            <th>Memoria CPU<br><span style="font-size:0.7rem;font-weight:normal;opacity:0.85;">(Decl./Med.)</span></th>
                             <th>Energía Acum.<br><span style="font-size:0.7rem;font-weight:normal;opacity:0.85;">(kWh)</span></th>
                             <th>Rúbrica (0-5)</th>
                         </tr>
@@ -553,7 +553,7 @@ def generate_html_benchmark_report(
             </div>
 
             <div>
-                <label style="font-weight: bold; font-size: 0.85rem; color: var(--text-dim); margin-top: 16px; display: block;">OCUPACIÓN DE MEMORIA VRAM (Declarada/Estimada) PICO (GB) FRENTE AL LÍMITE DE 8 GB:</label>
+                <label style="font-weight: bold; font-size: 0.85rem; color: var(--text-dim); margin-top: 16px; display: block;">OCUPACIÓN DE MEMORIA EN CPU / VRAM (Declarada/Estimada) PICO (GB) FRENTE AL LÍMITE DE 8 GB:</label>
     """
 
     for mid in model_ids:
@@ -682,7 +682,7 @@ def generate_html_benchmark_report(
             <div class="verdict-box">
                 <h3 style="color: var(--primary); margin-bottom: 8px;">Configuración de Mejor Compromiso Global: {best_mid} (Score: {best_score:.3f})</h3>
                 <p>
-                    Selección óptima calculada dinámicamente mediante la función de utilidad multicriterio ponderada (OE4: 40% precisión de causa raíz, 20% rúbrica cualitativa, 20% velocidad de decodificación y 20% eficiencia de VRAM). El modelo <strong>{best_mid}</strong> alcanza un <strong>{best_acc}%</strong> de precisión diagnóstica con un consumo medio de {best_vram} GB de VRAM (Declarada/Estimada), ratificándose como la configuración de mejor balance operativo.
+                    Selección óptima calculada dinámicamente mediante la función de utilidad multicriterio ponderada (OE4: 40% precisión de causa raíz, 20% rúbrica cualitativa, 20% velocidad de decodificación y 20% eficiencia de memoria en CPU/VRAM). El modelo <strong>{best_mid}</strong> alcanza un <strong>{best_acc}%</strong> de precisión diagnóstica con una huella de {best_vram} GB de memoria (RAM CPU / VRAM declarada), ratificándose como la configuración de mejor balance operativo.
                 </p>
                 <div style="margin-top: 14px;">
                     <h4 style="color: #64748b; margin-bottom: 6px;">Ranking Multicriterio Dinámico Consolidado:</h4>
