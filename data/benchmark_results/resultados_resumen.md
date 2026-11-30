@@ -1,5 +1,5 @@
 # Informe T├®cnico Comparativo: NetDiagBench-L7
-**Fecha de Generaci├│n:** 2026-11-29 13:01:29
+**Fecha de Generaci├│n:** 2026-11-30 17:14:20
 **Huella de Hardware:** `OS=Windows_11; CPU=AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD; Cores=8; RAM=13.8GB; VRAM_Limit=8.0GB`
 **Total de Pruebas Incluidas:** 162
 **Modelos Incluidos en el Informe:** glm-4-9b-chat, phi-4-mini-instruct, qwen3-8b
@@ -39,9 +39,9 @@
 
 | Modelo | Energ├¡a Total (kWh) | CO2 Estimado (kg) | Eficiencia Tok/Wh |
 |---|---|---|---|
-| **glm-4-9b-chat** | 1.131579 kWh | 0.316842 kg | 71533.5 tok/Wh |
-| **phi-4-mini-instruct** | 0.461129 kWh | 0.129116 kg | 80806.7 tok/Wh |
-| **qwen3-8b** | 2.034913 kWh | 0.569776 kg | 42556.5 tok/Wh |
+| **glm-4-9b-chat** | 0.117407 kWh | 0.032874 kg | 689445.9 tok/Wh |
+| **phi-4-mini-instruct** | 0.047528 kWh | 0.013308 kg | 784013.9 tok/Wh |
+| **qwen3-8b** | 0.210733 kWh | 0.059005 kg | 410939.9 tok/Wh |
 
 ## 4. An├ílisis de Compromiso y Configuraci├│n Recomendada (Tarea 4.3.1)
 
@@ -64,7 +64,7 @@
 > **Conclusion de Seleccion (OE4 / Tarea 4.3.1):**
 > 1. **Configuracion de Mejor Compromiso Global (NOC / Ingenieria de Red):** Tras filtrar por el umbral de exactitud viable (>= 70.0%), el modelo glm-4-9b-chat se posiciona como la configuracion de mejor compromiso global (Score de Compromiso: 0.732), alcanzando la maxima precision diagnostica (74.1%), 2.9 tok/s y una rubrica explicativa de 4.13/5.0 (VRAM declarada: 5.9 GB).
 > 2. **Configuracion de Razonamiento CoT y Recursos Acotados:** Entre los modelos que superan el umbral de exactitud viable (70.0%), qwen3-8b presenta la menor huella computacional con 5.5 GB de VRAM (Declarada/Estimada), el mayor aislamiento de componentes (59.3%) y la mas alta calidad explicativa (rubrica 4.06/5.0 con 87.0% de precision), configurandose como la opcion recomendada para despliegues con recursos de GPU acotados (8 GB).
-> 3. **Evaluacion para Despliegues de Borde y Triaje Preliminar (Edge Computing):** El modelo phi-4-mini-instruct ofrece la mayor velocidad (3.3 tok/s, TTFT de 134064.8 ms) y la menor huella fisica (2.8 GB VRAM, 0.461 kWh). No obstante, al obtener 64.8% de precision (por debajo del umbral del 70.0%), se clasifica exclusivamente para triaje preliminar de alta velocidad en el borde, requiriendo escalamiento al NOC para incidentes complejos.
+> 3. **Evaluacion para Despliegues de Borde y Triaje Preliminar (Edge Computing):** El modelo phi-4-mini-instruct ofrece la mayor velocidad (3.3 tok/s, TTFT de 134064.8 ms) y la menor huella fisica (2.8 GB VRAM, 0.048 kWh). No obstante, al obtener 64.8% de precision (por debajo del umbral del 70.0%), se clasifica exclusivamente para triaje preliminar de alta velocidad en el borde, requiriendo escalamiento al NOC para incidentes complejos.
 
 ---
 *Reporte autogenerado por NetDiagBench-L7 (selecci├│n de modelos del usuario).*

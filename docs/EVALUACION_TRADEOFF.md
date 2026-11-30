@@ -26,15 +26,15 @@ El valor compuesto de Phi-4-mini-instruct no habilita su selección para diagnó
 
 | Modelo | Latencia P50 | Latencia P95 | Energía por corrida |
 |---|---:|---:|---:|
-| GLM-4-9B-Chat | 491,6 s | 687,7 s | 21,0 Wh |
-| Qwen3-8B | 756,5 s | 1.663,1 s | 37,7 Wh |
-| Phi-4-mini-instruct | 213,0 s | 247,9 s | 8,5 Wh |
+| GLM-4-9B-Chat | 491,6 s | 687,7 s | 2,17 Wh (CPU 15 W) |
+| Qwen3-8B | 756,5 s | 1.663,1 s | 3,90 Wh (CPU 15 W) |
+| Phi-4-mini-instruct | 213,0 s | 247,9 s | 0,88 Wh (CPU 15 W) |
 
 La campaña se ejecutó en CPU. Ninguno de los modelos produjo diagnósticos en menos de dos minutos y medio; los tiempos medidos se ajustan a procesamiento por lotes o análisis de segunda línea, no a interacción inmediata.
 
 ## 4. Selección
 
-GLM-4-9B-Chat presenta el mejor compromiso entre los modelos que superan el umbral: 74,1 % de diagnóstico completo, 42,6 % de sustentación automática, 491,6 s de latencia P50 y 21,0 Wh estimados por corrida. Qwen3-8B obtiene la mayor exactitud completa (87,0 %), aunque su latencia y consumo energético son superiores. Phi-4-mini-instruct ofrece la menor latencia y consumo, pero queda por debajo del umbral de exactitud.
+GLM-4-9B-Chat presenta el mejor compromiso entre los modelos que superan el umbral: 74,1 % de diagnóstico completo, 42,6 % de sustentación automática, 491,6 s de latencia P50 y 2,17 Wh estimados por corrida en CPU de 15 W TDP (5,407 GB RSS real en `llama-server.exe`). Qwen3-8B obtiene la mayor exactitud completa (87,0 %), aunque su latencia y consumo energético son superiores (3,90 Wh/corrida; 6,049 GB RSS). Phi-4-mini-instruct ofrece la menor latencia y consumo (0,88 Wh/corrida; 3,381 GB RSS), pero queda por debajo del umbral de exactitud.
 
 ## 5. Límites de interpretación
 

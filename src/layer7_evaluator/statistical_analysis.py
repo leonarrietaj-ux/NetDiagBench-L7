@@ -521,37 +521,63 @@ def compute_classification_metrics(
             "support": int(sum(1 for yt in y_true if yt == lbl)),
         }
 
-        # Cluster Bootstrap para F1 Macro por conglomerados (escenarios) cuando sea aplicable
+    # Cluster Bootstrap para F1 Macro por conglomerados (escenarios) cuando sea aplicable
     rng = np.random.default_rng(seed)
     n = len(rows)
     boot_f1s = []
 
     scenarios_present = sorted(list(set(str(r.get("scenario_id")) for r in rows if r.get("scenario_id"))))
-    if len(scenarios_present) > 1:
-        sc_map: dict[str, list[tuple[str, str]]] = {}
+    lbl_to_idx = {c: i for i, c in enumerate(labels)}
+    k = len(labels)
+    if k == 0:
+        boot_f1s = [0.0] * n_bootstrap
+    elif len(scenarios_present) > 1:
+        num_sc = len(scenarios_present)
+        sc_to_idx = {sc: i for i, sc in enumerate(scenarios_present)}
+        sc_tp = np.zeros((num_sc, k), dtype=np.int64)
+        sc_true = np.zeros((num_sc, k), dtype=np.int64)
+        sc_pred = np.zeros((num_sc, k), dtype=np.int64)
         for r, yt, yp in zip(rows, y_true, y_pred):
-            sc_map.setdefault(str(r.get("scenario_id")), []).append((yt, yp))
+            si = sc_to_idx.get(str(r.get("scenario_id")))
+            if si is None:
+                continue
+            ti = lbl_to_idx.get(yt)
+            pi = lbl_to_idx.get(yp)
+            if ti is not None:
+                sc_true[si, ti] += 1
+            if pi is not None:
+                sc_pred[si, pi] += 1
+            if ti is not None and ti == pi:
+                sc_tp[si, ti] += 1
 
         for _ in range(n_bootstrap):
-            sampled_scs = rng.choice(scenarios_present, size=len(scenarios_present), replace=True)
-            sample_yt, sample_yp = [], []
-            for sc in sampled_scs:
-                for yt, yp in sc_map[sc]:
-                    sample_yt.append(yt)
-                    sample_yp.append(yp)
-            eval_labels = [c for c in labels if c in sample_yt or c in sample_yp]
-            score = f1_score(sample_yt, sample_yp, labels=eval_labels, average="macro", zero_division=0)
-            boot_f1s.append(score)
+            sampled_idx = rng.integers(0, num_sc, size=num_sc)
+            tp = sc_tp[sampled_idx].sum(axis=0)
+            tr = sc_true[sampled_idx].sum(axis=0)
+            pr = sc_pred[sampled_idx].sum(axis=0)
+            denom = tr + pr
+            present = denom > 0
+            if np.any(present):
+                boot_f1s.append(float(np.mean((2.0 * tp[present]) / denom[present])))
+            else:
+                boot_f1s.append(0.0)
     else:
-        y_t_arr = np.array(y_true)
-        y_p_arr = np.array(y_pred)
+        y_t_idx = np.array([lbl_to_idx.get(yt, -1) for yt in y_true], dtype=np.int64)
+        y_p_idx = np.array([lbl_to_idx.get(yp, -1) for yp in y_pred], dtype=np.int64)
         for _ in range(n_bootstrap):
             sample_idx = rng.integers(0, n, size=n)
-            sample_yt = y_t_arr[sample_idx]
-            sample_yp = y_p_arr[sample_idx]
-            eval_labels = [c for c in labels if c in sample_yt or c in sample_yp]
-            score = f1_score(sample_yt, sample_yp, labels=eval_labels, average="macro", zero_division=0)
-            boot_f1s.append(score)
+            st = y_t_idx[sample_idx]
+            sp = y_p_idx[sample_idx]
+            tr = np.bincount(st[st >= 0], minlength=k)
+            pr = np.bincount(sp[sp >= 0], minlength=k)
+            match_mask = (st >= 0) & (st == sp)
+            tp = np.bincount(st[match_mask], minlength=k)
+            denom = tr + pr
+            present = denom > 0
+            if np.any(present):
+                boot_f1s.append(float(np.mean((2.0 * tp[present]) / denom[present])))
+            else:
+                boot_f1s.append(0.0)
 
     boot_f1s.sort()
     lo_idx = int(0.025 * n_bootstrap)
@@ -1022,7 +1048,11 @@ def build_comparative_summary(
         total_tokens = sum(r["tokens_per_sec"] * (r["total_time_ms"] / 1000.0) for r in mrows)
         energy_uwh = round(total_energy_kwh * 1e6, 2)  # misma convencion que el harness
 
-        vram_meas_valid = any(bool(r.get("vram_measurement_valid", False)) for r in mrows)
+        vram_meas_valid = any(
+            (v is True or str(v).strip().lower() == "true")
+            for r in mrows
+            for v in [r.get("vram_measurement_valid", False)]
+        )
         vram_peak_vals = [
             float(r["peak_vram_gb"]) for r in mrows
             if r.get("peak_vram_gb") is not None and not (isinstance(r["peak_vram_gb"], float) and math.isnan(r["peak_vram_gb"])) and float(r["peak_vram_gb"]) > 0
@@ -1056,6 +1086,7 @@ def build_comparative_summary(
             "vram_estimated_gb": vram_decl,
             "vram_measurement_valid": vram_meas_valid,
             "ram_mb": round(statistics.mean(r["peak_ram_mb"] for r in mrows), 1),
+            "ram_peak_gb": round(statistics.mean(r["peak_ram_mb"] for r in mrows) / 1024.0, 3) if statistics.mean(r["peak_ram_mb"] for r in mrows) >= 512.0 else None,
             "rubric": round(statistics.mean(r["rubric_score"] for r in mrows), 2),
             "energy_kwh": round(total_energy_kwh, 6),
             "co2_kg": round(total_co2_kg, 6),

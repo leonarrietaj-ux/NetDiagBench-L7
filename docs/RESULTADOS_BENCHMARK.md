@@ -33,13 +33,13 @@ Los tiempos absolutos corresponden a inferencia en CPU sobre el equipo registrad
 
 ## 4. Consumo de recursos
 
-| Modelo | CPU media (%) | RAM pico del arnés (GB) | Memoria declarada del modelo (GB) | Energía media por corrida (Wh) | Energía total (kWh) | CO2e total estimado (kg) |
+| Modelo | CPU media (%) | RAM real `llama-server.exe` (GB) | RAM del arnés (GB) | Energía media por corrida (Wh) | Energía total (kWh) | CO2e total estimado (kg) |
 |---|---:|---:|---:|---:|---:|---:|
-| GLM-4-9B-Chat | 67,7 | 0,090 | 5,9 | 21,0 | 1,132 | 0,317 |
-| Qwen3-8B | 67,2 | 0,088 | 5,5 | 37,7 | 2,033 | 0,569 |
-| Phi-4-mini-instruct | 66,8 | 0,082 | 2,8 | 8,5 | 0,460 | 0,129 |
+| GLM-4-9B-Chat | 67,7 | 5,407 | 0,090 | 2,17 | 0,1174 | 0,0329 |
+| Qwen3-8B | 67,2 | 6,049 | 0,088 | 3,90 | 0,2106 | 0,0590 |
+| Phi-4-mini-instruct | 66,8 | 3,381 | 0,082 | 0,88 | 0,0474 | 0,0133 |
 
-La memoria de los modelos es declarada. No se obtuvo medición física de VRAM porque el equipo utilizó una GPU integrada AMD Radeon 610M sin sensor de VRAM; el backend de inferencia fue CPU. La energía y el CO2e son estimaciones derivadas del tiempo de ejecución.
+No se obtuvo medición física de VRAM dedicada porque el equipo utilizó una GPU integrada AMD Radeon 610M sin sensor de VRAM; el backend de inferencia fue CPU. La memoria real del modelo en CPU se verificó midiendo el RSS de `llama-server.exe` (`num_ctx = 8192`), confirmando operación por debajo de `8,0 GB`. La energía y el CO2e corresponden al modelo de CPU portátil de `15 W TDP` (`P = 5,0 + u_CPU × 15,0 W ≈ 15,1 W`, factor `0,280 kg CO₂e/kWh`) en lugar de la fórmula previa de estación con GPU (`~145,9 W`).
 
 ## 5. Calidad de las explicaciones y validación humana
 
@@ -63,9 +63,9 @@ El puntaje provisional aplica S = 0,40·A + 0,20·R + 0,20·V + 0,20·M. A corre
 
 | Modelo | Precisión completa / estricta | Latencia P50 / P95 (s) | Energía por corrida / memoria declarada | Rúbrica técnica (humana v3.0.0) / evidencia automática | Puntaje y elegibilidad |
 |---|---:|---:|---:|---:|---:|
-| GLM-4-9B-Chat | 74,1 % / 61,1 % | 491,6 / 687,7 | 21,0 Wh / 5,9 GB | 4,13 (3,82) / 42,6 % | 0,732 · Elegible |
-| Qwen3-8B | 87,0 % / 44,4 % | 756,5 / 1.663,1 | 37,7 Wh / 5,5 GB | 4,07 (3,65) / 27,8 % | 0,722 · Elegible |
-| Phi-4-mini-instruct | 64,8 % / 25,9 % | 213,0 / 247,9 | 8,5 Wh / 2,8 GB | 3,55 (3,64) / 0,0 % | 0,801 · No elegible (<70 %) |
+| GLM-4-9B-Chat | 74,1 % / 61,1 % | 491,6 / 687,7 | 2,17 Wh / 5,407 GB (`llama-server` CPU) | 4,13 (3,82) / 42,6 % | 0,732 · Elegible |
+| Qwen3-8B | 87,0 % / 44,4 % | 756,5 / 1.663,1 | 3,90 Wh / 6,049 GB (`llama-server` CPU) | 4,07 (3,65) / 27,8 % | 0,722 · Elegible |
+| Phi-4-mini-instruct | 64,8 % / 25,9 % | 213,0 / 247,9 | 0,88 Wh / 3,381 GB (`llama-server` CPU) | 3,55 (3,64) / 0,0 % | 0,801 · No elegible (<70 %) |
 
 El puntaje compuesto de Phi es superior en valor numérico, pero el modelo no supera el umbral eliminatorio de exactitud completa del 70 %. Entre los modelos elegibles, GLM presenta el mejor compromiso global; Qwen obtiene la mayor exactitud completa.
 
