@@ -1,0 +1,387 @@
+{
+  "sesion_id": "SESION_OFICIAL_20261130",
+  "seed": 2026,
+  "fecha_creacion": "2026-11-30T16:40:07.284520+00:00",
+  "total_corridas": 54,
+  "advertencia": "DOCUMENTO RESTRINGIDO - CLAVE DE CEGAMIENTO. PROHIBIDO SU ENVIO A EVALUADORES.",
+  "entradas": [
+    {
+      "codigo": "EV-109",
+      "model_id": "qwen3-8b",
+      "scenario_id": "DNS-DEL-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/DNS-DEL-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-133",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "HTTP-503-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/HTTP-503-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-134",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "DNS-NXD-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/DNS-NXD-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-165",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "HTTP-POOL-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/HTTP-POOL-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-198",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "TLS-SNI-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/TLS-SNI-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-200",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "NET-LAT-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/NET-LAT-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-253",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "DNS-SRV-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/DNS-SRV-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-287",
+      "model_id": "qwen3-8b",
+      "scenario_id": "HTTP-504-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/HTTP-504-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-299",
+      "model_id": "qwen3-8b",
+      "scenario_id": "HTTP-500-01",
+      "seed": 42,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/HTTP-500-01_s42_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-304",
+      "model_id": "qwen3-8b",
+      "scenario_id": "HTTP-429-01",
+      "seed": 42,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/HTTP-429-01_s42_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-307",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "DNS-DEL-01",
+      "seed": 42,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/DNS-DEL-01_s42_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-365",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "TLS-CHN-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/TLS-CHN-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-366",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "TLS-EXP-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/TLS-EXP-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-372",
+      "model_id": "qwen3-8b",
+      "scenario_id": "DNS-NXD-01",
+      "seed": 42,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/DNS-NXD-01_s42_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-375",
+      "model_id": "qwen3-8b",
+      "scenario_id": "TLS-CIPH-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/TLS-CIPH-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-397",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "HTTP-502-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/HTTP-502-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-401",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "DNS-REF-01",
+      "seed": 42,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/DNS-REF-01_s42_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-424",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "TLS-CHN-01",
+      "seed": 42,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/TLS-CHN-01_s42_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-468",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "TLS-SNI-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/TLS-SNI-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-479",
+      "model_id": "qwen3-8b",
+      "scenario_id": "HTTP-503-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/HTTP-503-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-535",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "TLS-EXP-01",
+      "seed": 42,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/TLS-EXP-01_s42_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-544",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "HTTP-500-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/HTTP-500-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-548",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "HTTP-504-01",
+      "seed": 42,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/HTTP-504-01_s42_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-563",
+      "model_id": "qwen3-8b",
+      "scenario_id": "HTTP-POOL-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/HTTP-POOL-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-568",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "HTTP-429-01",
+      "seed": 42,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/HTTP-429-01_s42_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-569",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "DNS-TRUNC-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/DNS-TRUNC-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-577",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "HTTP-403-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/HTTP-403-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-590",
+      "model_id": "qwen3-8b",
+      "scenario_id": "HTTP-ORIGIN-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/HTTP-ORIGIN-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-597",
+      "model_id": "qwen3-8b",
+      "scenario_id": "NET-LAT-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/NET-LAT-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-601",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "DNS-SRV-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/DNS-SRV-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-609",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "HTTP-500-01",
+      "seed": 42,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/HTTP-500-01_s42_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-610",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "HTTP-503-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/HTTP-503-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-623",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "DNS-TRUNC-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/DNS-TRUNC-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-627",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "TLS-CIPH-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/TLS-CIPH-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-635",
+      "model_id": "qwen3-8b",
+      "scenario_id": "DNS-SRV-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/DNS-SRV-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-671",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "NET-LAT-01",
+      "seed": 42,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/NET-LAT-01_s42_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-711",
+      "model_id": "qwen3-8b",
+      "scenario_id": "DNS-REF-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/DNS-REF-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-764",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "HTTP-502-01",
+      "seed": 42,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/HTTP-502-01_s42_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-771",
+      "model_id": "qwen3-8b",
+      "scenario_id": "HTTP-403-01",
+      "seed": 42,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/HTTP-403-01_s42_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-779",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "HTTP-ORIGIN-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/HTTP-ORIGIN-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-805",
+      "model_id": "qwen3-8b",
+      "scenario_id": "HTTP-502-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/HTTP-502-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-809",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "HTTP-POOL-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/HTTP-POOL-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-833",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "HTTP-403-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/HTTP-403-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-845",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "HTTP-504-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/HTTP-504-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-865",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "TLS-CIPH-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/TLS-CIPH-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-885",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "HTTP-429-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/HTTP-429-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-903",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "HTTP-ORIGIN-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/HTTP-ORIGIN-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-922",
+      "model_id": "qwen3-8b",
+      "scenario_id": "TLS-EXP-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/TLS-EXP-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-927",
+      "model_id": "qwen3-8b",
+      "scenario_id": "TLS-CHN-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/TLS-CHN-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-931",
+      "model_id": "qwen3-8b",
+      "scenario_id": "TLS-SNI-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/TLS-SNI-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-946",
+      "model_id": "glm-4-9b-chat",
+      "scenario_id": "DNS-NXD-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/glm-4-9b-chat/DNS-NXD-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-951",
+      "model_id": "qwen3-8b",
+      "scenario_id": "DNS-TRUNC-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/qwen3-8b/DNS-TRUNC-01_s1337_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-962",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "DNS-REF-01",
+      "seed": 2026,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/DNS-REF-01_s2026_r1_diagnostico.json"
+    },
+    {
+      "codigo": "EV-977",
+      "model_id": "phi-4-mini-instruct",
+      "scenario_id": "DNS-DEL-01",
+      "seed": 1337,
+      "ruta_diagnostico": "data/campaign_162/runs/phi-4-mini-instruct/DNS-DEL-01_s1337_r1_diagnostico.json"
+    }
+  ]
+}

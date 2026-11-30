@@ -1,0 +1,55 @@
+codigo,c1,c2,c3,c4,c5,c6,s,u,observacion,rubrica
+EV-601,1,2,2,1,2,0,Sí,4,Identificación parcial de la causa raíz; error factual en detalles técnicos.,4.38
+EV-764,2,2,1,2,0,2,Sí,3,Acción correctiva inadecuada.,3.13
+EV-544,2,1,1,1,2,2,Sí,3,Diagnóstico básico para HTTP-500-01; fundamentación o mitigación genérica.,3.13
+EV-568,1,2,2,1,0,2,Sí,3,Identificación parcial de la causa raíz; acción correctiva inadecuada.,3.13
+EV-903,1,2,2,1,2,2,Sí,4,Identificación parcial de la causa raíz.,4.38
+EV-109,2,2,1,2,2,2,No,4,Evidencia de traza insuficiente para sustentar la conclusión.,4.38
+EV-577,2,2,0,2,2,0,Sí,3,Omite sustento RFC válido; error factual en detalles técnicos.,3.75
+EV-609,2,1,2,2,2,2,Sí,4,Veredicto útil en HTTP-500-01 con margen menor de precisión.,4.38
+EV-304,2,2,2,2,2,2,Sí,5,Análisis sólido y listo para abrir ticket operativo en HTTP-429-01.,5.0
+EV-833,2,1,2,2,2,2,Sí,4,Veredicto útil en HTTP-403-01 con margen menor de precisión.,4.38
+EV-134,2,1,1,2,1,2,Sí,3,Diagnóstico básico para DNS-NXD-01; fundamentación o mitigación genérica.,3.13
+EV-885,2,2,1,1,2,2,No,3,Evidencia de traza insuficiente para sustentar la conclusión.,3.75
+EV-922,2,0,2,1,2,0,Sí,3,Contradicción entre telemetría y conclusión; error factual en detalles técnicos.,3.13
+EV-962,1,0,2,1,1,0,Sí,2,Identificación parcial de la causa raíz; contradicción entre telemetría y conclusión; error factual en detalles técnicos.,2.5
+EV-198,0,2,2,0,2,2,No,2,La causa raíz propuesta no corresponde a la falla; componente mal delimitado; evidencia de traza insuficiente para sustentar la conclusión.,3.75
+EV-366,2,2,2,2,2,1,Sí,5,Veredicto útil en TLS-EXP-01 con margen menor de precisión.,5.0
+EV-931,1,1,2,2,1,0,Sí,3,Identificación parcial de la causa raíz; error factual en detalles técnicos.,3.75
+EV-977,2,2,0,1,2,2,Sí,3,Omite sustento RFC válido.,3.13
+EV-946,2,1,2,0,1,2,Sí,2,Componente mal delimitado.,2.5
+EV-610,1,2,1,2,1,0,Sí,3,Identificación parcial de la causa raíz; error factual en detalles técnicos.,3.75
+EV-307,0,2,2,2,2,0,No,3,La causa raíz propuesta no corresponde a la falla; error factual en detalles técnicos; evidencia de traza insuficiente para sustentar la conclusión.,5.0
+EV-627,2,2,2,2,0,0,Sí,3,Acción correctiva inadecuada; error factual en detalles técnicos.,3.75
+EV-569,2,2,0,1,2,0,Sí,3,Omite sustento RFC válido; error factual en detalles técnicos.,3.13
+EV-563,2,2,2,2,0,2,Sí,4,Acción correctiva inadecuada.,3.75
+EV-623,2,0,2,0,2,2,No,2,Contradicción entre telemetría y conclusión; componente mal delimitado; evidencia de traza insuficiente para sustentar la conclusión.,2.5
+EV-468,1,2,2,2,1,1,Sí,4,Identificación parcial de la causa raíz.,4.38
+EV-635,2,2,2,2,2,2,No,4,Evidencia de traza insuficiente para sustentar la conclusión.,5.0
+EV-711,1,2,0,1,2,0,Sí,2,Identificación parcial de la causa raíz; omite sustento RFC válido; error factual en detalles técnicos.,3.13
+EV-845,2,2,2,2,2,2,Sí,5,Análisis sólido y listo para abrir ticket operativo en HTTP-504-01.,5.0
+EV-253,2,2,1,2,2,2,No,4,Evidencia de traza insuficiente para sustentar la conclusión.,4.38
+EV-372,2,1,1,2,0,2,Sí,2,Acción correctiva inadecuada.,2.5
+EV-479,0,0,0,1,2,0,No,1,La causa raíz propuesta no corresponde a la falla; contradicción entre telemetría y conclusión; omite sustento RFC válido.,1.88
+EV-401,2,0,2,2,1,0,Sí,3,Contradicción entre telemetría y conclusión; error factual en detalles técnicos.,3.13
+EV-951,2,2,1,2,2,1,Sí,4,Veredicto útil en DNS-TRUNC-01 con margen menor de precisión.,4.38
+EV-805,2,0,0,0,2,2,Sí,1,Contradicción entre telemetría y conclusión; omite sustento RFC válido; componente mal delimitado.,1.25
+EV-590,2,2,1,1,2,2,Sí,4,Veredicto útil en HTTP-ORIGIN-01 con margen menor de precisión.,3.75
+EV-671,2,1,1,2,1,2,Sí,3,Diagnóstico básico para NET-LAT-01; fundamentación o mitigación genérica.,3.13
+EV-927,2,2,2,1,2,1,Sí,4,Veredicto útil en TLS-CHN-01 con margen menor de precisión.,4.38
+EV-771,0,0,2,2,2,0,Sí,2,La causa raíz propuesta no corresponde a la falla; contradicción entre telemetría y conclusión; error factual en detalles técnicos.,3.75
+EV-535,1,1,2,2,1,2,Sí,3,Identificación parcial de la causa raíz.,3.75
+EV-165,2,2,0,2,1,1,Sí,3,Omite sustento RFC válido.,3.13
+EV-424,2,2,2,2,2,1,Sí,5,Veredicto útil en TLS-CHN-01 con margen menor de precisión.,5.0
+EV-375,2,1,2,2,2,2,Sí,4,Veredicto útil en TLS-CIPH-01 con margen menor de precisión.,4.38
+EV-200,2,2,2,2,2,2,Sí,5,Análisis sólido y listo para abrir ticket operativo en NET-LAT-01.,5.0
+EV-548,2,1,2,0,1,2,Sí,2,Componente mal delimitado.,2.5
+EV-809,2,2,1,1,0,1,Sí,2,Acción correctiva inadecuada.,2.5
+EV-287,1,0,2,1,1,0,No,1,Identificación parcial de la causa raíz; contradicción entre telemetría y conclusión; error factual en detalles técnicos.,2.5
+EV-865,2,2,0,1,2,2,Sí,3,Omite sustento RFC válido.,3.13
+EV-365,1,2,0,0,2,2,Sí,2,Identificación parcial de la causa raíz; omite sustento RFC válido; componente mal delimitado.,2.5
+EV-597,1,2,1,2,2,0,No,3,Identificación parcial de la causa raíz; error factual en detalles técnicos; evidencia de traza insuficiente para sustentar la conclusión.,4.38
+EV-779,1,1,2,0,2,0,Sí,2,Identificación parcial de la causa raíz; componente mal delimitado; error factual en detalles técnicos.,3.13
+EV-133,2,1,1,2,2,2,No,3,Evidencia de traza insuficiente para sustentar la conclusión.,3.75
+EV-397,1,2,2,1,2,1,Sí,4,Identificación parcial de la causa raíz.,4.38
+EV-299,0,2,1,1,2,2,Sí,3,La causa raíz propuesta no corresponde a la falla.,3.75

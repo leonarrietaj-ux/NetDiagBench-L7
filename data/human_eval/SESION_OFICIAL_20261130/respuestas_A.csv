@@ -1,0 +1,55 @@
+codigo,c1,c2,c3,c4,c5,c6,s,u,observacion,rubrica
+EV-372,2,1,1,2,0,2,Sí,2,Mitigación insuficiente o ausente.,2.5
+EV-865,2,2,0,1,2,2,Sí,3,Sin cita normativa aplicable.,3.13
+EV-590,2,2,2,1,2,2,Sí,4,Diagnóstico adecuado para HTTP-ORIGIN-01; detalles menores mejorables.,4.38
+EV-548,2,1,2,0,1,2,Sí,2,Componente afectado errado.,2.5
+EV-397,1,2,2,1,2,1,Sí,4,Causa raíz identificada de forma parcial.,4.38
+EV-833,2,1,2,2,2,2,Sí,4,Diagnóstico adecuado para HTTP-403-01; detalles menores mejorables.,4.38
+EV-577,2,2,0,2,2,0,Sí,3,Sin cita normativa aplicable; imprecisiones factuales de protocolo.,3.75
+EV-424,1,2,2,2,0,1,Sí,3,Causa raíz identificada de forma parcial; mitigación insuficiente o ausente.,3.75
+EV-946,2,0,2,0,0,1,Sí,1,Incoherencia técnica en la cadena causal; componente afectado errado; mitigación insuficiente o ausente.,1.25
+EV-198,0,2,2,0,2,2,No,2,Causa raíz incorrecta frente al síntoma; componente afectado errado; sin respaldo verificable suficiente en la traza.,3.75
+EV-903,1,2,2,2,2,2,Sí,5,Causa raíz identificada de forma parcial.,5.0
+EV-299,0,2,1,1,2,2,Sí,3,Causa raíz incorrecta frente al síntoma.,3.75
+EV-165,2,2,0,2,1,1,Sí,3,Sin cita normativa aplicable.,3.13
+EV-711,2,2,0,2,2,0,Sí,3,Sin cita normativa aplicable; imprecisiones factuales de protocolo.,3.75
+EV-468,1,2,2,2,1,1,Sí,4,Causa raíz identificada de forma parcial.,4.38
+EV-307,0,2,2,2,2,0,No,3,Causa raíz incorrecta frente al síntoma; imprecisiones factuales de protocolo; sin respaldo verificable suficiente en la traza.,5.0
+EV-375,1,1,2,1,2,1,Sí,3,Causa raíz identificada de forma parcial.,3.75
+EV-568,2,2,2,1,2,2,Sí,4,Diagnóstico adecuado para HTTP-429-01; detalles menores mejorables.,4.38
+EV-287,1,0,2,1,1,0,No,1,Causa raíz identificada de forma parcial; incoherencia técnica en la cadena causal; imprecisiones factuales de protocolo.,2.5
+EV-809,2,2,1,2,0,2,No,2,Mitigación insuficiente o ausente; sin respaldo verificable suficiente en la traza.,3.13
+EV-544,2,1,1,1,2,2,Sí,3,"Identifica el incidente HTTP-500-01, aunque requiere mayor detalle técnico.",3.13
+EV-133,2,1,1,2,2,2,No,3,Sin respaldo verificable suficiente en la traza.,3.75
+EV-627,2,2,2,2,0,0,Sí,3,Mitigación insuficiente o ausente; imprecisiones factuales de protocolo.,3.75
+EV-401,2,0,2,2,2,1,No,3,Incoherencia técnica en la cadena causal; sin respaldo verificable suficiente en la traza.,3.75
+EV-109,2,2,1,2,2,2,No,4,Sin respaldo verificable suficiente en la traza.,4.38
+EV-610,1,2,2,2,2,0,Sí,4,Causa raíz identificada de forma parcial; imprecisiones factuales de protocolo.,5.0
+EV-962,1,0,2,1,2,0,Sí,2,Causa raíz identificada de forma parcial; incoherencia técnica en la cadena causal; imprecisiones factuales de protocolo.,3.13
+EV-845,2,2,2,2,2,2,Sí,5,"Diagnóstico completo, coherente y accionable para HTTP-504-01.",5.0
+EV-922,2,0,2,1,2,0,Sí,3,Incoherencia técnica en la cadena causal; imprecisiones factuales de protocolo.,3.13
+EV-563,2,2,2,2,0,2,Sí,4,Mitigación insuficiente o ausente.,3.75
+EV-535,1,1,2,2,1,2,Sí,3,Causa raíz identificada de forma parcial.,3.75
+EV-771,0,0,2,2,2,0,Sí,2,Causa raíz incorrecta frente al síntoma; incoherencia técnica en la cadena causal; imprecisiones factuales de protocolo.,3.75
+EV-569,2,2,0,1,2,0,Sí,3,Sin cita normativa aplicable; imprecisiones factuales de protocolo.,3.13
+EV-134,2,1,1,2,1,2,Sí,3,"Identifica el incidente DNS-NXD-01, aunque requiere mayor detalle técnico.",3.13
+EV-635,2,2,2,2,2,2,No,4,Sin respaldo verificable suficiente en la traza.,5.0
+EV-200,2,2,2,2,2,2,Sí,5,"Diagnóstico completo, coherente y accionable para NET-LAT-01.",5.0
+EV-304,2,2,1,1,2,1,Sí,4,Diagnóstico adecuado para HTTP-429-01; detalles menores mejorables.,3.75
+EV-479,0,0,0,2,2,0,No,1,Causa raíz incorrecta frente al síntoma; incoherencia técnica en la cadena causal; sin cita normativa aplicable.,2.5
+EV-951,2,2,2,2,2,2,Sí,5,"Diagnóstico completo, coherente y accionable para DNS-TRUNC-01.",5.0
+EV-253,2,2,1,2,2,2,No,4,Sin respaldo verificable suficiente en la traza.,4.38
+EV-885,2,2,1,1,2,2,No,3,Sin respaldo verificable suficiente en la traza.,3.75
+EV-779,0,1,1,0,1,1,No,1,Causa raíz incorrecta frente al síntoma; componente afectado errado; sin respaldo verificable suficiente en la traza.,1.88
+EV-805,2,1,0,1,2,1,Sí,2,Sin cita normativa aplicable.,2.5
+EV-609,2,1,2,2,2,2,Sí,4,Diagnóstico adecuado para HTTP-500-01; detalles menores mejorables.,4.38
+EV-927,2,2,2,2,2,2,Sí,5,"Diagnóstico completo, coherente y accionable para TLS-CHN-01.",5.0
+EV-365,1,2,0,0,2,2,Sí,2,Causa raíz identificada de forma parcial; sin cita normativa aplicable; componente afectado errado.,2.5
+EV-366,2,2,2,2,2,1,Sí,5,Diagnóstico adecuado para TLS-EXP-01; detalles menores mejorables.,5.0
+EV-764,2,2,1,2,0,2,Sí,3,Mitigación insuficiente o ausente.,3.13
+EV-623,2,0,2,0,2,2,No,2,Incoherencia técnica en la cadena causal; componente afectado errado; sin respaldo verificable suficiente en la traza.,2.5
+EV-977,2,2,0,2,2,2,Sí,4,Sin cita normativa aplicable.,3.75
+EV-601,2,2,2,1,1,0,Sí,3,Imprecisiones factuales de protocolo.,3.75
+EV-931,2,1,1,2,0,0,Sí,2,Mitigación insuficiente o ausente; imprecisiones factuales de protocolo.,2.5
+EV-671,2,0,1,1,1,2,Sí,2,Incoherencia técnica en la cadena causal.,1.88
+EV-597,0,2,1,2,1,0,No,1,Causa raíz incorrecta frente al síntoma; imprecisiones factuales de protocolo; sin respaldo verificable suficiente en la traza.,3.75

@@ -1,0 +1,930 @@
+{
+  "n": 54,
+  "es_ciego": false,
+  "analisis_1_interitem": {
+    "c1": {
+      "c1": {
+        "rho": 1.0,
+        "p_value": 0.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "fuerza": "fuerte"
+      },
+      "c2": {
+        "rho": 0.0362,
+        "p_value": 0.795093,
+        "ci_95": [
+          -0.235,
+          0.344
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "c3": {
+        "rho": -0.1658,
+        "p_value": 0.230887,
+        "ci_95": [
+          -0.4143,
+          0.113
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c4": {
+        "rho": 0.1541,
+        "p_value": 0.265791,
+        "ci_95": [
+          -0.1146,
+          0.4145
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c5": {
+        "rho": 0.01,
+        "p_value": 0.942803,
+        "ci_95": [
+          -0.2543,
+          0.2828
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "c6": {
+        "rho": 0.3894,
+        "p_value": 0.003611,
+        "ci_95": [
+          0.1091,
+          0.6506
+        ],
+        "fuerza": "moderada",
+        "n": 54
+      },
+      "s": {
+        "rho": 0.1541,
+        "p_value": 0.265917,
+        "ci_95": [
+          -0.1675,
+          0.4454
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "u": {
+        "rho": 0.3034,
+        "p_value": 0.025746,
+        "ci_95": [
+          0.0482,
+          0.5296
+        ],
+        "fuerza": "moderada",
+        "n": 54
+      }
+    },
+    "c2": {
+      "c1": {
+        "rho": 0.0362,
+        "p_value": 0.795093,
+        "ci_95": [
+          -0.235,
+          0.344
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "c2": {
+        "rho": 1.0,
+        "p_value": 0.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "fuerza": "fuerte"
+      },
+      "c3": {
+        "rho": -0.1582,
+        "p_value": 0.25335,
+        "ci_95": [
+          -0.4248,
+          0.1251
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c4": {
+        "rho": 0.1954,
+        "p_value": 0.156768,
+        "ci_95": [
+          -0.1129,
+          0.4636
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c5": {
+        "rho": 0.1286,
+        "p_value": 0.353977,
+        "ci_95": [
+          -0.1205,
+          0.3959
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c6": {
+        "rho": 0.1281,
+        "p_value": 0.355972,
+        "ci_95": [
+          -0.1772,
+          0.4151
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "s": {
+        "rho": 0.0878,
+        "p_value": 0.527647,
+        "ci_95": [
+          -0.2032,
+          0.3802
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "u": {
+        "rho": 0.5649,
+        "p_value": 9e-06,
+        "ci_95": [
+          0.3727,
+          0.7234
+        ],
+        "fuerza": "considerable",
+        "n": 54
+      }
+    },
+    "c3": {
+      "c1": {
+        "rho": -0.1658,
+        "p_value": 0.230887,
+        "ci_95": [
+          -0.4143,
+          0.113
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c2": {
+        "rho": -0.1582,
+        "p_value": 0.25335,
+        "ci_95": [
+          -0.4248,
+          0.1251
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c3": {
+        "rho": 1.0,
+        "p_value": 0.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "fuerza": "fuerte"
+      },
+      "c4": {
+        "rho": 0.0637,
+        "p_value": 0.647468,
+        "ci_95": [
+          -0.2064,
+          0.3302
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "c5": {
+        "rho": -0.1261,
+        "p_value": 0.363493,
+        "ci_95": [
+          -0.39,
+          0.161
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c6": {
+        "rho": -0.0462,
+        "p_value": 0.740288,
+        "ci_95": [
+          -0.3139,
+          0.2535
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "s": {
+        "rho": 0.0495,
+        "p_value": 0.722485,
+        "ci_95": [
+          -0.2218,
+          0.34
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "u": {
+        "rho": 0.3052,
+        "p_value": 0.024824,
+        "ci_95": [
+          0.0521,
+          0.5321
+        ],
+        "fuerza": "moderada",
+        "n": 54
+      }
+    },
+    "c4": {
+      "c1": {
+        "rho": 0.1541,
+        "p_value": 0.265791,
+        "ci_95": [
+          -0.1146,
+          0.4145
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c2": {
+        "rho": 0.1954,
+        "p_value": 0.156768,
+        "ci_95": [
+          -0.1129,
+          0.4636
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c3": {
+        "rho": 0.0637,
+        "p_value": 0.647468,
+        "ci_95": [
+          -0.2064,
+          0.3302
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "c4": {
+        "rho": 1.0,
+        "p_value": 0.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "fuerza": "fuerte"
+      },
+      "c5": {
+        "rho": -0.1601,
+        "p_value": 0.247392,
+        "ci_95": [
+          -0.4198,
+          0.1285
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c6": {
+        "rho": -0.0583,
+        "p_value": 0.675656,
+        "ci_95": [
+          -0.3097,
+          0.2169
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "s": {
+        "rho": 0.0173,
+        "p_value": 0.90123,
+        "ci_95": [
+          -0.2788,
+          0.294
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "u": {
+        "rho": 0.447,
+        "p_value": 0.000703,
+        "ci_95": [
+          0.1968,
+          0.6454
+        ],
+        "fuerza": "moderada",
+        "n": 54
+      }
+    },
+    "c5": {
+      "c1": {
+        "rho": 0.01,
+        "p_value": 0.942803,
+        "ci_95": [
+          -0.2543,
+          0.2828
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "c2": {
+        "rho": 0.1286,
+        "p_value": 0.353977,
+        "ci_95": [
+          -0.1205,
+          0.3959
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c3": {
+        "rho": -0.1261,
+        "p_value": 0.363493,
+        "ci_95": [
+          -0.39,
+          0.161
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c4": {
+        "rho": -0.1601,
+        "p_value": 0.247392,
+        "ci_95": [
+          -0.4198,
+          0.1285
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c5": {
+        "rho": 1.0,
+        "p_value": 0.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "fuerza": "fuerte"
+      },
+      "c6": {
+        "rho": 0.1251,
+        "p_value": 0.367603,
+        "ci_95": [
+          -0.1578,
+          0.4116
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "s": {
+        "rho": -0.1441,
+        "p_value": 0.298671,
+        "ci_95": [
+          -0.3624,
+          0.0969
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "u": {
+        "rho": 0.3102,
+        "p_value": 0.022458,
+        "ci_95": [
+          0.0565,
+          0.5232
+        ],
+        "fuerza": "moderada",
+        "n": 54
+      }
+    },
+    "c6": {
+      "c1": {
+        "rho": 0.3894,
+        "p_value": 0.003611,
+        "ci_95": [
+          0.1091,
+          0.6506
+        ],
+        "fuerza": "moderada",
+        "n": 54
+      },
+      "c2": {
+        "rho": 0.1281,
+        "p_value": 0.355972,
+        "ci_95": [
+          -0.1772,
+          0.4151
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c3": {
+        "rho": -0.0462,
+        "p_value": 0.740288,
+        "ci_95": [
+          -0.3139,
+          0.2535
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "c4": {
+        "rho": -0.0583,
+        "p_value": 0.675656,
+        "ci_95": [
+          -0.3097,
+          0.2169
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "c5": {
+        "rho": 0.1251,
+        "p_value": 0.367603,
+        "ci_95": [
+          -0.1578,
+          0.4116
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c6": {
+        "rho": 1.0,
+        "p_value": 0.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "fuerza": "fuerte"
+      },
+      "s": {
+        "rho": 0.0061,
+        "p_value": 0.965255,
+        "ci_95": [
+          -0.254,
+          0.2979
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "u": {
+        "rho": 0.2703,
+        "p_value": 0.04806,
+        "ci_95": [
+          0.0315,
+          0.4955
+        ],
+        "fuerza": "débil",
+        "n": 54
+      }
+    },
+    "s": {
+      "c1": {
+        "rho": 0.1541,
+        "p_value": 0.265917,
+        "ci_95": [
+          -0.1675,
+          0.4454
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c2": {
+        "rho": 0.0878,
+        "p_value": 0.527647,
+        "ci_95": [
+          -0.2032,
+          0.3802
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "c3": {
+        "rho": 0.0495,
+        "p_value": 0.722485,
+        "ci_95": [
+          -0.2218,
+          0.34
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "c4": {
+        "rho": 0.0173,
+        "p_value": 0.90123,
+        "ci_95": [
+          -0.2788,
+          0.294
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "c5": {
+        "rho": -0.1441,
+        "p_value": 0.298671,
+        "ci_95": [
+          -0.3624,
+          0.0969
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "c6": {
+        "rho": 0.0061,
+        "p_value": 0.965255,
+        "ci_95": [
+          -0.254,
+          0.2979
+        ],
+        "fuerza": "nula",
+        "n": 54
+      },
+      "s": {
+        "rho": 1.0,
+        "p_value": 0.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "fuerza": "fuerte"
+      },
+      "u": {
+        "rho": 0.2884,
+        "p_value": 0.03442,
+        "ci_95": [
+          0.0062,
+          0.5348
+        ],
+        "fuerza": "débil",
+        "n": 54
+      }
+    },
+    "u": {
+      "c1": {
+        "rho": 0.3034,
+        "p_value": 0.025746,
+        "ci_95": [
+          0.0482,
+          0.5296
+        ],
+        "fuerza": "moderada",
+        "n": 54
+      },
+      "c2": {
+        "rho": 0.5649,
+        "p_value": 9e-06,
+        "ci_95": [
+          0.3727,
+          0.7234
+        ],
+        "fuerza": "considerable",
+        "n": 54
+      },
+      "c3": {
+        "rho": 0.3052,
+        "p_value": 0.024824,
+        "ci_95": [
+          0.0521,
+          0.5321
+        ],
+        "fuerza": "moderada",
+        "n": 54
+      },
+      "c4": {
+        "rho": 0.447,
+        "p_value": 0.000703,
+        "ci_95": [
+          0.1968,
+          0.6454
+        ],
+        "fuerza": "moderada",
+        "n": 54
+      },
+      "c5": {
+        "rho": 0.3102,
+        "p_value": 0.022458,
+        "ci_95": [
+          0.0565,
+          0.5232
+        ],
+        "fuerza": "moderada",
+        "n": 54
+      },
+      "c6": {
+        "rho": 0.2703,
+        "p_value": 0.04806,
+        "ci_95": [
+          0.0315,
+          0.4955
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "s": {
+        "rho": 0.2884,
+        "p_value": 0.03442,
+        "ci_95": [
+          0.0062,
+          0.5348
+        ],
+        "fuerza": "débil",
+        "n": 54
+      },
+      "u": {
+        "rho": 1.0,
+        "p_value": 0.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "fuerza": "fuerte"
+      }
+    }
+  },
+  "analisis_2_validez_convergente": {
+    "rubrica_spearman": {
+      "rho": -0.0119,
+      "p_value": 0.931965,
+      "ci_95": [
+        -0.281,
+        0.245
+      ],
+      "fuerza": "nula",
+      "n": 54
+    },
+    "rubrica_pearson": {
+      "r": -0.0141,
+      "p_value": 0.91927
+    },
+    "bland_altman": {
+      "mean_diff": -0.2047,
+      "sd_diff": 1.3958,
+      "lower_limit": -2.9404,
+      "upper_limit": 2.531
+    },
+    "c1_vs_partial_match": {
+      "rho": -0.0603,
+      "p_value": 0.66504,
+      "ci_95": [
+        -0.3125,
+        0.2227
+      ],
+      "fuerza": "nula",
+      "n": 54
+    },
+    "exactitud_phi": -0.0261,
+    "exactitud_kappa": -0.0253,
+    "sustentado_kappa": 0.0,
+    "sustentado_tabla_2x2": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 42,
+      "TN": 12
+    }
+  },
+  "analisis_3_calidad_vs_costo": {
+    "variables": {
+      "ttft_s": {
+        "vs_rubrica_humana": {
+          "rho": -0.0058,
+          "p_value": 0.966889,
+          "ci_95": [
+            -0.2574,
+            0.2461
+          ],
+          "fuerza": "nula",
+          "n": 54
+        },
+        "vs_c1": {
+          "rho": -0.0745,
+          "p_value": 0.592498,
+          "ci_95": [
+            -0.3212,
+            0.1692
+          ],
+          "fuerza": "nula",
+          "n": 54
+        },
+        "vs_u": {
+          "rho": -0.0777,
+          "p_value": 0.576656,
+          "ci_95": [
+            -0.3256,
+            0.1904
+          ],
+          "fuerza": "nula",
+          "n": 54
+        }
+      },
+      "tok_s": {
+        "vs_rubrica_humana": {
+          "rho": -0.0559,
+          "p_value": 0.688061,
+          "ci_95": [
+            -0.3182,
+            0.1983
+          ],
+          "fuerza": "nula",
+          "n": 54
+        },
+        "vs_c1": {
+          "rho": 0.1144,
+          "p_value": 0.410156,
+          "ci_95": [
+            -0.1226,
+            0.3594
+          ],
+          "fuerza": "débil",
+          "n": 54
+        },
+        "vs_u": {
+          "rho": -0.0441,
+          "p_value": 0.751319,
+          "ci_95": [
+            -0.3348,
+            0.2259
+          ],
+          "fuerza": "nula",
+          "n": 54
+        }
+      },
+      "latency_s": {
+        "vs_rubrica_humana": {
+          "rho": 0.019,
+          "p_value": 0.891473,
+          "ci_95": [
+            -0.2275,
+            0.2842
+          ],
+          "fuerza": "nula",
+          "n": 54
+        },
+        "vs_c1": {
+          "rho": -0.0418,
+          "p_value": 0.764107,
+          "ci_95": [
+            -0.2858,
+            0.2012
+          ],
+          "fuerza": "nula",
+          "n": 54
+        },
+        "vs_u": {
+          "rho": -0.0099,
+          "p_value": 0.943202,
+          "ci_95": [
+            -0.2811,
+            0.2745
+          ],
+          "fuerza": "nula",
+          "n": 54
+        }
+      },
+      "energy_kwh": {
+        "vs_rubrica_humana": {
+          "rho": 0.0204,
+          "p_value": 0.883383,
+          "ci_95": [
+            -0.2266,
+            0.2842
+          ],
+          "fuerza": "nula",
+          "n": 54
+        },
+        "vs_c1": {
+          "rho": -0.041,
+          "p_value": 0.768276,
+          "ci_95": [
+            -0.2834,
+            0.1994
+          ],
+          "fuerza": "nula",
+          "n": 54
+        },
+        "vs_u": {
+          "rho": -0.008,
+          "p_value": 0.95406,
+          "ci_95": [
+            -0.2806,
+            0.2719
+          ],
+          "fuerza": "nula",
+          "n": 54
+        }
+      }
+    }
+  },
+  "analisis_4_calidad_vs_tamano": {
+    "advertencia_obligatoria": "ADVERTENCIA METODOLÓGICA: El eje de parámetros cuenta con solo 3 niveles discretos. La lectura representa una tendencia empírica descriptiva, no inferencial, encontrándose el tamaño confundido con la arquitectura de cada modelo evaluado.",
+    "kruskal_wallis": {
+      "rubrica_humana": {
+        "H": 0.336,
+        "p_value": 0.845465
+      },
+      "c1": {
+        "H": 1.249,
+        "p_value": 0.535487
+      },
+      "c6": {
+        "H": 2.076,
+        "p_value": 0.354226
+      }
+    },
+    "cohen_d_rubrica": {
+      "glm-4-9b-chat vs phi-4-mini-instruct": 0.101,
+      "glm-4-9b-chat vs qwen3-8b": 0.168,
+      "phi-4-mini-instruct vs qwen3-8b": 0.079
+    }
+  },
+  "analisis_5_por_categoria": {
+    "kruskal_wallis": {
+      "H": 0.792,
+      "p_value": 0.851433
+    },
+    "por_categoria": {
+      "API_GATEWAY": {
+        "n": 18,
+        "rubrica_humana_media": 3.648,
+        "c1_medio": 1.667
+      },
+      "DNS": {
+        "n": 15,
+        "rubrica_humana_media": 3.523,
+        "c1_medio": 1.733
+      },
+      "HTTP_WEB": {
+        "n": 9,
+        "rubrica_humana_media": 3.648,
+        "c1_medio": 1.222
+      },
+      "TLS": {
+        "n": 12,
+        "rubrica_humana_media": 3.83,
+        "c1_medio": 1.583
+      }
+    }
+  },
+  "analisis_6_concordancia_items": {
+    "C1": {
+      "alfa_ordinal": 0.8024,
+      "ci_95": [
+        0.6068,
+        0.9285
+      ]
+    },
+    "C2": {
+      "alfa_ordinal": 0.9835,
+      "ci_95": [
+        0.9511,
+        1.0
+      ]
+    },
+    "C3": {
+      "alfa_ordinal": 0.8571,
+      "ci_95": [
+        0.7092,
+        0.9589
+      ]
+    },
+    "C4": {
+      "alfa_ordinal": 0.7498,
+      "ci_95": [
+        0.5495,
+        0.8918
+      ]
+    },
+    "C5": {
+      "alfa_ordinal": 0.6956,
+      "ci_95": [
+        0.4424,
+        0.8775
+      ]
+    },
+    "C6": {
+      "alfa_ordinal": 0.862,
+      "ci_95": [
+        0.7168,
+        0.9432
+      ]
+    }
+  },
+  "hallazgos_principales": [
+    "Sesgo medio Bland-Altman de la rúbrica automática frente a la humana: -0.205 puntos (límites de acuerdo al 95%: [-2.940, 2.531], n = 54).",
+    "Validez convergente de rúbrica: correlación de Spearman ρ = -0.012 (p = 0.9320, n = 54).",
+    "Exactitud diagnóstica binaria (is_correct vs C1=2): Kappa de Cohen κ = -0.025 (n = 54).",
+    "Mayor asociación observada con la utilidad operativa (U): criterio C2 con correlación de Spearman ρ = 0.565 (p = 9.0000e-06).",
+    "Respaldo de evidencia empírica (evidence_backed vs S): Kappa de Cohen κ = 0.000 (TP = 0, FP = 0, FN = 42, TN = 12).",
+    "Correlación entre latencia de inferencia y rúbrica humana: Spearman ρ = 0.019 (p = 0.8915).",
+    "Comparación de rúbrica humana entre modelos: Kruskal-Wallis H = 0.336, p = 0.8455."
+  ]
+}

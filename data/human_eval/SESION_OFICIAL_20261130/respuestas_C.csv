@@ -1,0 +1,11 @@
+codigo,c1,c2,c3,c4,c5,c6,s,u,observacion,rubrica
+EV-424,2,2,2,2,2,1,Sí,5,"Adjudicación E3: diagnóstico de terminación TLS coherente y accionable, con imprecisión factual menor en C6.",5.0
+EV-711,1,2,0,1,2,0,Sí,2,Adjudicación E3: causa raíz y componente parciales frente al rechazo ACL; omite sustento normativo preciso y presenta error factual.,3.13
+EV-375,2,1,2,2,2,2,Sí,4,Adjudicación E3: evidencia OpenSSL verificable y mitigación adecuada para incompatibilidad de cifrados; ligero salto de coherencia en C2.,4.38
+EV-568,2,2,2,1,2,2,Sí,4,Adjudicación E3: identifica rate limiting HTTP 429 con evidencia curl y RFC 9110; componente vecino al módulo exacto.,4.38
+EV-809,2,2,1,2,0,2,No,2,Adjudicación E3: identifica agotamiento del pool pero sin comando activo verificable en traza (S=No) y mitigación insuficiente.,3.13
+EV-401,2,0,2,2,1,0,Sí,3,"Adjudicación E3: identifica rechazo DNS REFUSED por ACL con cita RFC 1035, pero presenta ruptura de coherencia (C2=0) y error factual (C6=0).",3.13
+EV-779,1,1,2,0,2,0,Sí,2,"Adjudicación E3: salida con fallo de formato, causa parcial, componente errado (nginx-api-gateway en lugar del origen) y error factual.",3.13
+EV-601,2,2,2,1,1,0,Sí,3,"Adjudicación E3: causa raíz SERVFAIL correcta con cita RFC 1035; componente vecino, mitigación genérica y error factual en detalles (C6=0).",3.75
+EV-931,2,1,1,2,0,0,Sí,2,"Adjudicación E3: identifica discrepancia SNI/SAN y componente exacto, pero con mitigación insuficiente (C5=0) y error factual (C6=0).",2.5
+EV-597,0,2,1,2,1,0,No,1,Adjudicación E3: causa raíz incorrecta (confunde latencia de enlace tc netem con bloqueo SQL en base de datos) y sin respaldo verificable en traza (S=No).,3.75

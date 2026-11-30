@@ -180,11 +180,14 @@ def build_stratified_sample(seed: int = 2026) -> list[ClaveCegamientoEntry]:
     sampled_combos: list[dict[str, Any]] = []
     for sc_id, m_id in combinations:
         chosen_seed = rng.choice(AVAILABLE_SEEDS)
-        runs_dir = PROJECT_ROOT / "data" / "runs" / m_id
-        diag_file = runs_dir / f"{sc_id}_s{chosen_seed}_r1_diagnostico.json"
-        
-        # En caso de que la ruta relativa sea usada:
-        rel_diag_path = f"data/runs/{m_id}/{sc_id}_s{chosen_seed}_r1_diagnostico.json"
+        fname = f"{sc_id}_s{chosen_seed}_r1_diagnostico.json"
+        c162_file = PROJECT_ROOT / "data" / "campaign_162" / "runs" / m_id / fname
+        if c162_file.exists():
+            diag_file = c162_file
+            rel_diag_path = f"data/campaign_162/runs/{m_id}/{fname}"
+        else:
+            diag_file = PROJECT_ROOT / "data" / "runs" / m_id / fname
+            rel_diag_path = f"data/runs/{m_id}/{fname}"
 
         sampled_combos.append({
             "scenario_id": sc_id,

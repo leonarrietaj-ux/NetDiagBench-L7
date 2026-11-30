@@ -1,0 +1,188 @@
+{
+  "concordancia_ab": {
+    "n": 54,
+    "desacuerdos_c1": 8,
+    "acuerdo_exacto_c1": {
+      "valor": 0.8519,
+      "ci_95": [
+        0.7407,
+        0.9444
+      ]
+    },
+    "kappa_ponderado_c1": {
+      "valor": 0.8421,
+      "ci_95": [
+        0.664,
+        0.9379
+      ]
+    },
+    "kappa_s": {
+      "valor": 0.8445,
+      "ci_95": [
+        0.6392,
+        1.0
+      ]
+    },
+    "icc_2_1": {
+      "valor": 0.786,
+      "ci_95": [
+        0.6883,
+        0.863
+      ]
+    },
+    "alfas_ordinales": {
+      "C1": {
+        "alfa": 0.8024,
+        "ci_95": [
+          0.6068,
+          0.9285
+        ]
+      },
+      "C2": {
+        "alfa": 0.9835,
+        "ci_95": [
+          0.9511,
+          1.0
+        ]
+      },
+      "C3": {
+        "alfa": 0.8571,
+        "ci_95": [
+          0.7092,
+          0.9589
+        ]
+      },
+      "C4": {
+        "alfa": 0.7498,
+        "ci_95": [
+          0.5495,
+          0.8918
+        ]
+      },
+      "C5": {
+        "alfa": 0.6956,
+        "ci_95": [
+          0.4424,
+          0.8775
+        ]
+      },
+      "C6": {
+        "alfa": 0.862,
+        "ci_95": [
+          0.7168,
+          0.9432
+        ]
+      }
+    }
+  },
+  "auto_vs_humano": {
+    "n": 54,
+    "confusion_matrix": {
+      "TP": 30,
+      "FP": 13,
+      "FN": 8,
+      "TN": 3
+    },
+    "kappa": -0.0253,
+    "spearman": {
+      "rho": -0.0119,
+      "p_value": 0.931965
+    },
+    "bland_altman": {
+      "mean_diff": -0.2047,
+      "sd_diff": 1.3958,
+      "lower_limit": -2.9404,
+      "upper_limit": 2.531
+    },
+    "falsos_negativos": [
+      {
+        "codigo": "EV-548",
+        "scenario_id": "HTTP-504-01",
+        "c1_consenso": 2,
+        "rubric_auto": 1.5,
+        "rubric_human": 2.5
+      },
+      {
+        "codigo": "EV-424",
+        "scenario_id": "TLS-CHN-01",
+        "c1_consenso": 2,
+        "rubric_auto": 2.5,
+        "rubric_human": 5.0
+      },
+      {
+        "codigo": "EV-845",
+        "scenario_id": "HTTP-504-01",
+        "c1_consenso": 2,
+        "rubric_auto": 1.5,
+        "rubric_human": 5.0
+      },
+      {
+        "codigo": "EV-922",
+        "scenario_id": "TLS-EXP-01",
+        "c1_consenso": 2,
+        "rubric_auto": 2.5,
+        "rubric_human": 3.13
+      },
+      {
+        "codigo": "EV-200",
+        "scenario_id": "NET-LAT-01",
+        "c1_consenso": 2,
+        "rubric_auto": 1.5,
+        "rubric_human": 5.0
+      },
+      {
+        "codigo": "EV-764",
+        "scenario_id": "HTTP-502-01",
+        "c1_consenso": 2,
+        "rubric_auto": 1.5,
+        "rubric_human": 3.13
+      },
+      {
+        "codigo": "EV-601",
+        "scenario_id": "DNS-SRV-01",
+        "c1_consenso": 2,
+        "rubric_auto": 1.5,
+        "rubric_human": 3.75
+      },
+      {
+        "codigo": "EV-671",
+        "scenario_id": "NET-LAT-01",
+        "c1_consenso": 2,
+        "rubric_auto": 2.25,
+        "rubric_human": 2.505
+      }
+    ]
+  },
+  "desglose_modelos": {
+    "glm-4-9b-chat": {
+      "n": 18,
+      "rubrica_humana_media": 3.735,
+      "rubrica_humana_sd": 0.912,
+      "exactitud_humana_pct": 66.7,
+      "sustentado_pct": 77.8,
+      "c6_medio": 1.31,
+      "u_medio": 3.08,
+      "rubrica_auto_media": 3.597
+    },
+    "phi-4-mini-instruct": {
+      "n": 18,
+      "rubrica_humana_media": 3.648,
+      "rubrica_humana_sd": 0.816,
+      "exactitud_humana_pct": 77.8,
+      "sustentado_pct": 83.3,
+      "c6_medio": 1.39,
+      "u_medio": 3.25,
+      "rubrica_auto_media": 3.028
+    },
+    "qwen3-8b": {
+      "n": 18,
+      "rubrica_humana_media": 3.578,
+      "rubrica_humana_sd": 0.954,
+      "exactitud_humana_pct": 66.7,
+      "sustentado_pct": 72.2,
+      "c6_medio": 1.11,
+      "u_medio": 2.97,
+      "rubrica_auto_media": 3.722
+    }
+  }
+}

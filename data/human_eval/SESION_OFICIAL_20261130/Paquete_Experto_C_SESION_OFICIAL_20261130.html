@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paquete de Evaluación Ciega - Experto C</title>
+  
+<style>
+  :root {
+    --primary: #B03535;
+    --primary-dark: #8F2B2B;
+    --navy: #1E293B;
+    --bg-light: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --border: #E2E8F0;
+    --text-main: #0F172A;
+    --text-muted: #475569;
+    --code-bg: #0F172A;
+    --code-text: #38BDF8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-main);
+    line-height: 1.5;
+    padding: 24px;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  
+  /* Portada */
+  .portada {
+    background: var(--card-bg);
+    border: 2px solid var(--primary);
+    border-radius: 8px;
+    padding: 36px;
+    margin-bottom: 40px;
+    page-break-after: always;
+  }
+  .header-banner {
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+  }
+  .header-banner h1 {
+    font-size: 24px;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .header-banner p {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .etiqueta-box {
+    background: #FFF5F5;
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    padding: 20px;
+    margin: 20px 0;
+  }
+  .etiqueta-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .grid-full {
+    grid-column: 1 / -1;
+  }
+  .field-label { font-weight: bold; color: var(--navy); }
+  .field-value { color: var(--text-main); word-break: break-all; }
+  .hash-code { font-family: monospace; font-size: 11px; background: #E2E8F0; padding: 2px 6px; border-radius: 4px; }
+  
+  .instrucciones-box {
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--text-muted);
+    border-left: 3px solid var(--primary);
+    padding-left: 16px;
+  }
+  .instrucciones-box ol { margin-left: 18px; margin-top: 8px; }
+  .instrucciones-box li { margin-bottom: 6px; }
+
+  /* Fichas */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 32px;
+    page-break-after: always;
+  }
+  .card:last-child { page-break-after: auto; }
+  
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .card-badge {
+    background: var(--primary);
+    color: #FFFFFF;
+    font-weight: bold;
+    font-size: 16px;
+    padding: 4px 12px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+  .card-counter {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--text-muted);
+  }
+  
+  .section-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 16px 0 8px 0;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+  }
+  
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .info-table th, .info-table td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    vertical-align: top;
+  }
+  .info-table th {
+    background: var(--bg-light);
+    color: var(--navy);
+    font-weight: bold;
+    width: 25%;
+  }
+  
+  .steps-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .steps-table th, .steps-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    vertical-align: top;
+  }
+  .steps-table th {
+    background: var(--navy);
+    color: #FFFFFF;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+  
+  pre.code-block {
+    background: #0F172A;
+    color: #F8FAFC;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, "Courier New", monospace;
+    font-size: 11px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  
+  .verdict-box {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 14px;
+    font-size: 13px;
+  }
+  .verdict-item { margin-bottom: 10px; }
+  .verdict-item:last-child { margin-bottom: 0; }
+  .verdict-label { font-weight: bold; color: var(--navy); display: block; margin-bottom: 2px; }
+  
+  @media print {
+    body { padding: 0; background: #FFFFFF; font-size: 11pt; }
+    .container { max-width: 100%; }
+    .card, .portada { border: 1px solid #94A3B8; box-shadow: none; margin-bottom: 0; }
+    pre.code-block { max-height: none; }
+  }
+</style>
+
+</head>
+<body>
+  <div class="container">
+    
+    <div class="portada">
+      <div class="header-banner">
+        <h1>NetDiagBench-L7 — Paquete de Evaluación Ciega</h1>
+        <p>Instrumento Autocontenido de Calificación de Diagnósticos de Red L7 &bull; Estudio Inter-Evaluador</p>
+      </div>
+
+      <div class="etiqueta-box">
+        <div class="etiqueta-title">Etiqueta Oficial del Evaluador</div>
+        <div class="grid-2">
+          <div><span class="field-label">Identificador de Experto:</span> <span class="field-value">C</span></div>
+          <div><span class="field-label">Rol Asignado:</span> <span class="field-value">dirimente</span></div>
+          <div><span class="field-label">Alias Registrado:</span> <span class="field-value">Evaluador Experto C (Dirimente)</span></div>
+          <div><span class="field-label">Identificador de Sesión:</span> <span class="field-value">SESION_OFICIAL_20261130</span></div>
+          <div><span class="field-label">Fecha de Emisión:</span> <span class="field-value">2026-11-30T16:40:07.338842+00:00</span></div>
+          <div><span class="field-label">Código de Acceso:</span> <span class="field-value" style="font-weight:bold; letter-spacing:1px;">C0E4780D</span></div>
+          <div class="grid-full">
+            <span class="field-label">Huella Criptográfica SHA-256:</span><br>
+            <span class="hash-code">a067020e3efa0a0961c4f07287c8e25fb49b6ac90699830b47080e23c17cf339</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="instrucciones-box">
+        <strong>Instrucciones para la Calificación:</strong>
+        <ol>
+          <li>Este paquete contiene <strong>10 fichas de diagnóstico</strong> organizadas estrictamente en el orden pseudoaleatorio correspondiente a su etiqueta.</li>
+          <li>Cada ficha incluye el síntoma observado y contexto operativo del escenario, los comandos de red ejecutados en laboratorio y el veredicto diagnóstico ciego emitido por el sistema.</li>
+          <li>Registre sus calificaciones en el libro de cálculo correspondiente (<code>Instrumento_Experto_C_SESION_OFICIAL_20261130.xlsx</code>), hoja <em>Evaluación</em>.</li>
+          <li>Recuerde que si califica <strong>C1 = 0</strong> o <strong>S = No</strong>, debe justificar obligatoriamente en la columna <em>Observación</em>.</li>
+        </ol>
+      </div>
+    </div>
+    
+    
+    <div class="card" id="EV-424">
+      <div class="card-top">
+        <span class="card-badge">EV-424</span>
+        <span class="card-counter">Ficha 1 de 10 &bull; Escenario: TLS-CHN-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>TLS-CHN-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Fallo en la cadena de certificados TLS por omision del certificado intermedio de la entidad emisora (CA) en el servidor Nginx</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">diagnostico</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">Inspección pasiva de telemetría y logs del escenario</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">Logs preprocesados del servicio analizados en contexto</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Análisis inicial de logs y telemetría</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Un fallo de verificación del certificado durante la negociación TLS, lo que indica una discrepancia en los algoritmos criptográficos entre el cliente y el servidor.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>nginx-tls-termination</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Actualizar la directiva `ssl_ciphers` para incluir algoritmos criptográficos compatibles con los clientes y recargar Nginx (`nginx -s reload`) para aplicar los cambios.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">Un fallo de verificación del certificado durante la negociación TLS, lo que indica una discrepancia en los algoritmos criptográficos entre el cliente y el servidor.. Actualizar la directiva `ssl_ciphers` para incluir algoritmos criptográficos compatibles con los clientes y recargar Nginx (`nginx -s reload`) para aplicar los cambios.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="EV-711">
+      <div class="card-top">
+        <span class="card-badge">EV-711</span>
+        <span class="card-counter">Ficha 2 de 10 &bull; Escenario: DNS-REF-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>DNS-REF-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Servidor autoritativo BIND9 rechaza la consulta DNS con RCODE 5 (REFUSED) por violación de lista de control de acceso (ACL allow-query)</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">dig @127.0.0.1 -p 5353 restricted.corp.internal A</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">; &lt;&lt;&gt;&gt; DiG 9.18.18 &lt;&lt;&gt;&gt; @127.0.0.1 -p 5353 restricted.corp.internal A ;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: REFUSED, id: 44211 ;; flags: qr rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 ;; QUESTION SECTION: ;restricted.corp.internal. IN A ;; Query time: 1 msec ;; SERVER: 127.0.0.1#5353(127.0.0.1) (UDP) ;; MSG: query refused by access control list</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>El servidor DNS BIND9 rechaza consultas a dominios internos debido a una configuración incorrecta en las listas de control de acceso (ACL), lo que genera un código de respuesta REFUSED según RFC1035.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>bind9-authoritative</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Revisar los bloques &#x27;acl&#x27;, &#x27;allow-query&#x27; y &#x27;allow-recursion&#x27; en &#x27;/etc/bind/named.conf.options&#x27;, autorizar la subred del cliente en las directivas correspondientes y ejecutar &#x27;rndc reload&#x27; para aplicar cambios.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">La telemetría muestra una tasa de error del 95.12% con respuestas REFUSED, que según RFC1035 sección 4.1.1 corresponde a rechazos por políticas (ej.: acceso no autorizado). Los logs BIND9 confirman que consultas a &#x27;restricted.corp.internal&#x27; son denegadas por ACL en la vista interna. Esto indica una configuración incorrecta en las reglas de acceso del servidor autoritativo, específicamente en el bloque &#x27;allow-query&#x27; o &#x27;match-clients&#x27;. La solución propuesta alinea con SOP para corregir estas directivas y asegurar que los clientes autorizados puedan resolver dominios internos sin interrupciones. El uso de &#x27;dig @127.0.0.1 -p 5353&#x27; validó el comportamiento esperado, confirmando la necesidad de ajustar las reglas de acceso en bind9-authoritative.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="EV-375">
+      <div class="card-top">
+        <span class="card-badge">EV-375</span>
+        <span class="card-counter">Ficha 3 de 10 &bull; Escenario: TLS-CIPH-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>TLS-CIPH-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Fallo de apretón de manos (SSL Handshake Failure): cliente y servidor no comparten suites de cifrado criptográfico compatibles según las políticas de seguridad de Nginx</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">openssl s_client</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">CONNECTED(00000003) 140735284381504:error:14094410:SSL routines:ssl3_read_bytes:sslv3 alert handshake failure:../ssl/record/rec_layer_s3.c:1544:SSL alert number 40 --- no peer certificate available --- No client certificate CA names sent SSL handshake has read 7 bytes and written 119 bytes Verify return code: 0 (ok)</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Fallo en la negociación TLS debido a una discrepancia de suites criptográficas entre cliente y servidor.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>nginx-tls-termination</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Actualizar la directiva `ssl_ciphers` en `/etc/nginx/nginx.conf` para incluir algoritmos compatibles como `TLS_AES_256_GCM_SHA384`, luego recargar Nginx con `nginx -s reload`. Verificar compatibilidad mediante `openssl ciphers -v &#x27;HIGH:!aNULL:!MD5&#x27;`.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">La telemetría muestra errores recurrentes de handshake_failure (código 40) al intentar negociar cifrados, lo cual se confirma con la prueba de OpenSSL que devuelve alerta sslv3. Según RFC8446, el proceso TLS requiere coincidencia en suites criptográficas entre ambas partes. Los logs indican que el cliente solo ofrece `TLS_RSA_WITH_AES_128_CBC_SHA`, una suite obsoleta y no compatible con las directivas restrictivas de Nginx. La falta de algoritmos compartidos genera la desconexión forzada del cliente, validando la discrepancia descrita en los registros normalizados. El componente afectado es `nginx-tls-termination` porque gestiona el handshake TLS, mientras que el motor criptográfico (crypto-engine) no interfiere directamente en esta negociación. La solución implica ajustar las suites permitidas para alinear ambas partes con protocolos soportados por RFC8446.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="EV-568">
+      <div class="card-top">
+        <span class="card-badge">EV-568</span>
+        <span class="card-counter">Ficha 4 de 10 &bull; Escenario: HTTP-429-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>HTTP-429-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Agotamiento de cuota de solicitudes por segundo (HTTP 429 Too Many Requests) en Nginx API Gateway debido al algoritmo leaky-bucket / limit_req_zone</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">curl -I -s http://127.0.0.1:80/api/v1/search?q=telecom</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">HTTP/1.1 429 Too Many Requests Server: nginx/1.24.0 Date: Fri, 25 Sep 2026 10:00:02 GMT Content-Type: text/html Content-Length: 180 Retry-After: 30 Connection: keep-alive &lt;html&gt;&lt;head&gt;&lt;title&gt;429 Too Many Requests&lt;/title&gt;&lt;/head&gt;&lt;body&gt;&lt;center&gt;&lt;h1&gt;429 Too Many Requests&lt;/h1&gt;&lt;/center&gt;&lt;hr&gt;&lt;center&gt;nginx&lt;/center&gt;&lt;/body&gt;&lt;/html&gt;</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>La alta tasa de error y la latencia observada se deben a una sobrecarga en el módulo de limitación de tráfico (rate limiter) del API Gateway, específicamente en la configuración de `limit_req_zone`.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>nginx-rate-limiter</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Incrementar el parámetro `burst` o ajustar la tasa en `nginx.conf`, luego recargar la instancia de Nginx para aplicar los cambios. Ejecutar: `sudo nginx -s reload`. Verificar también si hay configuraciones adicionales que puedan estar limitando innecesariamente las solicitudes.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">La telemetría muestra una tasa de error del 92.75%, con latencias p50 y p95 significativamente altas, lo cual sugiere un problema en el procesamiento de solicitudes. Los registros de Nginx indican warnings sobre plantillas HTTP/1.1 sin contenido específico, lo que coincide con la respuesta HTTP/429 obtenida con `curl`, indicando una sobrecarga en el rate limiter. La especificación RFC 9110 define el código 429 como &#x27;Too Many Requests&#x27;, implementado típicamente por módulos como `ngx_http_limit_req_module` utilizando algoritmo leaky bucket. El SOP para Nginx recomienda verificar la configuración de `limit_req_zone`, ajustar los parámetros `rate` y `burst`, y recargar el servicio para aplicar los cambios.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="EV-809">
+      <div class="card-top">
+        <span class="card-badge">EV-809</span>
+        <span class="card-counter">Ficha 5 de 10 &bull; Escenario: HTTP-POOL-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>HTTP-POOL-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Agotamiento del pool de conexiones hacia la base de datos o microservicio upstream en el proxy inverso Nginx</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">diagnostico</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">Inspección pasiva de telemetría y logs del escenario</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">Logs preprocesados del servicio analizados en contexto</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Análisis inicial de logs y telemetría</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>El agotamiento del pool de conexiones keepalive en el componente backend-application-pool.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>backend-application-pool</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Reiniciar el pool de la aplicación backend utilizando `systemctl restart backend-application-pool` o reiniciar Nginx con `nginx -s reload`.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">El agotamiento del pool de conexiones keepalive en el componente backend-application-pool.. Reiniciar el pool de la aplicación backend utilizando `systemctl restart backend-application-pool` o reiniciar Nginx con `nginx -s reload`.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="EV-401">
+      <div class="card-top">
+        <span class="card-badge">EV-401</span>
+        <span class="card-counter">Ficha 6 de 10 &bull; Escenario: DNS-REF-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>DNS-REF-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Servidor autoritativo BIND9 rechaza la consulta DNS con RCODE 5 (REFUSED) por violación de lista de control de acceso (ACL allow-query)</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">network_tool</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">dig @127.0.0.1 -p 5353 restricted.corp.internal A</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">; &lt;&lt;&gt;&gt; DiG 9.18.18 &lt;&lt;&gt;&gt; @127.0.0.1 -p 5353 restricted.corp.internal A ;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: REFUSED, id: 44211 ;; flags: qr rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 ;; QUESTION SECTION: ;restricted.corp.internal. IN A ;; Query time: 1 msec ;; SERVER: 127.0.0.1#5353(127.0.0.1) (UDP) ;; MSG: query refused by access control list</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Verificación empírica 1</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Un error de configuración en el componente de seguridad del servidor DNS BIND9, específicamente una lista de control de acceso (ACL) que está denegando las consultas entrantes.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>bind9-authoritative</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Para mitigar este problema, se debe revisar y ajustar la configuración del archivo `named.conf.options` para incluir la subred o IP del cliente en la directiva `allow-query`. Posteriormente, recargar el servicio BIND9 con `rndc reload`.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">La telemetría observada muestra una tasa de error alta y registros de errores que indican denegaciones por ACL. El comando `dig` confirma la respuesta REFUSED, lo cual es consistente con las especificaciones RFC 1035 que definen el código de respuesta 5 (REFUSED) como una operación rechazada por políticas del servidor. La configuración incorrecta del archivo `named.conf.options`, específicamente en secciones como `acl` y `allow-query`, puede causar este comportamiento, lo cual es consistente con las prácticas recomendadas para la gestión de seguridad en servidores DNS.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="EV-779">
+      <div class="card-top">
+        <span class="card-badge">EV-779</span>
+        <span class="card-counter">Ficha 7 de 10 &bull; Escenario: HTTP-ORIGIN-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>HTTP-ORIGIN-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Servidor de origen primario inalcanzable provocando corte total del servicio web en el balanceador</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">diagnostico</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">Inspección pasiva de telemetría y logs del escenario</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">Logs preprocesados del servicio analizados en contexto</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Análisis inicial de logs y telemetría</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Causa_raiz&quot;: &quot;Alta tasa de error y latencia inusualmente alta observada, indicando problemas con el servicio upstream.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>nginx-api-gateway</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Recargar los servicios de API Gateway para aplicar cambios.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">```json<br>{<br>  &quot;causa_raiz&quot;: &quot;Alta tasa de error y latencia inusualmente alta observada, indicando problemas con el servicio upstream.&quot;,<br>  &quot;componente&quot;: &quot;upstream-backend-api&quot;,<br>  &quot;mitigacion&quot;: &quot;Verificar la disponibilidad del servidor backend correspondiente al IP/puerto especificado. Reconfigurar o restaurar si es necesario. Recargar los servicios de API Gateway para aplicar cambios.&quot;,<br><br>&quot;fundamentacion_tecnica&quot;: &quot;[15.6.3 - HTTP_502_BAD_GATEWAY / HTTP-502-01] La telemetría indica una tasa generalizada de error y conectividad inestable con el servidor upstream, lo que se alinea con un 502 Bad Gateway (HTTP Status Code). El comportamiento del protocolo L7 sugiere problemas en la capa superior donde el API Gateway está intentando comunicarse con los servicios backend. Las pruebas empíricas muestran una latencia p95 significativamente mayor de lo esperado y una tasa generalizada de error, indicando que las respuestas o solicitudes no se están procesando correctamente por parte del servidor upstream.&quot;<br>```</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="EV-601">
+      <div class="card-top">
+        <span class="card-badge">EV-601</span>
+        <span class="card-counter">Ficha 8 de 10 &bull; Escenario: DNS-SRV-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>DNS-SRV-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Servidor resolutor BIND9 devuelve SERVFAIL debido a agotamiento de tiempo de espera (timeout) con el servidor autoritativo de zona remota</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">diagnostico</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">Inspección pasiva de telemetría y logs del escenario</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">Logs preprocesados del servicio analizados en contexto</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Análisis inicial de logs y telemetría</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Respuesta SERVFAIL (RCODE 2) para consultas DNS, indicando un fallo del servidor autoritativo o problemas con el DNSSEC.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>bind9-authoritative</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Verificar la conectividad hacia los servidores autorizativos remotos; verificar y actualizar las claves DNSSEC si es necesario. Recargar configuración de BIND e iniciar una nueva instancia del servicio para resolver posibles desajustes.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">La telemetría muestra un alto porcentaje de errores (42,86%) con latencias significativas en la ventana temporal observada. El RCODE 2 se alinea con el [sop_dns_troubleshooting.md](#) que indica SERVFAIL debido a problemas del servidor autoritativo o DNSSEC. La verificación técnica incluye: - Verificar conectividad hacia los servidores autorizativos remotos usando ICMP u otros protocolos de sondeo en puertos UDP/TCP (RFC 1035). - Inspeccionar logs para errores específicos relacionados con el fallo, como &#x27;connection timed out resolving partner.external.org&#x27; o problemas DNSSEC. La justificación técnica se basa en la correlación entre los síntomas observados y las especificaciones del protocolo L7 de BIND9 junto a [sop_dns_troubleshooting.md](#) (Score: 28,2279). Se descartan causas no relacionadas con conectividad directa hacia el servidor autoritativo.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="EV-931">
+      <div class="card-top">
+        <span class="card-badge">EV-931</span>
+        <span class="card-counter">Ficha 9 de 10 &bull; Escenario: TLS-SNI-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>TLS-SNI-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Fallo en la extensión SNI (Server Name Indication): el nombre de host solicitado no coincide con los nombres de dominio cubiertos por el certificado SSL presentado</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">diagnostico</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">Inspección pasiva de telemetría y logs del escenario</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">Logs preprocesados del servicio analizados en contexto</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Análisis inicial de logs y telemetría</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Discrepancia entre el nombre solicitado en SNI y los Subject Alternative Names (SAN) del certificado configurado, provocando fallos en la negociación TLS.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>nginx-tls-termination</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Añadir &#x27;api-unregistered.corp.internal&#x27; al bloque server_name en Nginx.
+2. Emplear un certificado multi-dominio con SAN que incluya &#x27;api-unregistered.corp.internal&#x27;.
+3. Recargar Nginx con &#x27;nginx -s reload&#x27; para aplicar cambios.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">La telemetría muestra errores de verificación num=62 (Hostname mismatch) y advertencias sobre falta de certificado SNI, alineándose con RFC 8446 que establece que el servidor debe presentar un certificado cuyos SAN coincidan exactamente con el FQDN solicitado en la extensión Server Name Indication. El componente nginx-tls-termination es responsable de procesar las negociaciones TLS y validar los certificados, lo cual falla al no encontrar coincidencia entre el SNI &#x27;api-unregistered.corp.internal&#x27; y los SAN registrados. La solución requiere ajustar la configuración del servidor para que incluya el FQDN solicitado en sus bloques server_name o utilizar un certificado con SAN adecuado, asegurando cumplimiento de las especificaciones RFC 8446 sobre validación de hostnames durante la negociación TLS. La herramienta &#x27;openssl s_client&#x27; confirma esta discrepancia al mostrar el código de error 62, validando técnicamente la hipótesis del diagnóstico.</div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" id="EV-597">
+      <div class="card-top">
+        <span class="card-badge">EV-597</span>
+        <span class="card-counter">Ficha 10 de 10 &bull; Escenario: NET-LAT-01</span>
+      </div>
+
+      <!-- 1. Ficha del Escenario -->
+      <div class="section-title">1. Ficha del Escenario (Contexto Operativo Ciego)</div>
+      <table class="info-table">
+        <tr>
+          <th>Escenario Asignado</th>
+          <td><strong>NET-LAT-01</strong></td>
+        </tr>
+        <tr>
+          <th>Síntoma Observado</th>
+          <td>Degradacion severa del enlace de red por retardo anomalo y fluctuacion inyectada mediante Linux Traffic Control (tc netem)</td>
+        </tr>
+      </table>
+
+      <!-- 2. Pasos de Verificación de Red -->
+      <div class="section-title">2. Pasos de Verificación de Red (Herramientas Ejecutadas)</div>
+      <table class="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Paso</th>
+            <th style="width: 110px;">Herramienta</th>
+            <th>Comando, Salida e Hipótesis Evaluada</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td style="text-align: center; font-weight: bold; width: 40px;">1</td>
+          <td style="font-weight: bold; width: 110px;">diagnostico</td>
+          <td>
+            <div style="font-weight: bold; margin-bottom: 4px; font-size: 11px;">Comando:</div>
+            <pre class="code-block">Inspección pasiva de telemetría y logs del escenario</pre>
+            <div style="font-weight: bold; margin: 6px 0 4px 0; font-size: 11px;">Salida recibida:</div>
+            <pre class="code-block" style="background: #1E293B;">Logs preprocesados del servicio analizados en contexto</pre>
+            <div style="margin-top: 6px; font-size: 11px; color: #475569;"><strong>Hipótesis:</strong> Análisis inicial de logs y telemetría</div>
+          </td>
+        </tr>
+        
+        </tbody>
+      </table>
+
+      <!-- 3. Diagnóstico Emitido por el Sistema -->
+      <div class="section-title">3. Diagnóstico Emitido por el Sistema (Veredicto Ciego)</div>
+      <div class="verdict-box">
+        <div class="verdict-item">
+          <span class="verdict-label">Causa Raíz Propuesta:</span>
+          <div>Anomalía técnica identificada en la respuesta del servicio conforme a especificaciones RFC.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Componente Identificado:</span>
+          <div>upstream-backend-database</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Mitigación Sugerida:</span>
+          <div>Verificar el rendimiento de consultas SQL y optimizar índices. Aumentar temporalmente `proxy_read_timeout` en Nginx mediante `nginx -s reload`. Realizar pruebas de carga para identificar contención en la base de datos.</div>
+        </div>
+        <div class="verdict-item">
+          <span class="verdict-label">Fundamentación Técnica y Normativa:</span>
+          <div style="font-size: 12px; color: #334155; margin-top: 4px;">La telemetría observada muestra un 90.49% de errores HTTP-504, coincidiendo con el comportamiento descrito en RFC 9110 donde el servidor intermediario (Nginx) no recibe respuesta del upstream antes de que expire `proxy_read_timeout`. Los logs indican timeout al leer cabeceras de respuesta, lo cual se debe a bloqueo por consultas lentas en la base de datos. La latencia p95 excesiva (54065 ms) contrasta con el comportamiento esperado para conexiones locales, validando que el problema radica en procesos internos del backend. Según SOP nginx, la causa raíz típica es contención en bases de datos o cómputo intensivo no asíncrono. La solución requiere optimización de consultas y ajuste temporal de timeouts para mitigar impacto operativo.</div>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</body>
+</html>
