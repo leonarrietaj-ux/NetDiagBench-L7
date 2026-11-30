@@ -2577,7 +2577,7 @@ def vista_comparativo_fragment():
 
                     </svg>
 
-                    <span class="text-xs font-semibold text-slate-200 tracking-wide">Cargando Informe Comparativo (OE4)...</span>
+                    <span class="text-xs font-semibold text-white tracking-wide" style="color: #ffffff;">Cargando Informe Comparativo (OE4)...</span>
 
                 </div>
 
@@ -2621,7 +2621,7 @@ def vista_correlacion_fragment():
 
                     </svg>
 
-                    <span class="text-xs font-semibold text-slate-200 tracking-wide">Cargando Análisis Correlacional (SciPy)...</span>
+                    <span class="text-xs font-semibold text-white tracking-wide" style="color: #ffffff;">Cargando Análisis Correlacional (SciPy)...</span>
 
                 </div>
 
@@ -2665,7 +2665,7 @@ def vista_consolidado_fragment():
 
                     </svg>
 
-                    <span class="text-xs font-semibold text-slate-200 tracking-wide">Cargando Informe Consolidado (HTML)...</span>
+                    <span class="text-xs font-semibold text-white tracking-wide" style="color: #ffffff;">Cargando Informe Consolidado (HTML)...</span>
 
                 </div>
 
@@ -2709,7 +2709,7 @@ def vista_suite_observabilidad_fragment():
 
                     </svg>
 
-                    <span class="text-xs font-semibold text-slate-200 tracking-wide">Cargando Suite de Observabilidad (18 Escenarios)...</span>
+                    <span class="text-xs font-semibold text-white tracking-wide" style="color: #ffffff;">Cargando Suite de Observabilidad (18 Escenarios)...</span>
 
                 </div>
 
@@ -7257,7 +7257,7 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
         async function copyDiagnosisMarkdown(btn, scId, rc, comp, act, exp, conf, ttft, tok, vram, lat) {
 
-            const md = `# Reporte de Diagnóstico L7 - NetDiagBench-L7\n\n- **Escenario:** ${scId}\n- **Causa Raíz:** ${rc}\n- **Componente Afectado:** ${comp}\n- **Mitigación Sugerida:** ${act}\n- **Nivel de Confianza:** ${(conf * 100).toFixed(0)}%\n\n### Razonamiento y Justificación\n${exp}\n\n### Telemetría de Inferencia\n- **TTFT (Time-To-First-Token):** ${ttft} ms\n- **Throughput:** ${tok} tok/s\n- **Uso VRAM:** ${vram} GB\n- **Latencia Total de Inferencia:** ${lat} s\n`;
+            const md = `# Reporte de Diagnóstico L7 - NetDiagBench-L7\n\n- **Escenario:** ${scId}\n- **Causa Raíz:** ${rc}\n- **Componente Afectado:** ${comp}\n- **Mitigación Sugerida:** ${act}\n- **Nivel de Confianza:** ${(conf * 100).toFixed(0)}%\n\n### Razonamiento y Justificación\n${exp}\n\n### Telemetría de Inferencia\n- **TTFT (Time-To-First-Token):** ${ttft} ms\n- **Throughput:** ${tok} tok/s\n- **Memoria (RAM CPU / VRAM):** ${vram} GB\n- **Latencia Total de Inferencia:** ${lat} s\n`;
 
             await copyTextToClipboard(btn, md);
 
@@ -8071,7 +8071,7 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                             </svg>
-                            <span class="text-xs font-semibold text-slate-200 tracking-wide">Cambiando de vista...</span>
+                            <span class="text-xs font-semibold text-white tracking-wide" style="color: #ffffff;">Cambiando de vista...</span>
                         </div>
                     `;
                     mainCont.style.position = 'relative';

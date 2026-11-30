@@ -984,7 +984,7 @@ MODEL_PROFILES: dict[str, dict[str, str]] = {
         "badge": "TRIAJE PRELIMINAR (BORDE)",
         "badge_color": "#475569",
         "description": (
-            "Maxima eficiencia computacional y minima huella de memoria (2.8 GB declarados, TTFT de 133.7 s, 3.3 tok/s, 0.460 kWh). "
+            "Maxima eficiencia computacional y minima huella de memoria (2.8 GB declarados; 3.381 GB RSS real en CPU, TTFT de 133.7 s, 3.3 tok/s, 0.0475 kWh en CPU 15W TDP). "
             "Exactitud del 64.8% completa (35/54, sub-umbral autonomo del 70.0%) y puntaje compuesto provisional de 0.8012 (NO ELEGIBLE por umbral autonomo)."
         ),
     },

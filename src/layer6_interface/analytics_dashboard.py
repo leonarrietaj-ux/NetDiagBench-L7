@@ -656,8 +656,8 @@ ANALYTICS_DASHBOARD_HTML = r"""<!DOCTYPE html>
             <div class="kpis" id="compKpis"></div>
 
             <div class="card comp bg-white dark:bg-[#101624] border border-slate-200 dark:border-slate-800">
-                <h2>Perfiles de Modelo y Score de Eficiencia Compuesto <span title="Score Compuesto OE4: 40% precisión + 20% rúbrica + 20% velocidad (tok/s) + 20% eficiencia VRAM." style="cursor:help;font-size:0.75rem;opacity:0.8;">ℹ️</span></h2>
-                <div class="desc text-slate-600 dark:text-slate-400">Score = 40% precisión + 20% rúbrica + 20% velocidad (tok/s normalizada) + 20% eficiencia VRAM (VRAM mínima / VRAM del modelo).</div>
+                <h2>Perfiles de Modelo y Score de Eficiencia Compuesto <span title="Score Compuesto OE4: 40% precisión + 20% rúbrica + 20% velocidad (tok/s) + 20% eficiencia de memoria (VRAM o RAM CPU)." style="cursor:help;font-size:0.75rem;opacity:0.8;">ℹ️</span></h2>
+                <div class="desc text-slate-600 dark:text-slate-400">Score = 40% precisión + 20% rúbrica + 20% velocidad (tok/s normalizada) + 20% eficiencia de memoria (VRAM medida o RAM CPU).</div>
                 <div class="grid3" id="modelCards"></div>
             </div>
 
@@ -676,7 +676,7 @@ ANALYTICS_DASHBOARD_HTML = r"""<!DOCTYPE html>
             </div>
 
             <div class="card comp bg-white dark:bg-[#101624] border border-slate-200 dark:border-slate-800">
-                <h2>Rendimiento de Inferencia y Recursos (Tarea 4.2.2) <span title="Métricas empíricas de cómputo: TTFT (ms), Throughput (tok/s), VRAM pico (GB) y Latencia total." style="cursor:help;font-size:0.75rem;opacity:0.8;">ℹ️</span></h2>
+                <h2>Rendimiento de Inferencia y Recursos (Tarea 4.2.2) <span title="Métricas empíricas de cómputo: TTFT (ms), Throughput (tok/s), Memoria (VRAM / RAM CPU GB) y Latencia total." style="cursor:help;font-size:0.75rem;opacity:0.8;">ℹ️</span></h2>
                 <div class="desc text-slate-600 dark:text-slate-400">Promedios por modelo sobre todas las corridas. ★ = mejor valor.</div>
                 <div class="grid4" id="perfCharts"></div>
             </div>
