@@ -102,6 +102,8 @@ Umbral mínimo obligatorio de viabilidad técnica: **Exactitud Diagnóstica $\ge
 | **Phi-4-mini-instruct** | 0.2592 | 0.1420 | 0.2000 | 0.2000 | **0.8012** | **No (64.8%)** | **NO ELEGIBLE (Sub-umbral para operación autónoma)** |
 
 > **Resolución sobre Phi-4-mini:** A pesar de registrar el score compuesto numérico más alto (0.8012) debido a su bajo consumo de memoria y alta velocidad de decodificación en CPU, **queda descalificado para diagnóstico autónomo de redes de producción** al no superar el 70% de exactitud diagnóstica. Se recomienda exclusivamente para triaje preliminar en estaciones de borde supervisadas por humanos.
+>
+> **Nota de alcance (Salida R1 — Cota superior):** En 142 de las 162 corridas (87.7%) los fragmentos recuperados por BM25 contenían el identificador del escenario (`81.0%` de exactitud completa con etiqueta frente a `35.0%` sin ella; `48.1%` en escenarios emulados). Por tanto, los porcentajes globales (`87.0%`, `74.1%`, `64.8%`) se reportan como **cotas superiores** para verificar y comparar el comportamiento de los agentes en condiciones idénticas, y **no** como desempeño operativo en producción; la **exactitud estricta** (`61.1%`, `44.4%`, `25.9%`) y la sustentación con herramientas (`42.6%`, `27.8%`, `0.0%`) constituyen el criterio principal de madurez operativa.
 
 ---
 

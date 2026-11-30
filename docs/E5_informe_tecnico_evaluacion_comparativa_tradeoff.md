@@ -100,3 +100,9 @@ Para dotar la selección de rigurosidad matemática formal sobre las 162 muestra
 2. **Presupuesto de Recursos Sostenible:** Opera de forma estable en 5.9 GB de VRAM declarada, respetando la restricción de 8.0 GB de hardware accesible.
 3. **Alternativa para Borde (Edge Deployment):** Cuando el hardware disponga de menos de 4 GB o se priorice la velocidad instantánea, **Phi-4-mini-instruct** se constituye en la configuración secundaria para triaje primario.
 4. **Cero Fuga de Datos y Extracción Estricta:** Todas las recomendaciones y diagnósticos evaluados se extraen **directamente de la salida generada por el modelo**, con traducción técnica universal al español y preservación de memoria de sesión en RAM mediante LangGraph MemorySaver.
+
+---
+
+### Alcance de las cifras de exactitud (Salida R1)
+
+En la campaña oficial de 162 corridas, 142 prompts (87,7 %) recibieron en el contexto BM25 encabezados del corpus que incluían el identificador de escenario (`81,0 %` de exactitud completa frente a `35,0 %` en las 20 corridas sin etiqueta; `48,1 %` completa y `14,8 %` estricta en los 27 casos emulados). Por ello, las cifras de exactitud global se interpretan como **cotas superiores comparativas** para verificar el comportamiento relativo de los agentes bajo condiciones idénticas, y no como desempeño esperado en operación real; bajo ese criterio, la exactitud estricta (`61,1 %` GLM-4, `44,4 %` Qwen3, `25,9 %` Phi-4) y la sustentación activa con herramientas (`42,6 %`, `27,8 %`, `0,0 %`) confirman que ningún modelo está listo para diagnóstico autónomo.
