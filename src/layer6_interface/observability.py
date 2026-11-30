@@ -2578,10 +2578,13 @@ def _render_final_verdict(
     confidence_score: float = 0.95,
     ttft_ms: float = 124.5,
     tok_per_sec: float = 43.2,
-    vram_peak_gb: float = 2.8,
+    vram_peak_gb: float | None = 2.8,
     latency_ms: float = 1850.0,
     step_num: int = 6,
-    is_evidence_backed: bool = True
+    is_evidence_backed: bool = True,
+    ram_peak_gb: float | None = None,
+    vram_measurement_valid: bool = False,
+    inference_backend: str = "CPU",
 ) -> str:
     """Genera el HTML destacado para el nodo final con borde esmeralda y bloques aislados (Regla 1 y 5).
     Los campos provienen exclusivamente del modelo evaluado y se traducen obligatoriamente al español si vienen en inglés.
@@ -2612,6 +2615,18 @@ def _render_final_verdict(
         safe_explanation = translate_english_to_spanish(exp_text)
     else:
         safe_explanation = "El modelo completó la inferencia sin generar fundamentación técnica adicional."
+
+    if vram_measurement_valid and vram_peak_gb is not None and inference_backend in ("GPU", "HYBRID"):
+        mem_badge = (
+            f'VRAM: <strong class="text-slate-200 font-semibold tabular-nums cursor-help" '
+            f'title="Consumo pico de memoria de video GPU">{vram_peak_gb} GB</strong>'
+        )
+    else:
+        ram_val = ram_peak_gb if ram_peak_gb is not None else (vram_peak_gb if vram_peak_gb is not None else 0.0)
+        mem_badge = (
+            f'RAM (CPU): <strong class="text-slate-200 font-semibold tabular-nums cursor-help" '
+            f'title="Memoria RAM real consumida por el proceso Ollama (llama-server) y el arnés en ejecución CPU">{ram_val} GB</strong>'
+        )
 
     return f"""
 
@@ -2773,7 +2788,7 @@ def _render_final_verdict(
 
                         Velocidad: <strong class="text-slate-200 font-semibold tabular-nums cursor-help" title="Tokens por segundo generados">{tok_per_sec} tok/s</strong> &bull;
 
-                        VRAM: <strong class="text-slate-200 font-semibold tabular-nums cursor-help" title="Consumo pico de memoria de video GPU">{vram_peak_gb} GB</strong> &bull;
+                        {mem_badge} &bull;
 
                         Latencia: <strong class="text-slate-200 font-semibold tabular-nums cursor-help" title="Latencia total del proceso de inferencia">{latency_ms} ms</strong>
 
@@ -3551,6 +3566,9 @@ async def generate_langgraph_sse_events(
         ttft_val = res_contract.ttft_ms
         tok_val = res_contract.tokens_per_sec
         vram_val = res_contract.peak_vram_gb
+        ram_val = res_contract.ram_peak_gb
+        vram_valid_val = bool(res_contract.vram_measurement_valid)
+        backend_val = str(res_contract.inference_backend or "CPU")
         lat_val = res_contract.total_time_ms
 
         # Reemplazar la tarjeta interim de CoT con la tarjeta definitiva del modelo
@@ -3625,6 +3643,9 @@ async def generate_langgraph_sse_events(
             vram_peak_gb=vram_val,
             latency_ms=lat_val,
             is_evidence_backed=diag.is_evidence_backed,
+            ram_peak_gb=ram_val,
+            vram_measurement_valid=vram_valid_val,
+            inference_backend=backend_val,
         )
         current_scenario_cards.append(card_verdict)
         yield {

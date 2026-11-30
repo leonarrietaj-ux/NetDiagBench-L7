@@ -104,6 +104,8 @@ Umbral mínimo obligatorio de viabilidad técnica: **Exactitud Diagnóstica $\ge
 > **Resolución sobre Phi-4-mini:** A pesar de registrar el score compuesto numérico más alto (0.8012) debido a su bajo consumo de memoria y alta velocidad de decodificación en CPU, **queda descalificado para diagnóstico autónomo de redes de producción** al no superar el 70% de exactitud diagnóstica. Se recomienda exclusivamente para triaje preliminar en estaciones de borde supervisadas por humanos.
 >
 > **Nota de alcance (Salida R1 — Cota superior):** En 142 de las 162 corridas (87.7%) los fragmentos recuperados por BM25 contenían el identificador del escenario (`81.0%` de exactitud completa con etiqueta frente a `35.0%` sin ella; `48.1%` en escenarios emulados). Por tanto, los porcentajes globales (`87.0%`, `74.1%`, `64.8%`) se reportan como **cotas superiores** para verificar y comparar el comportamiento de los agentes en condiciones idénticas, y **no** como desempeño operativo en producción; la **exactitud estricta** (`61.1%`, `44.4%`, `25.9%`) y la sustentación con herramientas (`42.6%`, `27.8%`, `0.0%`) constituyen el criterio principal de madurez operativa.
+>
+> **Nota de memoria y energía en CPU:** En ejecución local sobre CPU (sin VRAM dedicada), la memoria residente real medida en `llama-server.exe` (`num_ctx = 8192`) es `3.381 GB` (Phi-4-mini), `5.407 GB` (GLM-4-9B) y `6.049 GB` (Qwen3-8B), todas bajo el umbral de `8.0 GB`. Con el modelo energético ajustado a CPU portátil (`15 W TDP`, `~15.1 W` frente a `~145.9 W` de estación GPU), las energías totales son `0.1174 kWh` (GLM-4), `0.2106 kWh` (Qwen3-8B) y `0.0474 kWh` (Phi-4). El sistema ya mide `RAM (CPU)` y calcula energía de CPU automáticamente en ejecuciones en vivo sin VRAM.
 
 ---
 

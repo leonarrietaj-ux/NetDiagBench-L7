@@ -48,9 +48,10 @@ El sistema opera desacoplado en 8 capas funcionales mediante contratos Pydantic 
 3. **Muestreo Periódico de RAM:** Se implementa sondeo en tiempo real con `psutil.virtual_memory()` y `Process.memory_info()`, registrando memoria total, disponible y pico del proceso.
 4. **Energía:** Modalidad etiquetada formalmente como `energy_measurement_type = "estimada"`.
 
-### Modos de Ejecución
+### Modos de Ejecución y Telemetría de Recursos
 - **Inferencia:** `live_ollama` (llamadas HTTP directas al puerto 11434 con modelos cuantizados GGUF Q4_K_M) frente a `deterministic_simulator` (generador sintético determinista calibrado).
 - **Laboratorio:** `emulado` (3 contenedores Docker Compose activos: `netdiag-dns-bind9`, `netdiag-http-502`, `netdiag-tls-expired`) frente a `sintetico_determinista` (15 escenarios sintéticos calibrados).
+- **Memoria y Energía en CPU sin VRAM dedicada:** cuando `vram_measurement_valid = False` (ejecución en CPU sobre GPU integrada), el arnés (`harness.py`) mide la memoria RSS real de `llama-server` + Python (`3,381 GB` Phi-4, `5,407 GB` GLM-4, `6,049 GB` Qwen3-8B con `num_ctx = 8192`), la vista web (`observability.py`) muestra `RAM (CPU)` en lugar de `VRAM`, y `estimate_energy_and_carbon` (`metrics.py`) aplica el perfil de CPU portátil (`5,0 + u_CPU × 15,0 W`) sin sumar potencia de GPU dedicada.
 
 ### Capa 8: Validación Humana y Calibración Inter-Evaluador
 - **Autenticidad:** Las 108 evaluaciones existentes (54 de E1 y 54 de E2) son evaluaciones humanas reales independientes.

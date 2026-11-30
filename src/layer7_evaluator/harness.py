@@ -251,7 +251,7 @@ class BenchmarkEvaluatorHarness:
 
                 p_name = (p.info.get("name") or "").lower()
 
-                if "ollama" in p_name:
+                if "ollama" in p_name or "llama-server" in p_name:
 
                     total_rss += p.info["memory_info"].rss
 
@@ -773,15 +773,31 @@ class BenchmarkEvaluatorHarness:
 
 
 
-        # Estimación energética multi-componente calibrada
+        # Detección de hardware y backend antes de calcular energía
+
+        sys_hw = detect_system_hardware()
+
+        vram_meas_valid = bool(sys_hw.vram_measurement_method in ("nvidia-smi", "nvml"))
+
+        actual_vram_peak = vram_peak_gb if vram_meas_valid else None
+
+        raw_backend = getattr(getattr(inf_resp, "telemetry", None), "inference_backend", sys_hw.inference_backend)
+
+        safe_backend = str(raw_backend) if (isinstance(raw_backend, str) and not hasattr(raw_backend, "_mock_name")) else sys_hw.inference_backend
+
+        # Estimación energética (CPU sin GPU cuando no hay VRAM dedicada medida)
 
         energy_kwh, co2_kg = estimate_energy_and_carbon(
 
             total_time_ms=total_latency_ms,
 
-            vram_peak_gb=vram_peak_gb,
+            vram_peak_gb=actual_vram_peak,
 
-            cpu_percent_avg=cpu_avg
+            cpu_percent_avg=cpu_avg,
+
+            inference_backend=safe_backend,
+
+            vram_measurement_valid=vram_meas_valid,
 
         )
 

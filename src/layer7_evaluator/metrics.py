@@ -27,30 +27,29 @@ _RE_SPACES = re.compile(r"\s+")
 
 def _remove_accents(text: str) -> str:
     """Elimina tildes y diacríticos manteniendo caracteres base."""
+    if text.isascii():
+        return text
     nfkd = unicodedata.normalize("NFKD", text)
     return "".join(c for c in nfkd if unicodedata.category(c) != "Mn")
 
 
-def _clean_text(text: str) -> str:
-    """Normaliza texto técnico a minúsculas, sin tildes ni caracteres especiales."""
-    text = _remove_accents(str(text).lower())
+@lru_cache(maxsize=1024)
+def _clean_text_cached(text: str) -> str:
+    text = _remove_accents(text.lower())
     text = _RE_NON_ALPHANUM.sub(" ", text)
     return _RE_SPACES.sub(" ", text).strip()
 
 
-def _match_term(term: str, text: str) -> bool:
-    """
-    Coincidencia determinista por palabra completa (\\b...\\b) o frase,
-    soportando raíces y comodines mediante sufijo '*' (ej. 'rechaz*', 'intermedi*').
-    """
-    if not term or not text:
-        return False
+def _clean_text(text: str) -> str:
+    """Normaliza texto técnico a minúsculas, sin tildes ni caracteres especiales."""
+    return _clean_text_cached(str(text))
 
-    term_raw = _remove_accents(str(term).lower().strip())
-    clean_t = _clean_text(text)
-    if not term_raw or not clean_t:
-        return False
 
+@lru_cache(maxsize=4096)
+def _compile_term_pattern(term: str) -> re.Pattern[str] | None:
+    term_raw = _remove_accents(term.lower().strip())
+    if not term_raw:
+        return None
     if "*" in term_raw:
         parts = re.split(r"[\s\-_]+", term_raw)
         regex_parts = []
@@ -62,16 +61,33 @@ def _match_term(term: str, text: str) -> bool:
             elif p_clean:
                 regex_parts.append(re.escape(p_clean))
         if not regex_parts:
-            return False
+            return None
         pattern = rf"\b" + r"[\s\-_]+".join(regex_parts) + rf"\b"
-        return bool(re.search(pattern, clean_t))
+        return re.compile(pattern)
 
-    clean_term = _clean_text(term_raw)
+    clean_term = _clean_text_cached(term_raw)
     if not clean_term:
-        return False
+        return None
     parts = clean_term.split()
     pattern = rf"\b" + r"[\s\-_]+".join(re.escape(p) for p in parts) + rf"\b"
-    return bool(re.search(pattern, clean_t))
+    return re.compile(pattern)
+
+
+def _match_term(term: str, text: str) -> bool:
+    """
+    Coincidencia determinista por palabra completa (\\b...\\b) o frase,
+    soportando raíces y comodines mediante sufijo '*' (ej. 'rechaz*', 'intermedi*').
+    """
+    if not term or not text:
+        return False
+
+    pattern = _compile_term_pattern(str(term))
+    if pattern is None:
+        return False
+    clean_t = _clean_text_cached(str(text))
+    if not clean_t:
+        return False
+    return bool(pattern.search(clean_t))
 
 
 def _match_group(group: dict[str, Any], text: str) -> bool:
@@ -456,24 +472,32 @@ def evaluate_explanation_rubric(
 
 def estimate_energy_and_carbon(
     total_time_ms: float,
-    vram_peak_gb: float,
+    vram_peak_gb: float | None = None,
     cpu_percent_avg: float = 50.0,
-    country_carbon_intensity_kg_per_kwh: float = 0.280
+    country_carbon_intensity_kg_per_kwh: float = 0.280,
+    inference_backend: str = "CPU",
+    vram_measurement_valid: bool = False,
+    cpu_tdp_watts: float = 15.0,
 ) -> tuple[float, float]:
     """
-    Estima el consumo de energía (kWh) y emisiones de CO2 (kg) siguiendo el modelo
-    dinámico de potencia multi-componente calibrado (Henríquez Miranda et al., 2026).
+    Estima el consumo de energía (kWh) y emisiones de CO2 (kg).
+    - Si hay VRAM dedicada medida (GPU / HYBRID): aplica el modelo multi-componente GPU+CPU.
+    - Si la ejecución es en CPU sin VRAM dedicada: aplica el modelo de CPU portátil (TDP 15 W) sin potencia de GPU.
     """
     hours = total_time_ms / (1000.0 * 3600.0)
-
-    p_base_watts = 35.0
     cpu_util = max(0.0, min(100.0, cpu_percent_avg)) / 100.0
-    p_cpu_watts = 15.0 + (cpu_util * 45.0)
 
-    vram_ratio = max(0.1, min(1.0, vram_peak_gb / 8.0))
-    p_gpu_watts = 25.0 + (vram_ratio * 65.0)
+    if vram_measurement_valid and inference_backend in ("GPU", "HYBRID") and vram_peak_gb is not None:
+        p_base_watts = 35.0
+        p_cpu_watts = 15.0 + (cpu_util * 45.0)
+        vram_ratio = max(0.1, min(1.0, vram_peak_gb / 8.0))
+        p_gpu_watts = 25.0 + (vram_ratio * 65.0)
+        total_watts = p_base_watts + p_cpu_watts + p_gpu_watts
+    else:
+        # Ejecución exclusiva en CPU (portátil TDP 15 W, sin consumo de GPU dedicada)
+        p_base_cpu_watts = 5.0
+        total_watts = p_base_cpu_watts + (cpu_util * cpu_tdp_watts)
 
-    total_watts = p_base_watts + p_cpu_watts + p_gpu_watts
     kwh = (total_watts * hours) / 1000.0
     co2_kg = kwh * country_carbon_intensity_kg_per_kwh
 
