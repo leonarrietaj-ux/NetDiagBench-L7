@@ -39,7 +39,7 @@ def generate_html_benchmark_report(
         rows, _ = load_selected_rows(models_param)
 
     if correlation_analysis is None:
-        correlation_analysis = run_correlation_analysis(rows=rows)
+        correlation_analysis = run_correlation_analysis(rows=rows, include_bootstrap=False)
 
     # Extraer métricas consolidadas por modelo
     by_model: dict[str, list[dict[str, Any]]] = {}
@@ -130,10 +130,70 @@ def generate_html_benchmark_report(
             --text-dim: #DADADA;
             --border: rgba(218, 218, 218, 0.25);
             --border-solid: #DADADA;
+            --scrollbar-track: transparent;
+            --scrollbar-thumb: rgba(148, 163, 184, 0.22);
+            --scrollbar-thumb-hover: rgba(148, 163, 184, 0.42);
+        }}
+
+        /* ================= BARRAS DE DESPLAZAMIENTO GLOBALES (ESTILO MAC-OS SLIM) ================= */
+        /* 1. Compatibilidad Firefox (W3C Standard) */
+        * {{
+            scrollbar-width: thin;
+            scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+        }}
+
+        /* 2. Compatibilidad WebKit (Chrome, Edge, Safari, Opera) */
+        ::-webkit-scrollbar {{
+            width: 6px;
+            height: 6px;
+        }}
+
+        ::-webkit-scrollbar-track {{
+            background: var(--scrollbar-track);
+        }}
+
+        ::-webkit-scrollbar-thumb {{
+            background-color: var(--scrollbar-thumb);
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background-clip: padding-box;
+            transition: background-color 0.2s ease-in-out;
+        }}
+
+        ::-webkit-scrollbar-thumb:hover {{
+            background-color: var(--scrollbar-thumb-hover);
+        }}
+
+        ::-webkit-scrollbar-corner {{
+            background: transparent;
+        }}
+
+        html, body {{
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
         }}
         * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
         body {{ background: var(--bg); color: var(--text); padding: 12px 14px; line-height: 1.5; }}
         .container {{ max-width: 100%; width: 100%; margin: 0 auto; }}
+
+        /* Contenedor responsivo con scrollbar personalizada para tablas */
+        .table-responsive {{
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-top: 14px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+        }}
+        .table-responsive::-webkit-scrollbar {{
+            height: 6px;
+        }}
+        .table-responsive table {{
+            margin-top: 0;
+            min-width: 100%;
+        }}
         header {{
             background: linear-gradient(135deg, #003366 0%, #001f3f 100%);
             border: 1px solid rgba(218, 218, 218, 0.35);
@@ -152,9 +212,10 @@ def generate_html_benchmark_report(
         .meta-item {{ background: #070e18; border: 1px solid var(--border); border-left: 4px solid #ad3333; border-radius: 6px; padding: 12px; }}
         .meta-val {{ font-size: 1.25rem; font-weight: bold; color: #ffffff; }}
         .meta-lbl {{ font-size: 0.75rem; color: #DADADA; text-transform: uppercase; font-weight: 600; }}
-        table {{ width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.9rem; }}
-        th, td {{ padding: 10px 14px; text-align: left; border-bottom: 1px solid rgba(218, 218, 218, 0.15); }}
-        th {{ background: #003366; color: #ffffff; font-weight: 700; border-bottom: 2px solid #ad3333; }}
+        table {{ width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }}
+        th, td {{ padding: 8px 12px; text-align: left; border-bottom: 1px solid rgba(218, 218, 218, 0.15); }}
+        th {{ background: #003366; color: #ffffff; font-weight: 700; border-bottom: 2px solid #ad3333; font-size: 0.82rem; line-height: 1.3; white-space: nowrap; }}
+        td {{ white-space: nowrap; }}
         tr:hover {{ background: rgba(0, 51, 102, 0.2); }}
         .bar-container {{ width: 100%; background: #070e18; border: 1px solid var(--border); border-radius: 4px; height: 18px; position: relative; overflow: hidden; margin-top: 4px; }}
         .bar {{ height: 100%; border-radius: 4px; }}
@@ -175,6 +236,9 @@ def generate_html_benchmark_report(
             --border: #cbd5e1;
             --border-solid: #cbd5e1;
             --inst-gray: #334155;
+            --scrollbar-track: transparent;
+            --scrollbar-thumb: rgba(71, 85, 105, 0.25);
+            --scrollbar-thumb-hover: rgba(71, 85, 105, 0.45);
         }}
         .normative-card {{
             background: rgba(14, 27, 46, 0.85);
@@ -288,6 +352,63 @@ def generate_html_benchmark_report(
             box-sizing: border-box !important;
         }}
 
+        /* ================= MODO EMBEBIDO (DASHBOARD WORKSPACE) ================= */
+        body.is-embedded {{
+            padding: 8px 12px !important;
+            background: transparent !important;
+        }}
+        body.is-embedded .container {{
+            max-width: 100% !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }}
+        body.is-embedded header {{
+            padding: 14px 18px !important;
+            margin-bottom: 14px !important;
+            border-radius: 8px !important;
+        }}
+        body.is-embedded header h1 {{
+            font-size: 1.35rem !important;
+            margin-top: 6px !important;
+        }}
+        body.is-embedded header p {{
+            font-size: 0.82rem !important;
+        }}
+        body.is-embedded .card {{
+            padding: 16px 18px !important;
+            margin-bottom: 14px !important;
+            border-radius: 8px !important;
+        }}
+        body.is-embedded h2 {{
+            font-size: 1.05rem !important;
+            margin: 0 0 10px 0 !important;
+            padding-bottom: 6px !important;
+        }}
+        body.is-embedded .meta-box {{
+            margin: 10px 0 4px 0 !important;
+            gap: 10px !important;
+        }}
+        body.is-embedded .meta-item {{
+            padding: 10px 12px !important;
+        }}
+        body.is-embedded .meta-val {{
+            font-size: 1.15rem !important;
+        }}
+        body.is-embedded .meta-lbl {{
+            font-size: 0.7rem !important;
+        }}
+        body.is-embedded .hw-fingerprint-box {{
+            margin-top: 10px !important;
+            padding: 8px 12px !important;
+            font-size: 0.78rem !important;
+        }}
+        body.is-embedded footer {{
+            margin-top: 20px !important;
+            padding-top: 12px !important;
+            font-size: 0.78rem !important;
+        }}
+
         @media print {{
             body {{ background: #fff; color: #000; padding: 0; }}
             .standalone-export-toolbar {{ display: none !important; }}
@@ -347,22 +468,23 @@ def generate_html_benchmark_report(
         <!-- 2. MATRIZ MULTIDIMENSIONAL -->
         <section class="card">
             <h2>2. Matriz de Evaluación Multidimensional Consolidada</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Modelo SLM</th>
-                        <th>Parámetros</th>
-                        <th>Precisión Causa Raíz</th>
-                        <th>Puntaje de Coincidencia Parcial</th>
-                        <th>TTFT (ms)</th>
-                        <th>Velocidad (tok/s)</th>
-                        <th>Latencia p50</th>
-                        <th>VRAM (Declarada/Estimada) Pico</th>
-                        <th>Energía Acum. (kWh)</th>
-                        <th>Rúbrica (0-5)</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Modelo SLM</th>
+                            <th>Parámetros</th>
+                            <th>Precisión<br>Causa Raíz</th>
+                            <th>Coincidencia<br>Parcial</th>
+                            <th>TTFT (ms)</th>
+                            <th>Velocidad (tok/s)</th>
+                            <th>Latencia p50</th>
+                            <th>VRAM Pico<br><span style="font-size:0.7rem;font-weight:normal;opacity:0.85;">(Decl./Est.)</span></th>
+                            <th>Energía Acum.<br><span style="font-size:0.7rem;font-weight:normal;opacity:0.85;">(kWh)</span></th>
+                            <th>Rúbrica (0-5)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
     """
 
     for mid in model_ids:
@@ -401,6 +523,7 @@ def generate_html_benchmark_report(
     html += f"""
                 </tbody>
             </table>
+            </div>
         </section>
 
         <!-- 3. COMPARATIVA VISUAL DE RENDIMIENTO -->
@@ -456,18 +579,19 @@ def generate_html_benchmark_report(
         <!-- 4. ANÁLISIS CORRELACIONAL (SCIPY) -->
         <section class="card">
             <h2>4. Análisis Correlacional y de Significancia Estadística (Tarea 4.1.2)</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Métrica de Rendimiento</th>
-                        <th>Spearman &rho;</th>
-                        <th>p-valor (&rho;)</th>
-                        <th>Pearson r</th>
-                        <th>p-valor (r)</th>
-                        <th>Significativo (&alpha; = 0.05)</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Métrica de Rendimiento</th>
+                            <th>Spearman &rho;</th>
+                            <th>p-valor (&rho;)</th>
+                            <th>Pearson r</th>
+                            <th>p-valor (r)</th>
+                            <th>Significativo (&alpha; = 0.05)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
     """
 
     for mk, corr in corrs.items():
@@ -486,9 +610,11 @@ def generate_html_benchmark_report(
     html += """
                 </tbody>
             </table>
+            </div>
 
             <h3 style="color: var(--primary); font-size: 1.1rem; margin: 24px 0 10px 0;">Prueba No Paramétrica de Kruskal-Wallis (Diferencias entre Modelos)</h3>
-            <table>
+            <div class="table-responsive">
+                <table>
                 <thead>
                     <tr>
                         <th>Métrica</th>
@@ -514,6 +640,7 @@ def generate_html_benchmark_report(
     html += f"""
                 </tbody>
             </table>
+            </div>
         </section>
 
         <!-- 5. VALIDACIÓN METODOLÓGICA: CRITERIOS NORMATIVOS OFICIALES -->

@@ -5331,6 +5331,13 @@ async def observabilidad_page(request: Request):
 
         }
 
+        /* Mantener texto blanco en botón INICIAR/REANUDAR (fondo rojo gradient) */
+        [data-theme="light"] #controlPanelCard #btnStart.text-white {
+
+            color: #ffffff !important;
+
+        }
+
 
 
         /* Botones e Indicadores */

@@ -1860,6 +1860,13 @@
             color: #003366 !important;
             font-weight: 800 !important;
         }
+        /* Mantener texto blanco en botón Re-ejecutar (fondo rojo gradient) */
+        [data-theme="light"] .suite-run-header button[onclick*="rerunExecution"].text-white {
+            color: #ffffff !important;
+        }
+        [data-theme="light"] .suite-run-header button[onclick*="rerunExecution"] .text-white {
+            color: #ffffff !important;
+        }
         [data-theme="light"] .suite-run-header .text-slate-400 {
             color: #334155 !important;
             font-weight: 600 !important;

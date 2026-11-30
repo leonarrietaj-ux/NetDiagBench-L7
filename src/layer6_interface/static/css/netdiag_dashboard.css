@@ -1859,6 +1859,13 @@
         [data-theme="light"] .suite-run-header .text-white {
             color: #003366 !important;
         }
+        /* Mantener texto blanco en botón Re-ejecutar (fondo rojo gradient) */
+        [data-theme="light"] .suite-run-header button[onclick*="rerunExecution"].text-white {
+            color: #ffffff !important;
+        }
+        [data-theme="light"] .suite-run-header button[onclick*="rerunExecution"] .text-white {
+            color: #ffffff !important;
+        }
         [data-theme="light"] .suite-run-header .text-slate-400 {
             color: #475569 !important;
         }

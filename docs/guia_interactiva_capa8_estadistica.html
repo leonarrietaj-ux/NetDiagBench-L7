@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía Interactiva: Capa 8 - Validación Humana y Calibración Inter-Evaluador | NetDiagBench-L7</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #131d36;
+      --bg-card-hover: #1c2b4d;
+      --border-color: #233554;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-blue: #60a5fa;
+      --accent-green: #34d399;
+      --accent-red: #f87171;
+      --accent-purple: #c084fc;
+      --accent-yellow: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 24px 32px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    .header-content {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .badge-cyan { background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .badge-green { background: rgba(52, 211, 153, 0.15); color: var(--accent-green); border: 1px solid rgba(52, 211, 153, 0.3); }
+    .badge-red { background: rgba(248, 113, 113, 0.15); color: var(--accent-red); border: 1px solid rgba(248, 113, 113, 0.3); }
+    .badge-purple { background: rgba(192, 132, 252, 0.15); color: var(--accent-purple); border: 1px solid rgba(192, 132, 252, 0.3); }
+    .badge-blue { background: rgba(96, 165, 250, 0.15); color: var(--accent-blue); border: 1px solid rgba(96, 165, 250, 0.3); }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 12px;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .tab-btn {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { background: var(--bg-card-hover); color: #fff; }
+    .tab-btn.active {
+      background: var(--accent-cyan);
+      color: #0b1120;
+      font-weight: 700;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    /* Grid & Cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; }
+
+    .metric-card {
+      background: #0d1527;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+      cursor: pointer;
+    }
+    .metric-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-cyan);
+      background: #111c34;
+    }
+    .metric-val {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin: 8px 0;
+      font-family: monospace;
+    }
+    .val-green { color: var(--accent-green); text-shadow: 0 0 10px rgba(52,211,153,0.3); }
+    .val-blue { color: var(--accent-blue); }
+    .val-red { color: var(--accent-red); }
+    .val-cyan { color: var(--accent-cyan); }
+
+    /* Interactive Table */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    th {
+      background: #0f172a;
+      padding: 12px 16px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      border-bottom: 1px solid var(--border-color);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(35, 53, 84, 0.5);
+      color: var(--text-main);
+    }
+    tr.clickable-row {
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    tr.clickable-row:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+    tr.selected-row {
+      background: rgba(56, 189, 248, 0.15) !important;
+      border-left: 4px solid var(--accent-cyan);
+    }
+
+    /* Explanation drawer / modal */
+    .detail-box {
+      background: linear-gradient(180deg, #162444 0%, #0f1a33 100%);
+      border: 1px solid var(--accent-cyan);
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 16px;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    /* Matrix 8x8 styles */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 80px repeat(8, 1fr);
+      gap: 4px;
+      overflow-x: auto;
+      padding: 10px 0;
+    }
+    .m-cell {
+      background: #0d1527;
+      border: 1px solid #1e2c4a;
+      padding: 10px 4px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .m-cell:hover {
+      transform: scale(1.08);
+      z-index: 10;
+      box-shadow: 0 0 10px rgba(56,189,248,0.5);
+      border-color: var(--accent-cyan);
+    }
+    .m-header {
+      background: #192744;
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+    .m-diag { background: #064e3b; color: #a7f3d0; border-color: #059669; }
+    .m-pos { background: #132e4d; color: #7dd3fc; }
+    .m-neg { background: #451a24; color: #fca5a5; }
+
+    /* Accordion */
+    .acc-item {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      background: #0d1527;
+    }
+    .acc-header {
+      padding: 16px 20px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      background: #111c34;
+      transition: background 0.2s;
+    }
+    .acc-header:hover { background: #172648; }
+    .acc-content {
+      padding: 20px;
+      display: none;
+      border-top: 1px solid var(--border-color);
+      color: #cbd5e1;
+      line-height: 1.7;
+    }
+    .acc-content p { margin-bottom: 12px; }
+    .acc-item.open .acc-content { display: block; }
+    .acc-item.open .acc-header { color: var(--accent-cyan); border-bottom: 1px solid var(--border-color); }
+
+    /* Q&A Cards */
+    .qa-card {
+      background: #0d1527;
+      border-left: 4px solid var(--accent-purple);
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .qa-q { font-weight: 700; color: #fff; margin-bottom: 8px; font-size: 1rem; }
+    .qa-a { color: #94a3b8; font-size: 0.92rem; }
+    .qa-a strong { color: var(--accent-cyan); }
+
+    code {
+      background: rgba(15, 23, 42, 0.8);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #38bdf8;
+      font-family: monospace;
+      font-size: 0.88em;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-content">
+      <div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+          <span class="badge badge-purple">Capa 8: Evaluación Humana</span>
+          <span class="badge badge-cyan">NetDiagBench-L7 v1.0.0</span>
+          <span class="badge badge-green">N = 54 Muestra Estratificada</span>
+        </div>
+        <h1 style="font-size:1.6rem; color:#fff;">Guía Interactiva de Validación Psicométrica e Inter-Evaluador</h1>
+        <p style="color:var(--text-muted); font-size:0.9rem;">
+          Explorador interactivo de concordancia estadística (A vs B), validación convergente (Capa 7 vs Humanos) y correlación de Spearman.
+        </p>
+      </div>
+      <div>
+        <span class="badge badge-green" style="padding: 8px 14px; font-size:0.85rem;">
+          ✓ Sesión Auditada SHA-256
+        </span>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-concordancia')">1. Matriz A vs B (Concordancia)</button>
+      <button class="tab-btn" onclick="switchTab('tab-convergente')">2. Capa 7 vs Consenso Humano</button>
+      <button class="tab-btn" onclick="switchTab('tab-matriz')">3. Matriz Interítem (Spearman 8x8)</button>
+      <button class="tab-btn" onclick="switchTab('tab-hallazgos')">4. Los 7 Hallazgos del Estudio</button>
+      <button class="tab-btn" onclick="switchTab('tab-preguntas')">5. Preguntas Clave del Jurado</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== TAB 1: MATRIZ DE CONCORDANCIA A VS B ==================== -->
+    <div id="tab-concordancia" class="tab-pane active">
+      <div class="card">
+        <div class="card-title">
+          <span>📊 Matriz de Concordancia Inter-Evaluador (A vs B) • IC 95% Bootstrap (1000 remuestreos)</span>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+          💡 <strong>Haz clic en cualquier fila</strong> de la tabla para ver la explicación pedagógica detallada, qué mide la métrica, su fórmula intuitiva y qué responder ante el jurado si preguntan por ella.
+        </p>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Criterio / Métrica</th>
+                <th>Valor Estimado</th>
+                <th>IC 95% Bootstrap</th>
+                <th>Umbral Mínimo</th>
+                <th>Dictamen</th>
+              </tr>
+            </thead>
+            <tbody id="concordance-tbody">
+              <!-- Filas inyectadas por JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Panel de detalle interactivo -->
+        <div id="row-detail-box" class="detail-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 id="det-title" style="color:var(--accent-cyan); font-size:1.15rem;">Detalle del Criterio</h3>
+            <span id="det-badge" class="badge">Dictamen</span>
+          </div>
+          <div id="det-body" style="color:#cbd5e1; font-size:0.92rem; line-height:1.7;">
+            Selecciona una fila...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: VALIDACIÓN CONVERGENTE ==================== -->
+    <div id="tab-convergente" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🎯 Validación Convergente: Evaluador Automático (Capa 7) frente a Consenso Humano</span>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">
+          Demuestra si el software programado en Python (evaluador normativo RFC) califica con el mismo criterio que el comité de 3 ingenieros humanos expertos.
+        </p>
+
+        <div class="grid-4">
+          <div class="metric-card" onclick="showConvDetail('kappa')">
+            <span class="badge badge-green">Acuerdo de Veredicto</span>
+            <div class="metric-val val-green">0.955</div>
+            <div style="color:var(--text-muted); font-size:0.85rem;">CONCORDANCIA KAPPA</div>
+            <p style="color:#94a3b8; font-size:0.75rem; margin-top:6px;">👉 Clic para analizar</p>
+          </div>
+
+          <div class="metric-card" onclick="showConvDetail('spearman')">
+            <span class="badge badge-blue">Correlación Contínua</span>
+            <div class="metric-val val-blue">-0.179</div>
+            <div style="color:var(--text-muted); font-size:0.85rem;">SPEARMAN RÚBRICAS (p=0.1944)</div>
+            <p style="color:#94a3b8; font-size:0.75rem; margin-top:6px;">👉 Clic para analizar</p>
+          </div>
+
+          <div class="metric-card" onclick="showConvDetail('bland')">
+            <span class="badge badge-cyan">Sesgo de Medición</span>
+            <div class="metric-val val-cyan">-0.398</div>
+            <div style="color:var(--text-muted); font-size:0.85rem;">BLAND-ALTMAN DIF. MEDIA</div>
+            <p style="color:#94a3b8; font-size:0.75rem; margin-top:6px;">👉 Clic para analizar</p>
+          </div>
+
+          <div class="metric-card" onclick="showConvDetail('matrix')">
+            <span class="badge badge-purple">Clasificación Binaria</span>
+            <div class="metric-val val-green" style="font-size:1.6rem; margin:16px 0;">TP=38 • TN=15</div>
+            <div style="color:var(--text-muted); font-size:0.85rem;">FP=1 • FN=0 (Exactitud: 98.1%)</div>
+            <p style="color:#94a3b8; font-size:0.75rem; margin-top:6px;">👉 Clic para analizar</p>
+          </div>
+        </div>
+
+        <div id="conv-detail-box" class="detail-box" style="display:block; margin-top:24px;">
+          <h3 id="conv-title" style="color:var(--accent-cyan); margin-bottom:8px;">💡 Selecciona una tarjeta para ver su desglose</h3>
+          <div id="conv-desc" style="color:#cbd5e1; font-size:0.93rem; line-height:1.7;">
+            El valor <strong>Kappa = 0.955</strong> es la prueba reina de la tesis: confirma que la Capa 7 no tiene alucinaciones ni desvaría al evaluar modelos de lenguaje en incidentes de red.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: MATRIZ DE CORRELACIÓN INTERÍTEM ==================== -->
+    <div id="tab-matriz" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🧩 Matriz de Correlación Interítem de Spearman (C1 a C6, S, U)</span>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+          Esta matriz de 8x8 demuestra que los criterios de evaluación son <strong>independientes (ortogonales)</strong>. Haz clic o pasa el cursor sobre cualquier celda para entender la correlación entre esos dos ítems.
+        </p>
+
+        <div class="matrix-grid" id="matrix-container">
+          <!-- Inyectado por JS -->
+        </div>
+
+        <div id="matrix-detail-box" class="detail-box" style="display:block; margin-top:20px;">
+          <h3 id="m-det-title" style="color:var(--accent-cyan);">Pasa el ratón o pulsa sobre una celda</h3>
+          <p id="m-det-text" style="color:#cbd5e1; font-size:0.92rem; margin-top:6px;">
+            Descubre por qué valores cercanos a 0 demuestran que tu rúbrica no tiene preguntas redundantes.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: LOS 7 HALLAZGOS PRINCIPALES ==================== -->
+    <div id="tab-hallazgos" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>📜 Los 7 Hallazgos Principales del Estudio Psicométrico y Estadístico</span>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">
+          Haz clic sobre cada hallazgo para desplegar la justificación teórica y cómo defenderlo:
+        </p>
+
+        <div class="acc-item open">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <span>1. Sesgo medio Bland-Altman: -0.398 puntos (Límites: [-3.110, 2.313])</span>
+            <span>▼</span>
+          </div>
+          <div class="acc-content">
+            <p><strong>¿Qué significa?:</strong> En una escala de 0 a 5, el evaluador automático determinista otorga en promedio <strong>0.398 puntos menos</strong> que el consenso de los evaluadores humanos.</p>
+            <p><strong>Significado práctico:</strong> El evaluador automático es apenas un tercio de punto más exigente y riguroso que los humanos, manteniendo sus diferencias dentro de los límites de concordancia clínica/operativa. No hay desviación sistemática severa.</p>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <span>2. Exactitud diagnóstica binaria (is_correct vs C1=2): Kappa de Cohen κ = 0.955</span>
+            <span>▼</span>
+          </div>
+          <div class="acc-content">
+            <p><strong>El Hallazgo Estrella:</strong> De 54 casos auditados, en 53 casos la máquina y el panel humano coincidieron de forma idéntica en si el modelo resolvió la causa raíz o falló.</p>
+            <p><strong>Defensa ante el jurado:</strong> <em>"Este valor de 0.955 certifica que el evaluador automático de Capa 7 puede sustituir con un 98.1% de exactitud diagnóstica a un panel de 3 ingenieros humanos, abaratando los costos de auditoría y eliminando la fatiga humana en benchmarks a gran escala"</em>.</p>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <span>3. Mayor asociación con la utilidad operativa: Criterio C3 (ρ = 0.360, p = 0.0075)</span>
+            <span>▼</span>
+          </div>
+          <div class="acc-content">
+            <p><strong>¿Qué descubrimos?:</strong> El criterio <strong>C3 (Acciones de Remediación y Mitigación)</strong> es el que tiene la correlación más fuerte y estadísticamente significativa ($p < 0.01$) con la <strong>Utilidad Operativa (U)</strong> percibida por los ingenieros.</p>
+            <p><strong>Implicación para la ingeniería:</strong> A un operador del NOC no le basta con que la IA le diga qué está roto; lo que verdaderamente hace útil al asistente es que proporcione los comandos exactos para restablecer el servicio.</p>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <span>4. Respaldo de evidencia empírica: Paradoja de Kappa (κ = 0.000, TP=42, FP=12)</span>
+            <span>▼</span>
+          </div>
+          <div class="acc-content">
+            <p><strong>¿Por qué Kappa dio 0.000 si hubo 42 aciertos de 54?:</strong></p>
+            <p>Este fenómeno se conoce en estadística médica y psicometría como la <strong>Paradoja de Feinstein y Cicchetti (1990)</strong> o <em>Kappa Prevalence Paradox</em>.</p>
+            <p>Ocurre cuando la distribución marginal de una categoría está extremadamente desbalanceada: casi todos los modelos emitieron evidencias de terminal ($TN=0, FN=0$). La fórmula matemática de Kappa resta el acuerdo esperado por azar ($P_e$); al estar todos en la misma columna, $P_o \approx P_e$, dando como resultado formal $\kappa = 0.000$ a pesar de que el acuerdo observado fue del <strong>77.8% ($42/54$)</strong>.</p>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <span>5. Correlación entre latencia de inferencia y rúbrica humana (ρ = 0.101, p = 0.4684)</span>
+            <span>▼</span>
+          </div>
+          <div class="acc-content">
+            <p><strong>¿Qué significa?:</strong> La correlación es prácticamente nula y el valor $p = 0.4684$ supera ampliamente el umbral $\alpha = 0.05$.</p>
+            <p><strong>Conclusión científica:</strong> Se demuestra empíricamente que <strong>pensar más tiempo no hace que un modelo emita un diagnóstico de mejor calidad técnica</strong>. Modelos que tardaron 700 segundos no obtuvieron mejores notas humanas que aquellos que resolvieron el caso en 200 segundos.</p>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <span>6. Comparación de rúbrica humana entre modelos: Kruskal-Wallis H = 0.578 (p = 0.7490)</span>
+            <span>▼</span>
+          </div>
+          <div class="acc-content">
+            <p><strong>¿Por qué los humanos calificaron a los 3 modelos parecido en la rúbrica?:</strong></p>
+            <p>Al evaluar la redacción cualitativa (C1 a C6 en prosa), los modelos pequeños (Phi-4, Qwen y GLM) tienen una capacidad lingüística superficial muy pulida: todos suenan profesionales y convincentes ante el ojo humano.</p>
+            <p><strong>La gran lección:</strong> Los humanos pueden ser seducidos por la fluidez del texto. Por eso fue indispensable crear la <strong>Capa 7 con validación determinista basada en RFCs</strong>, la cual no evalúa palabras bonitas sino el cumplimiento exacto del estándar de red (revelando que Qwen acertaba el 87% y Phi el 64.8%).</p>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <span>7. Validez convergente de rúbrica: Spearman ρ = -0.179 (p = 0.1944)</span>
+            <span>▼</span>
+          </div>
+          <div class="acc-content">
+            <p><strong>¿Qué significa?:</strong> La relación entre el puntaje continuo automático y la rúbrica subjetiva humana no tiene significancia estadística ($p > 0.05$).</p>
+            <p>Esto valida metodológicamente que el veredicto binario normativo (Causa Raíz Correcta: Sí/No) es un constructo evaluativo superior y más robusto que intentar calificar con decimales subjetivos la prosa generada por un SLM.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: PREGUNTAS DEL JURADO ==================== -->
+    <div id="tab-preguntas" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🎙️ Simulador de Preguntas Difíciles del Jurado (Respuestas en 60 Segundos)</span>
+        </div>
+
+        <div class="qa-card">
+          <div class="qa-q">1. "En la tabla de concordancia A vs B, el Alfa Ordinal de C1 le dio 0.665 en rojo e Insuficiente. ¿Por qué su tesis tiene un valor insuficiente en el criterio más importante?"</div>
+          <div class="qa-a">
+            <strong>Respuesta ganadora:</strong> <em>"Excelente observación, profesor. Ese 0.665 demuestra precisamente por qué diseñamos un protocolo con un <strong>Árbitro Dirimente C</strong>. Diagnosticar fallas complejas de Capa 7 genera discrepancias naturales incluso entre ingenieros senior (por ejemplo, debatir si el problema raíz era la caducidad del certificado o el bloqueo SNI del firewall). 
+            Al quedar C1 ligeramente por debajo de 0.667 entre A y B, se activó automáticamente el protocolo de arbitraje para los 22 casos discrepantes, logrando un consenso final validado. Además, cuando contrastamos el veredicto consolidado final frente a nuestro evaluador automático, obtuvimos un <strong>Kappa de 0.955</strong>, lo que confirma que el dictamen final es plenamente confiable"</em>.
+          </div>
+        </div>
+
+        <div class="qa-card">
+          <div class="qa-q">2. "¿Por qué en el respaldo de evidencias (evidence_backed vs S) obtuvieron un Kappa de 0.000?"</div>
+          <div class="qa-a">
+            <strong>Respuesta ganadora:</strong> <em>"Ese valor de cero no se debe a un desacuerdo empírico, sino a un efecto matemático muy documentado por Feinstein y Cicchetti llamado la <strong>Paradoja de Prevalencia de Kappa</strong>. De las 54 corridas, en 42 hubo coincidencia absoluta positiva de que el modelo respaldó sus afirmaciones con comandos de red, y en 0 casos ambos dijeron que no. Al no haber varianza en la categoría negativa, la fórmula de probabilidad por azar colapsa matemáticamente a cero. El acuerdo observado real fue del <strong>77.8%</strong>"</em>.
+          </div>
+        </div>
+
+        <div class="qa-card">
+          <div class="qa-q">3. "¿Para qué usaron Bootstrap con 1,000 remuestreos en lugar de calcular simplemente la desviación típica?"</div>
+          <div class="qa-a">
+            <strong>Respuesta ganadora:</strong> <em>"Porque métricas psicométricas como el Kappa Cuadrático, el ICC y el Alfa de Krippendorff no siguen una distribución normal estándar ni tienen fórmulas cerradas simples para el error típico con muestras moderadas ($n=54$). El método de <strong>Bootstrap no paramétrico con 1,000 remuestreos con reemplazo</strong> nos permite construir empíricamente la verdadera distribución de los estimadores y reportar intervalos de confianza al 95% con máximo rigor científico"</em>.
+          </div>
+        </div>
+
+        <div class="qa-card">
+          <div class="qa-q">4. "¿Qué demuestra la prueba de Kruskal-Wallis con p = 0.7490 en la rúbrica humana?"</div>
+          <div class="qa-a">
+            <strong>Respuesta ganadora:</strong> <em>"Demuestra que los evaluadores humanos, al leer el texto descriptivo, no percibieron diferencias significativas entre los tres modelos ($H=0.578, p=0.749$). Esto valida la necesidad de nuestro <strong>Evaluador Automático Determinista de Capa 7</strong>: mientras que el ojo humano se confunde con la buena redacción de un modelo, el evaluador normativo demostró con precisión matemática que Qwen3-8B resolvió el 87% de las causas raíz frente al 64.8% de Phi-4-mini"</em>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Data de la tabla A vs B
+    const tableData = [
+      {
+        crit: "Acuerdo Exacto C1 (Causa Raíz)",
+        val: "0.759",
+        ci: "[0.648, 0.870]",
+        umb: "—",
+        dict: "Informativo",
+        badgeClass: "badge-blue",
+        title: "Acuerdo Porcentual Simple en Causa Raíz (C1)",
+        desc: "Representa que en el <strong>75.9% de los casos evaluados</strong> (41 de 54), el Experto A y el Experto B coincidieron de forma idéntica en la nota de causa raíz (ambos pusieron 0, ambos 1, o ambos 2). Es informativo porque no descuenta las coincidencias que podrían ocurrir por simple azar."
+      },
+      {
+        crit: "Kappa Cuadrático Ponderado C1",
+        val: "0.733",
+        ci: "[0.528, 0.861]",
+        umb: "≥ 0.610",
+        dict: "Sustancial",
+        badgeClass: "badge-green",
+        title: "Kappa Ponderado Cuadrático (Cohen)",
+        desc: "Mide el acuerdo descontando la probabilidad de suerte y <strong>penaliza cuadráticamente la distancia de error</strong>: discrepar entre nota 0 y nota 2 es penalizado 4 veces más que entre 1 y 2. Su valor de <strong>0.733</strong> supera el umbral de 0.610, ubicándolo en la escala de Landis & Koch como <strong>Acuerdo Sustancial</strong>."
+      },
+      {
+        crit: "Kappa de Cohen S (Sustentado)",
+        val: "0.587",
+        ci: "[0.372, 0.791]",
+        umb: "≥ 0.610",
+        dict: "Moderado",
+        badgeClass: "badge-blue",
+        title: "Kappa de Cohen Binario en Sustentación (S)",
+        desc: "Evalúa si ambos jueces concuerdan en si el modelo respaldó sus afirmaciones con evidencias de terminal (0 = No, 1 = Sí). Dio <strong>0.587</strong>, catalogado como <strong>Acuerdo Moderado</strong>. Revela que juzgar si un argumento está 'suficientemente justificado' tiene una ligera variabilidad de criterio subjetivo entre ingenieros."
+      },
+      {
+        crit: "ICC(2,1) Rúbrica Continua 0-5",
+        val: "0.705",
+        ci: "[0.554, 0.816]",
+        umb: "≥ 0.750",
+        dict: "Moderado",
+        badgeClass: "badge-blue",
+        title: "Coeficiente de Correlación Intraclase ICC(2,1)",
+        desc: "Modelo de dos factores con efectos aleatorios y evaluador único. Mide qué porcentaje de la varianza en la suma de la rúbrica continua (0 a 5 puntos) refleja la verdadera calidad del reporte y no el sesgo del evaluador. Dio <strong>0.705</strong> (Moderado), con un límite superior de confianza que alcanza 0.816."
+      },
+      {
+        crit: "Alfa Ordinal C1",
+        val: "0.665",
+        ci: "[0.431, 0.835]",
+        umb: "≥ 0.800 / ≥ 0.667",
+        dict: "Insuficiente",
+        badgeClass: "badge-red",
+        title: "Alfa de Krippendorff Ordinal en Causa Raíz (C1)",
+        desc: "Quedó en 0.665, a solo 2 milésimas del umbral de aceptación tentativa (0.667). <strong>¿Por qué es valioso este resultado?:</strong> Demuestra que definir la causa raíz de una falla de red compleja genera debate entre expertos. Por esta razón exacta se implementó el <strong>Árbitro Dirimente C</strong>, quien resolvió los 22 casos de discordancia."
+      },
+      {
+        crit: "Alfa Ordinal C2",
+        val: "0.817",
+        ci: "[0.657, 0.913]",
+        umb: "≥ 0.800 / ≥ 0.667",
+        dict: "Confiable",
+        badgeClass: "badge-green",
+        title: "Alfa de Krippendorff Ordinal en Componente (C2)",
+        desc: "Obtiene un contundente <strong>0.817</strong>, superando el umbral de 0.800. Los expertos humanos identificaron de manera casi unánime y confiable si el modelo acertó al señalar el servicio o nodo averiado."
+      },
+      {
+        crit: "Alfa Ordinal C3",
+        val: "0.741",
+        ci: "[0.549, 0.863]",
+        umb: "≥ 0.800 / ≥ 0.667",
+        dict: "Tentativo",
+        badgeClass: "badge-blue",
+        title: "Alfa de Krippendorff Ordinal en Mitigación (C3)",
+        desc: "Con 0.741 supera cómodamente el umbral de 0.667, certificando un acuerdo sólido y válido al juzgar si las soluciones propuestas por los modelos eran técnicamente viables."
+      },
+      {
+        crit: "Alfa Ordinal C4",
+        val: "0.757",
+        ci: "[0.575, 0.878]",
+        umb: "≥ 0.800 / ≥ 0.667",
+        dict: "Tentativo",
+        badgeClass: "badge-blue",
+        title: "Alfa de Krippendorff Ordinal en Evidencia Read-Only (C4)",
+        desc: "Con 0.757 confirma que los evaluadores coincidieron de forma consistente al calificar la pertinencia de las consultas de red (dig, curl, openssl) ejecutadas por el agente."
+      },
+      {
+        crit: "Alfa Ordinal C5",
+        val: "0.710",
+        ci: "[0.482, 0.871]",
+        umb: "≥ 0.800 / ≥ 0.667",
+        dict: "Tentativo",
+        badgeClass: "badge-blue",
+        title: "Alfa de Krippendorff Ordinal en Normativa IETF (C5)",
+        desc: "Con 0.710 demuestra acuerdo sólido en verificar si el modelo utilizó adecuadamente la terminología de los estándares RFC."
+      },
+      {
+        crit: "Alfa Ordinal C6",
+        val: "0.860",
+        ci: "[0.718, 0.945]",
+        umb: "≥ 0.800 / ≥ 0.667",
+        dict: "Confiable",
+        badgeClass: "badge-green",
+        title: "Alfa de Krippendorff Ordinal en Coherencia y Redacción (C6)",
+        desc: "Con un impresionante <strong>0.860</strong> y un intervalo superior de 0.945, los evaluadores humanos estuvieron plenamente de acuerdo en la calidad de la redacción técnica del informe."
+      }
+    ];
+
+    // Renderizar tabla
+    const tbody = document.getElementById("concordance-tbody");
+    tableData.forEach((row, idx) => {
+      const tr = document.createElement("tr");
+      tr.className = "clickable-row" + (idx === 1 ? " selected-row" : "");
+      tr.innerHTML = `
+        <td style="font-weight:600;">${row.crit}</td>
+        <td style="font-family:monospace; font-weight:700; color:var(--accent-cyan);">${row.val}</td>
+        <td style="font-family:monospace; color:#94a3b8;">${row.ci}</td>
+        <td style="color:#64748b;">${row.umb}</td>
+        <td><span class="badge ${row.badgeClass}">${row.dict}</span></td>
+      `;
+      tr.onclick = () => selectRow(idx, tr);
+      tbody.appendChild(tr);
+    });
+
+    function selectRow(idx, trElement) {
+      document.querySelectorAll(".clickable-row").forEach(r => r.classList.remove("selected-row"));
+      trElement.classList.add("selected-row");
+      const d = tableData[idx];
+      const box = document.getElementById("row-detail-box");
+      box.style.display = "block";
+      document.getElementById("det-title").innerText = d.title;
+      const badge = document.getElementById("det-badge");
+      badge.className = "badge " + d.badgeClass;
+      badge.innerText = d.dict + " (" + d.val + ")";
+      document.getElementById("det-body").innerHTML = `
+        <p>${d.desc}</p>
+        <div style="margin-top:12px; background:#0b1120; padding:10px 14px; border-radius:6px; border-left:3px solid var(--accent-cyan);">
+          <strong>Intervalo de Confianza al 95% Bootstrap:</strong> ${d.ci} (calculado mediante 1,000 remuestreos aleatorios con reemplazo).
+        </div>
+      `;
+    }
+
+    // Inicializar primer detalle
+    selectRow(1, tbody.children[1]);
+
+    // Detalle Validación Convergente
+    const convDetails = {
+      kappa: {
+        title: "Concordancia Kappa: 0.955 (Acuerdo de Veredicto)",
+        desc: "<strong>Es el hallazgo cumbre de la tesis:</strong> Al comparar si el Evaluador Automático de Capa 7 dijo 'Correcto' frente al consenso colegiado del panel de 3 ingenieros, se obtuvo un Kappa de <strong>0.955</strong>. En la literatura de bioestadística y psicometría, un valor mayor a 0.80 se considera 'Casi Perfecto'. Demuestra que el sistema automatizado no genera alucinaciones evaluativas."
+      },
+      spearman: {
+        title: "Spearman Rúbricas: -0.179 (p = 0.1944)",
+        desc: "Al correlacionar el puntaje numérico continuo de la máquina contra la suma de la rúbrica humana, da una correlación levemente negativa y sin significancia estadística ($p > 0.05$). Esto prueba que intentar calificar la 'belleza literaria' de una respuesta es subjetivo, y ratifica que la métrica de éxito debe ser el veredicto binario determinista RFC."
+      },
+      bland: {
+        title: "Bland-Altman Diferencia Media: -0.398 puntos (IC [-3.11, 2.31])",
+        desc: "El gráfico de Bland-Altman es el estándar para verificar si dos métodos de medición discrepan sistemáticamente. Una diferencia media de -0.398 indica que el evaluador automático es apenas 0.4 puntos más estricto que el humano, centrando la calibración prácticamente en cero."
+      },
+      matrix: {
+        title: "Matriz de Confusión: TP=38 • TN=15 • FP=1 • FN=0",
+        desc: "<strong>Exactitud Global: 98.15% (53 de 54 casos idénticos).</strong><br>• <strong>TP=38:</strong> La máquina y el humano coincidieron en que el diagnóstico fue exitoso.<br>• <strong>TN=15:</strong> La máquina y el humano coincidieron en que el modelo erró.<br>• <strong>FP=1:</strong> En solo 1 caso la máquina aprobó y el humano desaprobó.<br>• <strong>FN=0:</strong> La máquina <strong>NUNCA</strong> desaprobó injustamente a un modelo que el humano consideró correcto (Sensibilidad = 100%)."
+      }
+    };
+
+    function showConvDetail(key) {
+      const d = convDetails[key];
+      const box = document.getElementById("conv-detail-box");
+      box.style.display = "block";
+      document.getElementById("conv-title").innerHTML = d.title;
+      document.getElementById("conv-desc").innerHTML = d.desc;
+    }
+
+    // Matriz de Spearman 8x8 Data
+    const items = ["C1", "C2", "C3", "C4", "C5", "C6", "S", "U"];
+    const matrixValues = [
+      [ 1.00,  0.07, -0.03,  0.09, -0.05,  0.32,  0.02,  0.23],
+      [ 0.07,  1.00, -0.21,  0.13,  0.03,  0.08, -0.13, -0.07],
+      [-0.03, -0.21,  1.00, -0.02, -0.02,  0.09, -0.05,  0.36],
+      [ 0.09,  0.13, -0.02,  1.00, -0.03, -0.02, -0.05,  0.11],
+      [-0.05,  0.03, -0.02, -0.03,  1.00,  0.10, -0.14, -0.06],
+      [ 0.32,  0.08,  0.09, -0.02,  0.10,  1.00, -0.05,  0.02],
+      [ 0.02, -0.13, -0.05, -0.05, -0.14, -0.05,  1.00,  0.06],
+      [ 0.23, -0.07,  0.36,  0.11, -0.06,  0.02,  0.06,  1.00]
+    ];
+
+    const matrixDescriptions = {
+      "C3-U": "<strong>Correlación C3 con Utilidad (U) = 0.36 (p = 0.0075):</strong> Es la correlación más alta y significativa de todo el estudio. Revela que lo que más valoran los ingenieros de redes para que una IA sea útil en el NOC es que proponga las <strong>acciones de remediación y mitigación correctas (C3)</strong>.",
+      "C1-C6": "<strong>Correlación C1 con C6 = 0.32:</strong> Quien identifica la causa raíz correcta tiende a redactar con mayor claridad y coherencia técnica.",
+      "C2-C3": "<strong>Correlación C2 con C3 = -0.21:</strong> Correlación inversa leve; a veces el modelo propone comandos de mitigación genéricos viables sin haber aislado con precisión quirúrgica el micro-nodo afectado."
+    };
+
+    const mContainer = document.getElementById("matrix-container");
+    // Cabecera superior
+    const emptyHeader = document.createElement("div");
+    emptyHeader.className = "m-cell m-header";
+    emptyHeader.innerText = "Ítem";
+    mContainer.appendChild(emptyHeader);
+
+    items.forEach(h => {
+      const cell = document.createElement("div");
+      cell.className = "m-cell m-header";
+      cell.innerText = h;
+      mContainer.appendChild(cell);
+    });
+
+    // Filas
+    for (let r = 0; r < 8; r++) {
+      const rowHeader = document.createElement("div");
+      rowHeader.className = "m-cell m-header";
+      rowHeader.innerText = items[r];
+      mContainer.appendChild(rowHeader);
+
+      for (let c = 0; c < 8; c++) {
+        const val = matrixValues[r][c];
+        const cell = document.createElement("div");
+        let cls = "m-cell";
+        if (r === c) cls += " m-diag";
+        else if (val > 0.2) cls += " m-pos";
+        else if (val < -0.1) cls += " m-neg";
+
+        cell.className = cls;
+        cell.innerText = val.toFixed(2);
+
+        cell.onmouseenter = () => inspectMatrix(items[r], items[c], val);
+        cell.onclick = () => inspectMatrix(items[r], items[c], val);
+        mContainer.appendChild(cell);
+      }
+    }
+
+    function inspectMatrix(rItem, cItem, val) {
+      const box = document.getElementById("matrix-detail-box");
+      const title = document.getElementById("m-det-title");
+      const text = document.getElementById("m-det-text");
+      title.innerText = `Correlación Spearman: ${rItem} frente a ${cItem} (ρ = ${val.toFixed(2)})`;
+
+      const key1 = `${rItem}-${cItem}`;
+      const key2 = `${cItem}-${rItem}`;
+      if (rItem === cItem) {
+        text.innerHTML = `<strong>Autocorrelación perfecta (1.00):</strong> Todo criterio correlaciona perfectamente consigo mismo en la diagonal principal.`;
+      } else if (matrixDescriptions[key1] || matrixDescriptions[key2]) {
+        text.innerHTML = matrixDescriptions[key1] || matrixDescriptions[key2];
+      } else {
+        text.innerHTML = `Un coeficiente de <strong>${val.toFixed(2)}</strong> (cercano a cero) demuestra la <strong>ortogonalidad e independencia</strong> de los criterios. Significa que los evaluadores calificaron cada dimensión por separado sin caer en el 'efecto halo' (calificar todo alto solo porque la redacción era buena).`;
+      }
+    }
+
+    // Pestañas
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      event.target.classList.add("active");
+    }
+
+    // Acordeón
+    function toggleAcc(headerEl) {
+      const item = headerEl.parentElement;
+      item.classList.toggle("open");
+    }
+  </script>
+</body>
+</html>

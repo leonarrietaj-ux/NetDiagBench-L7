@@ -37,9 +37,9 @@
     }
   },
   "human_rubric_scores": {
-    "glm-4-9b-chat": 4.13,
-    "qwen3-8b": 4.07,
-    "phi-4-mini-instruct": 3.55
+    "glm-4-9b-chat": 3.82,
+    "qwen3-8b": 3.65,
+    "phi-4-mini-instruct": 3.65
   },
   "vram_declared_gb": {
     "glm-4-9b-chat": 5.9,
@@ -57,5 +57,20 @@
   "historical_archive": {
     "location": "C:\\Users\\USUARIO\\OneDrive\\Escritorio\\benchapp-ip\\data\\historical_runs_archive\\archive_20261108_231324_pre_promocion",
     "files_count": 28
+  },
+  "technical_rubric_recalculated_162": {
+    "glm-4-9b-chat": 3.5,
+    "qwen3-8b": 3.67,
+    "phi-4-mini-instruct": 2.93
+  },
+  "energy_15w_tdp_kwh": {
+    "glm-4-9b-chat": 0.1174,
+    "qwen3-8b": 0.2106,
+    "phi-4-mini-instruct": 0.0474
+  },
+  "emulated_sustentation_only": {
+    "glm-4-9b-chat": "4/9 (44.4%)",
+    "qwen3-8b": "2/9 (22.2%)",
+    "phi-4-mini-instruct": "0/9 (0.0%)"
   }
 }

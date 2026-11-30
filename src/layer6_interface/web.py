@@ -2563,9 +2563,27 @@ def vista_comparativo_fragment():
 
         content="""
 
-        <div class="w-full h-full flex-1" hx-history="false">
+        <div class="w-full h-full flex-1 flex flex-col min-h-0 relative" hx-history="false">
 
-            <iframe id="mainViewIframe" src="/analitica?view=comparativo&embed=true" onload="if(window.parent && window.parent.attachKeyboardListenerToIframe) window.parent.attachKeyboardListenerToIframe(this)" class="w-full h-[calc(100vh-140px)] border-0 rounded-lg bg-[#070e18]" allow="fullscreen"></iframe>
+            <div id="viewLoadingOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#070e18] z-20 transition-opacity duration-300">
+
+                <div class="flex items-center gap-3 px-5 py-3 rounded-xl bg-slate-900/90 border border-slate-700/60 shadow-2xl backdrop-blur-md">
+
+                    <svg class="w-5 h-5 text-emerald-400 animate-spin" fill="none" viewBox="0 0 24 24">
+
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+
+                    </svg>
+
+                    <span class="text-xs font-semibold text-slate-200 tracking-wide">Cargando Informe Comparativo (OE4)...</span>
+
+                </div>
+
+            </div>
+
+            <iframe id="mainViewIframe" src="/analitica?view=comparativo&embed=true" onload="const el = this.previousElementSibling; if (el) { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); } if(window.parent && window.parent.attachKeyboardListenerToIframe) window.parent.attachKeyboardListenerToIframe(this);" class="w-full h-full flex-1 border-0 rounded-lg bg-[#070e18]" style="min-height: 0; width: 100%; height: 100%;" allow="fullscreen"></iframe>
 
         </div>
 
@@ -2589,9 +2607,27 @@ def vista_correlacion_fragment():
 
         content="""
 
-        <div class="w-full h-full flex-1" hx-history="false">
+        <div class="w-full h-full flex-1 flex flex-col min-h-0 relative" hx-history="false">
 
-            <iframe id="mainViewIframe" src="/analitica?view=correlacion&embed=true" onload="if(window.parent && window.parent.attachKeyboardListenerToIframe) window.parent.attachKeyboardListenerToIframe(this)" class="w-full h-[calc(100vh-140px)] border-0 rounded-lg bg-[#070e18]" allow="fullscreen"></iframe>
+            <div id="viewLoadingOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#070e18] z-20 transition-opacity duration-300">
+
+                <div class="flex items-center gap-3 px-5 py-3 rounded-xl bg-slate-900/90 border border-slate-700/60 shadow-2xl backdrop-blur-md">
+
+                    <svg class="w-5 h-5 text-sky-400 animate-spin" fill="none" viewBox="0 0 24 24">
+
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+
+                    </svg>
+
+                    <span class="text-xs font-semibold text-slate-200 tracking-wide">Cargando Análisis Correlacional (SciPy)...</span>
+
+                </div>
+
+            </div>
+
+            <iframe id="mainViewIframe" src="/analitica?view=correlacion&embed=true" onload="const el = this.previousElementSibling; if (el) { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); } if(window.parent && window.parent.attachKeyboardListenerToIframe) window.parent.attachKeyboardListenerToIframe(this);" class="w-full h-full flex-1 border-0 rounded-lg bg-[#070e18]" style="min-height: 0; width: 100%; height: 100%;" allow="fullscreen"></iframe>
 
         </div>
 
@@ -2615,9 +2651,27 @@ def vista_consolidado_fragment():
 
         content="""
 
-        <div class="w-full h-full flex-1" hx-history="false">
+        <div class="w-full h-full flex-1 flex flex-col min-h-0 relative" hx-history="false">
 
-            <iframe id="mainViewIframe" src="/api/report-html?embed=true" onload="if(window.parent && window.parent.attachKeyboardListenerToIframe) window.parent.attachKeyboardListenerToIframe(this)" class="w-full h-[calc(100vh-140px)] border-0 rounded-lg bg-[#070e18]" allow="fullscreen"></iframe>
+            <div id="viewLoadingOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#070e18] z-20 transition-opacity duration-300">
+
+                <div class="flex items-center gap-3 px-5 py-3 rounded-xl bg-slate-900/90 border border-slate-700/60 shadow-2xl backdrop-blur-md">
+
+                    <svg class="w-5 h-5 text-emerald-400 animate-spin" fill="none" viewBox="0 0 24 24">
+
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+
+                    </svg>
+
+                    <span class="text-xs font-semibold text-slate-200 tracking-wide">Cargando Informe Consolidado (HTML)...</span>
+
+                </div>
+
+            </div>
+
+            <iframe id="mainViewIframe" src="/api/report-html?embed=true" onload="const el = this.previousElementSibling; if (el) { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); } if(window.parent && window.parent.attachKeyboardListenerToIframe) window.parent.attachKeyboardListenerToIframe(this);" class="w-full h-full flex-1 border-0 rounded-lg bg-[#070e18]" style="min-height: 0; width: 100%; height: 100%;" allow="fullscreen"></iframe>
 
         </div>
 
@@ -2641,9 +2695,27 @@ def vista_suite_observabilidad_fragment():
 
         content="""
 
-        <div class="w-full h-full flex-1" hx-history="false">
+        <div class="w-full h-full flex-1 flex flex-col min-h-0 relative" hx-history="false">
 
-            <iframe id="mainViewIframe" src="/observabilidad?embed=true" onload="if(window.parent && window.parent.attachKeyboardListenerToIframe) window.parent.attachKeyboardListenerToIframe(this)" class="w-full h-[calc(100vh-140px)] border-0 rounded-lg bg-transparent" allow="fullscreen"></iframe>
+            <div id="viewLoadingOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#070e18] z-20 transition-opacity duration-300">
+
+                <div class="flex items-center gap-3 px-5 py-3 rounded-xl bg-slate-900/90 border border-slate-700/60 shadow-2xl backdrop-blur-md">
+
+                    <svg class="w-5 h-5 text-rose-400 animate-spin" fill="none" viewBox="0 0 24 24">
+
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+
+                    </svg>
+
+                    <span class="text-xs font-semibold text-slate-200 tracking-wide">Cargando Suite de Observabilidad (18 Escenarios)...</span>
+
+                </div>
+
+            </div>
+
+            <iframe id="mainViewIframe" src="/observabilidad?embed=true" onload="const el = this.previousElementSibling; if (el) { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); } if(window.parent && window.parent.attachKeyboardListenerToIframe) window.parent.attachKeyboardListenerToIframe(this);" class="w-full h-full flex-1 border-0 rounded-lg bg-transparent" style="min-height: 0; width: 100%; height: 100%;" allow="fullscreen"></iframe>
 
         </div>
 
@@ -6719,6 +6791,8 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
         document.body.addEventListener('htmx:afterSwap', async function(evt) {
 
+            document.getElementById('viewTransitionOverlay')?.remove();
+
             if (evt.detail && evt.detail.target) {
 
                 highlightSyntaxInCode(evt.detail.target);
@@ -7985,6 +8059,26 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
             }
 
+            if (currentActiveView !== viewKey && viewKey !== 'diagnostico') {
+                const mainCont = document.getElementById('mainViewContainer');
+                if (mainCont && !document.getElementById('viewLoadingOverlay') && !document.getElementById('viewTransitionOverlay')) {
+                    const loader = document.createElement('div');
+                    loader.id = 'viewTransitionOverlay';
+                    loader.className = 'absolute inset-0 flex flex-col items-center justify-center bg-[#070e18]/85 z-30 pointer-events-none transition-opacity duration-200';
+                    loader.innerHTML = `
+                        <div class="flex items-center gap-3 px-5 py-3 rounded-xl bg-slate-900/90 border border-slate-700/60 shadow-2xl backdrop-blur-md">
+                            <svg class="w-5 h-5 text-emerald-400 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                            <span class="text-xs font-semibold text-slate-200 tracking-wide">Cambiando de vista...</span>
+                        </div>
+                    `;
+                    mainCont.style.position = 'relative';
+                    mainCont.appendChild(loader);
+                }
+            }
+
             currentActiveView = viewKey;
 
             // Control de visibilidad del header superior (#mainViewHeader)
@@ -8272,7 +8366,7 @@ class="bg-[#070e18] text-slate-100 h-screen w-screen overflow-hidden flex flex-c
 
             } else if (viewKey === 'consolidado') {
 
-                currentIframeUrl = '/api/report-html';
+                currentIframeUrl = '/api/report-html?embed=true';
 
                 if (titleText) titleText.textContent = 'Informe Consolidado Global de Benchmarking (HTML)';
 

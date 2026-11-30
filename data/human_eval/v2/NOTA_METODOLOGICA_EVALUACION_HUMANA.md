@@ -52,16 +52,13 @@ Evaluación cuantitativa de fiabilidad y reproducibilidad del juicio experto ent
 
 ---
 
-### 4. Resolución y Conciliación de las Matrices de Concordancia
+### 4. Concordancia Oficial Verificada (`evaluaciones_originales.csv`, códigos `EV-nnn`, $N = 54$)
 
-Se identificaron tres matrices en la documentación previa, cuyo origen queda plenamente aclarado:
-
-1. **Matriz de Acuerdo Directo ($N = 41$):**
-   - Corresponde a los 41 casos donde los evaluadores A y B alcanzaron **consenso unánime sin discrepancias** ($C_1$ coincidente).
-   - Métricas: $\text{TP} = 31$, $\text{FP} = 1$, $\text{FN} = 0$, $\text{TN} = 9$, $\kappa = 0.932$.
-2. **Matriz Consolidada con Dirimente ($N = 54$, Muestra Completa):**
-   - Corresponde a los 54 casos totales una vez que el **Experto C (E3)** actuó como juez dirimente para resolver los 13 casos discrepantes entre A y B.
-   - Métricas: $\text{TP} = 38$, $\text{FP} = 1$, $\text{FN} = 0$, $\text{TN} = 15$, $\kappa = 0.955$.
-   - Es la matriz canónica definitiva persistida en `concordancia.json` y en la hoja *Auto vs humano* del libro `Analisis_Concordancia_SESION_KIT_CASO2.xlsx`.
-3. **Matriz Borrador Exploratoria ($\text{TP} = 42, \text{FP} = 12$):**
-   - Correspondió a un cálculo preliminar de sensibilidad que evaluaba exclusivamente respuestas con predicción positiva sin cómputo de verdaderos negativos ($\text{TN} = 0$), descartada formalmente en favor de la matriz completa $N = 54$.
+1. **Consenso y Dirimencia ($N = 54$):**
+   - **32 casos** por consenso exacto entre E1 y E2 y **22 casos** dirimidos por E3 (`evaluaciones_adjudicadas.csv`).
+2. **Índices Reales entre Evaluadores E1 y E2 (`evaluaciones_originales.csv`, 108 registros):**
+   - Kappa ponderado cuadrático de $C_1$: **0.733** (lineal 0.618; no ponderado 0.514).
+   - Kappa de Cohen de $S$: **0.587**.
+   - $\text{ICC}(2,1)$ del puntaje total (0–12): **0.786** (0.706 en escala 0–5); Alfa de Krippendorff ordinal: **0.787**; Kappa ponderado total: **0.783**.
+3. **Retiro del Kit Piloto (`TS-nnn`):**
+   - Los valores previos $\kappa = 0.932$ ($n = 41$, `31/1/0/9`) y $\kappa = 0.955$ ($n = 54$, `38/1/0/15`) correspondían al kit piloto `SESION_KIT_CASO2` (códigos `TS-nnn`) y fueron retirados y archivados fuera de los resultados oficiales.

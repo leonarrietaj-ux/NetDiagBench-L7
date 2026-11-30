@@ -182,9 +182,10 @@ El protocolo de validación humana opera bajo un diseño experimental de doble c
    .venv\Scripts\pytest.exe tests/test_layer8_human_eval.py -v
    ```
    Valida el acuerdo exacto (75.9% a 83.3%), Kappa de Cohen cuadrático (0.783 para puntaje total), ICC(2,1) = 0.7860 y Alfa de Krippendorff = 0.7865.
-4. **Matrices de Concordancia:**
-   - Matriz $N = 41$: Casos con consenso unánime sin dirimente ($	ext{TP} = 31, 	ext{FP} = 1, 	ext{FN} = 0, 	ext{TN} = 9, \kappa = 0.932$).
-   - Matriz $N = 54$: Muestra completa tras la dirimencia de E3 ($	ext{TP} = 38, 	ext{FP} = 1, 	ext{FN} = 0, 	ext{TN} = 15, \kappa = 0.955$).
+4. **Concordancia Interevaluador Real (`evaluaciones_originales.csv`, $N = 54$, códigos `EV-nnn`):**
+   - Consenso directo entre E1 y E2: `32` casos; dirimidos por E3: `22` casos.
+   - Kappa ponderado cuadrático de `C1`: `0.733` (no ponderado `0.514`; lineal `0.618`); Kappa de Cohen de `S`: `0.587`.
+   - `ICC(2,1)` del puntaje total (0–12): `0.786` (`0.706` en escala 0–5); Alfa de Krippendorff ordinal: `0.787`; Kappa ponderado total: `0.783`. *(Los valores `0.932` y `0.955` del kit piloto `TS-nnn` fueron retirados.)*
 
 ---
 

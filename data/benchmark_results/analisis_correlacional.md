@@ -13,12 +13,12 @@ y Pearson (r) con su p-value asociado.
 
 | Metrica | Spearman rho | p-value | Pearson r | p-value | Significativo (p<0.05) |
 |---|---|---|---|---|---|
-| TTFT (ms) | 0.8119 | p < 0.001 | 0.8801 | p < 0.001 | Si |
-| Tokens/s | -0.3963 | p < 0.001 | -0.569 | p < 0.001 | Si |
-| Latencia Total (ms) | 0.5039 | p < 0.001 | 0.5886 | p < 0.001 | Si |
-| Energia (kWh) | 0.5044 | p < 0.001 | 0.5874 | p < 0.001 | Si |
-| Rubrica (0-5) | 0.2864 | p < 0.001 | 0.3113 | p < 0.001 | Si |
-| Puntaje de Coincidencia Parcial | 0.2934 | p < 0.001 | 0.2961 | p < 0.001 | Si |
+| TTFT (ms) | 0.8114 | p < 0.001 | 0.8793 | p < 0.001 | Si |
+| Tokens/s | -0.396 | p < 0.001 | -0.5659 | p < 0.001 | Si |
+| Latencia Total (ms) | 0.5029 | p < 0.001 | 0.5884 | p < 0.001 | Si |
+| Energia (kWh) | 0.5034 | p < 0.001 | 0.5872 | p < 0.001 | Si |
+| Rubrica (0-5) | 0.2891 | p < 0.001 | 0.3133 | p < 0.001 | Si |
+| Puntaje de Coincidencia Parcial | 0.2974 | p < 0.001 | 0.3085 | p < 0.001 | Si |
 
 ## 2. Prueba de Kruskal-Wallis: Diferencias entre Modelos
 
@@ -27,43 +27,43 @@ Se rechaza H0 si p < 0.05.
 
 | Metrica | H Estadistico | p-value | Diferencias Significativas |
 |---|---|---|---|
-| TTFT (ms) | 114.4049 | p < 0.001 | Si |
-| Tokens/s | 132.6446 | p < 0.001 | Si |
-| Latencia Total (ms) | 133.9315 | p < 0.001 | Si |
-| Energia (kWh) | 133.8047 | p < 0.001 | Si |
-| Rubrica (0-5) | 15.3527 | p < 0.001 | Si |
-| Puntaje de Coincidencia Parcial | 15.2939 | p < 0.001 | Si |
+| TTFT (ms) | 114.3396 | p < 0.001 | Si |
+| Tokens/s | 132.6026 | p < 0.001 | Si |
+| Latencia Total (ms) | 134.186 | p < 0.001 | Si |
+| Energia (kWh) | 134.0586 | p < 0.001 | Si |
+| Rubrica (0-5) | 15.2261 | p < 0.001 | Si |
+| Puntaje de Coincidencia Parcial | 16.452 | p < 0.001 | Si |
 
 ## 3. Intervalos de Confianza Bootstrap al 95%
 
 | Modelo | Metrica | IC 95% Inferior | IC 95% Superior |
 |---|---|---|---|
-| **glm-4-9b-chat** | TTFT (ms) | 276966.695 | 300522.3133 |
-| **glm-4-9b-chat** | Tokens/s | 2.8807 | 2.937 |
-| **glm-4-9b-chat** | Latencia (ms) | 489556.283 | 547867.018 |
-| **glm-4-9b-chat** | Energia (kWh) | 0.0198 | 0.0222 |
-| **phi-4-mini-instruct** | TTFT (ms) | 129587.0069 | 137789.8807 |
-| **phi-4-mini-instruct** | Tokens/s | 3.2437 | 3.3424 |
-| **phi-4-mini-instruct** | Latencia (ms) | 203626.193 | 216479.8381 |
-| **phi-4-mini-instruct** | Energia (kWh) | 0.0082 | 0.0088 |
-| **qwen3-8b** | TTFT (ms) | 243482.0143 | 264297.1289 |
-| **qwen3-8b** | Tokens/s | 1.7207 | 1.782 |
-| **qwen3-8b** | Latencia (ms) | 838900.1457 | 1032815.0991 |
-| **qwen3-8b** | Energia (kWh) | 0.034 | 0.0419 |
+| **glm-4-9b-chat** | TTFT (ms) | 276742.8644 | 299240.8004 |
+| **glm-4-9b-chat** | Tokens/s | 2.8839 | 2.938 |
+| **glm-4-9b-chat** | Latencia (ms) | 486855.9228 | 544906.4981 |
+| **glm-4-9b-chat** | Energia (kWh) | 0.0197 | 0.0221 |
+| **phi-4-mini-instruct** | TTFT (ms) | 129875.9976 | 137848.0465 |
+| **phi-4-mini-instruct** | Tokens/s | 3.2331 | 3.337 |
+| **phi-4-mini-instruct** | Latencia (ms) | 204092.0269 | 217680.6015 |
+| **phi-4-mini-instruct** | Energia (kWh) | 0.0083 | 0.0088 |
+| **qwen3-8b** | TTFT (ms) | 243659.7617 | 263964.5417 |
+| **qwen3-8b** | Tokens/s | 1.72 | 1.783 |
+| **qwen3-8b** | Latencia (ms) | 842281.7159 | 1027354.6839 |
+| **qwen3-8b** | Energia (kWh) | 0.0342 | 0.0417 |
 
 ## 4. Tamano del Efecto (d de Cohen) entre Pares de Modelos
 
 | Metrica | Comparacion | d de Cohen | Interpretacion |
 |---|---|---|---|
-| TTFT (ms) | glm-4-9b-chat vs phi-4-mini-instruct | 4.6611 | Efecto grande (Large) |
-| TTFT (ms) | glm-4-9b-chat vs qwen3-8b | 0.8214 | Efecto grande (Large) |
-| TTFT (ms) | phi-4-mini-instruct vs qwen3-8b | -3.9367 | Efecto grande (Large) |
-| Tokens/s | glm-4-9b-chat vs phi-4-mini-instruct | -2.4651 | Efecto grande (Large) |
-| Tokens/s | glm-4-9b-chat vs qwen3-8b | 10.5403 | Efecto grande (Large) |
-| Tokens/s | phi-4-mini-instruct vs qwen3-8b | 9.6435 | Efecto grande (Large) |
-| Latencia Total (ms) | glm-4-9b-chat vs phi-4-mini-instruct | 3.9943 | Efecto grande (Large) |
-| Latencia Total (ms) | glm-4-9b-chat vs qwen3-8b | -1.5455 | Efecto grande (Large) |
-| Latencia Total (ms) | phi-4-mini-instruct vs qwen3-8b | -2.7993 | Efecto grande (Large) |
+| TTFT (ms) | glm-4-9b-chat vs phi-4-mini-instruct | 4.6436 | Efecto grande (Large) |
+| TTFT (ms) | glm-4-9b-chat vs qwen3-8b | 0.8114 | Efecto grande (Large) |
+| TTFT (ms) | phi-4-mini-instruct vs qwen3-8b | -3.9123 | Efecto grande (Large) |
+| Tokens/s | glm-4-9b-chat vs phi-4-mini-instruct | -2.4055 | Efecto grande (Large) |
+| Tokens/s | glm-4-9b-chat vs qwen3-8b | 10.5161 | Efecto grande (Large) |
+| Tokens/s | phi-4-mini-instruct vs qwen3-8b | 9.5312 | Efecto grande (Large) |
+| Latencia Total (ms) | glm-4-9b-chat vs phi-4-mini-instruct | 3.9792 | Efecto grande (Large) |
+| Latencia Total (ms) | glm-4-9b-chat vs qwen3-8b | -1.5521 | Efecto grande (Large) |
+| Latencia Total (ms) | phi-4-mini-instruct vs qwen3-8b | -2.806 | Efecto grande (Large) |
 
 ## 5. Estadisticos Descriptivos Consolidados por Modelo
 
@@ -77,30 +77,30 @@ Se rechaza H0 si p < 0.05.
 | **glm-4-9b-chat** | Energia (kWh) | 0.021 | 0.0043 | 20.45 | 0.0203 | 0.0287 | 54 |
 | **glm-4-9b-chat** | Rubrica (0-5) | 4.1296 | 0.8079 | 19.56 | 4.0 | 5.0 | 54 |
 | **glm-4-9b-chat** | Puntaje de Coincidencia Parcial | 0.6073 | 0.3117 | 51.32 | 0.66 | 1.0 | 54 |
-| **phi-4-mini-instruct** | TTFT (ms) | 133724.1556 | 15618.2668 | 11.68 | 136320.47 | 150892.34 | 54 |
-| **phi-4-mini-instruct** | Tokens/s | 3.2931 | 0.1939 | 5.89 | 3.34 | 3.52 | 54 |
-| **phi-4-mini-instruct** | Latencia (ms) | 210324.9913 | 24123.7065 | 11.47 | 213264.28 | 248464.14 | 54 |
+| **phi-4-mini-instruct** | TTFT (ms) | 134064.8365 | 15836.0587 | 11.81 | 136978.65 | 152960.82 | 54 |
+| **phi-4-mini-instruct** | Tokens/s | 3.2863 | 0.1955 | 5.95 | 3.34 | 3.52 | 54 |
+| **phi-4-mini-instruct** | Latencia (ms) | 211045.013 | 24813.342 | 11.76 | 213264.28 | 253127.5 | 54 |
 | **phi-4-mini-instruct** | VRAM (Declarada/Estimada) Pico (GB) | 2.8 | 0.0 | 0.0 | 2.8 | 2.8 | 54 |
-| **phi-4-mini-instruct** | RAM Pico (MB) | 83.4776 | 11.7526 | 14.08 | 82.3 | 111.76 | 54 |
-| **phi-4-mini-instruct** | Energia (kWh) | 0.0085 | 0.001 | 11.5 | 0.0085 | 0.0102 | 54 |
-| **phi-4-mini-instruct** | Rubrica (0-5) | 3.5463 | 0.8969 | 25.29 | 4.0 | 5.0 | 54 |
-| **phi-4-mini-instruct** | Puntaje de Coincidencia Parcial | 0.3603 | 0.3428 | 95.15 | 0.2 | 1.0 | 54 |
-| **qwen3-8b** | TTFT (ms) | 253500.0587 | 40092.897 | 15.82 | 261629.54 | 328665.68 | 54 |
-| **qwen3-8b** | Tokens/s | 1.7533 | 0.1158 | 6.6 | 1.78 | 1.88 | 54 |
-| **qwen3-8b** | Latencia (ms) | 928438.7435 | 361994.758 | 38.99 | 761328.4 | 1681854.98 | 54 |
+| **phi-4-mini-instruct** | RAM Pico (MB) | 85.7676 | 20.5544 | 23.97 | 82.3 | 116.68 | 54 |
+| **phi-4-mini-instruct** | Energia (kWh) | 0.0085 | 0.001 | 11.79 | 0.0085 | 0.0103 | 54 |
+| **phi-4-mini-instruct** | Rubrica (0-5) | 3.537 | 0.9 | 25.44 | 4.0 | 5.0 | 54 |
+| **phi-4-mini-instruct** | Puntaje de Coincidencia Parcial | 0.3566 | 0.3368 | 94.45 | 0.2 | 0.9962 | 54 |
+| **qwen3-8b** | TTFT (ms) | 253844.2398 | 40297.3371 | 15.87 | 261629.54 | 328665.68 | 54 |
+| **qwen3-8b** | Tokens/s | 1.7537 | 0.1162 | 6.63 | 1.78 | 1.88 | 54 |
+| **qwen3-8b** | Latencia (ms) | 929333.8367 | 361162.7775 | 38.86 | 761328.4 | 1681854.98 | 54 |
 | **qwen3-8b** | VRAM (Declarada/Estimada) Pico (GB) | 5.5 | 0.0 | 0.0 | 5.5 | 5.5 | 54 |
-| **qwen3-8b** | RAM Pico (MB) | 90.2759 | 9.6803 | 10.72 | 90.24 | 105.7 | 54 |
-| **qwen3-8b** | Energia (kWh) | 0.0377 | 0.0148 | 39.37 | 0.0304 | 0.0689 | 54 |
-| **qwen3-8b** | Rubrica (0-5) | 4.0741 | 0.7098 | 17.42 | 4.0 | 5.0 | 54 |
-| **qwen3-8b** | Puntaje de Coincidencia Parcial | 0.5435 | 0.3596 | 66.17 | 0.5 | 1.0 | 54 |
+| **qwen3-8b** | RAM Pico (MB) | 91.1226 | 10.2802 | 11.28 | 90.31 | 110.21 | 54 |
+| **qwen3-8b** | Energia (kWh) | 0.0377 | 0.0148 | 39.26 | 0.0304 | 0.0689 | 54 |
+| **qwen3-8b** | Rubrica (0-5) | 4.0556 | 0.6982 | 17.21 | 4.0 | 5.0 | 54 |
+| **qwen3-8b** | Puntaje de Coincidencia Parcial | 0.5583 | 0.3617 | 64.79 | 0.5 | 1.0 | 54 |
 
 ## 6. M├®tricas de Clasificaci├│n Diagn├│stica y F1 Macro (Tarea 4.1.3)
 
 | Modelo | F1 Macro | IC 95% Bootstrap F1 | Precisi├│n Macro | Recall Macro |
 |---|---|---|---|---|
 | **glm-4-9b-chat** | 0.7569 | [0.5622, 0.8708] | 0.8426 | 0.7407 |
-| **phi-4-mini-instruct** | 0.6615 | [0.4952, 0.7462] | 0.7972 | 0.6111 |
-| **qwen3-8b** | 0.8480 | [0.6420, 0.9679] | 0.8611 | 0.8704 |
+| **phi-4-mini-instruct** | 0.6485 | [0.4810, 0.7364] | 0.8065 | 0.5926 |
+| **qwen3-8b** | 0.8369 | [0.6308, 0.9589] | 0.8611 | 0.8519 |
 
 ## 7. Interpretacion y Conclusiones (Tarea 4.1.2 / OE4)
 

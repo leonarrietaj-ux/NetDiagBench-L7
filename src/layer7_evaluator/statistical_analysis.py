@@ -591,6 +591,7 @@ def compute_classification_metrics(
 def run_correlation_analysis(
     rows: list[dict[str, Any]] | None = None,
     csv_path: Path | None = None,
+    include_bootstrap: bool = True,
 ) -> dict[str, Any]:
     """
     Ejecuta el analisis correlacional completo (Tarea 4.1.2 / OE4):
@@ -677,17 +678,24 @@ def run_correlation_analysis(
             "significant_005": kw_p < 0.05,
         }
 
-    # ÔöÇÔöÇ 4. Intervalos de confianza bootstrap ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+    # ── 4. Intervalos de confianza bootstrap y métricas de clasificación ──
     ci_results: dict[str, dict[str, tuple[float, float]]] = {}
-    ci_metrics = ["ttft_ms", "tokens_per_sec", "total_time_ms", "energy_kwh"]
-    for mid in model_ids:
-        ci_results[mid] = {}
-        for mk in ci_metrics:
-            vals = [r[mk] for r in by_model[mid]]
-            lo, hi = bootstrap_ci(vals, seed=42)
-            ci_results[mid][mk] = (lo, hi)
+    classification_overall: dict[str, Any] = {}
+    classification_by_model: dict[str, dict[str, Any]] = {}
 
-    # ÔöÇÔöÇ 5. Tamano del efecto (Cohen's d) entre pares ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+    if include_bootstrap:
+        ci_metrics = ["ttft_ms", "tokens_per_sec", "total_time_ms", "energy_kwh"]
+        for mid in model_ids:
+            ci_results[mid] = {}
+            for mk in ci_metrics:
+                vals = [r[mk] for r in by_model[mid]]
+                lo, hi = bootstrap_ci(vals, seed=42)
+                ci_results[mid][mk] = (lo, hi)
+
+        classification_overall = compute_classification_metrics(rows)
+        classification_by_model = {mid: compute_classification_metrics(by_model[mid]) for mid in model_ids}
+
+    # ── 5. Tamaño del efecto (Cohen's d) entre pares ──────────────────
     effect_sizes: dict[str, dict[str, dict[str, Any]]] = {}
     for mk in ["ttft_ms", "tokens_per_sec", "total_time_ms"]:
         effect_sizes[mk] = {}
@@ -703,8 +711,6 @@ def run_correlation_analysis(
                 }
 
     evaluator_provenance = compute_evaluator_concept_provenance(rows)
-    classification_overall = compute_classification_metrics(rows)
-    classification_by_model = {mid: compute_classification_metrics(by_model[mid]) for mid in model_ids}
 
     return {
         "n_total": len(rows),

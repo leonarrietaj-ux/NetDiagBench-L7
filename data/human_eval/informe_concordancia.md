@@ -43,25 +43,20 @@ Conforme al Plan de Análisis de Concordancia (`docs/evaluacion_humana/07_Plan_a
 
 ## 4. Validación Diagnóstica del Evaluador Automático frente al Consenso Humano
 
-Cruza la métrica automática `is_correct` (1/0) y `rubric_score` del benchmark frente al veredicto humano colegiado:
+Cruza las calificaciones independientes de E1 y E2 (`evaluaciones_originales.csv`, 108 registros sobre los 54 casos `EV-nnn`):
 
-- **Matriz de Confusión ($n=41$ sin arbitraje):**
-  - Verdaderos Positivos (TP): **31**
-  - Falsos Positivos (FP): **1**
-  - Falsos Negativos (FN): **0**
-  - Verdaderos Negativos (TN): **9**
-- **Exactitud Diagnóstica:** 97.56% (40/41)
-- **Kappa de Cohen Diagnóstico:** **$\kappa = 0.9316$ (0.932)** $\rightarrow$ Acuerdo casi perfecto.
-- **Correlación de Spearman Rúbrica ($n=54$):** $\rho = -0.2085$ ($p = 0.1302$).
-- **Análisis de Bland-Altman (Auto $-$ Humano):**
-  - Diferencia Media (Sesgo): **$-0.3462$ puntos**
-  - Desviación Estándar de Diferencias: $1.3325$
-  - Límites de Acuerdo al 95%: **$[-2.958, +2.266]$ puntos**
+- **Consenso y dirimencia:** **32** casos por consenso exacto entre E1 y E2 y **22** casos dirimidos por E3.
+- **Kappa ponderado cuadrático de `C1`:** **`0.7327` (`0.733`)** *(lineal `0.6181`; no ponderado `0.5139`)*.
+- **Kappa de Cohen de `S`:** **`0.5872` (`0.587`)**.
+- **ICC(2,1) del puntaje total (0–12):** **`0.7860` (`0.786`)** *(puntaje humano 0–5: `0.7058`)*.
+- **Alfa de Krippendorff ordinal (0–12):** **`0.7865` (`0.787`)**.
+- **Kappa ponderado cuadrático del puntaje total (0–12):** **`0.7828` (`0.783`)**.
+
+*(Nota: Los valores `0.932` y `0.955` provenientes del kit piloto `SESION_KIT_CASO2` con códigos `TS-nnn` fueron retirados.)*
 
 ---
 
 ## 5. Trazabilidad Documental
-- Evaluaciones independientes E1 y E2: `evaluaciones_originales.csv` (108 registros).
-- Resoluciones vinculantes E3: `evaluaciones_adjudicadas.csv` (54 registros consolidados).
+- Evaluaciones independientes E1 y E2: `data/human_eval/v2/evaluaciones_originales.csv` (108 registros).
+- Resoluciones vinculantes E3: `data/human_eval/v2/evaluaciones_adjudicadas.csv` (54 registros consolidados).
 - Matriz ciega y estado de asignación: `matriz_asignacion.xlsx` (100% evaluado).
-- Libro analítico de soporte: `data/human_eval/SESION_KIT_CASO2/Analisis_Concordancia_SESION_KIT_CASO2.xlsx`.
