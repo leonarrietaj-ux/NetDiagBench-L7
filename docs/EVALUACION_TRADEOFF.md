@@ -14,11 +14,11 @@ La dimensión R utiliza la rúbrica técnica registrada en rubric_score. La rúb
 
 ## 2. Resultados
 
-| Modelo | Diagnóstico completo | Rúbrica técnica | Rúbrica humana v3.0.0 | Velocidad | Memoria declarada | Puntaje compuesto | Elegibilidad |
+| Modelo | Diagnóstico completo | Rúbrica técnica | Rúbrica humana v3.0.0 | Velocidad | RAM real CPU (`llama-server.exe`) | Puntaje compuesto | Elegibilidad |
 |---|---:|---:|---:|---:|---:|---:|---|
-| GLM-4-9B-Chat | 74,1 % | 4,13 | 3,82 | 2,91 tok/s | 5,9 GB | 0,732 | Elegible |
-| Qwen3-8B | 87,0 % | 4,07 | 3,65 | 1,75 tok/s | 5,5 GB | 0,722 | Elegible |
-| Phi-4-mini-instruct | 64,8 % | 3,55 | 3,64 | 3,29 tok/s | 2,8 GB | 0,801 | No elegible |
+| GLM-4-9B-Chat | 74,1 % | 4,13 | 3,82 | 2,91 tok/s | 5,407 GB | 0,763 | Elegible |
+| Qwen3-8B | 87,0 % | 4,07 | 3,65 | 1,75 tok/s | 6,049 GB | 0,731 | Elegible |
+| Phi-4-mini-instruct | 64,8 % | 3,55 | 3,64 | 3,29 tok/s | 3,381 GB | 0,801 | No elegible |
 
 El valor compuesto de Phi-4-mini-instruct no habilita su selección para diagnóstico autónomo porque su exactitud completa (64,8 %) no alcanza el umbral establecido.
 

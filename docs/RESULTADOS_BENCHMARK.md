@@ -59,12 +59,12 @@ Todos los instrumentos importados y los JSON/PDF de concordancia y correlación 
 
 ## 6. Matriz multicriterio
 
-El puntaje provisional aplica S = 0,40·A + 0,20·R + 0,20·V + 0,20·M. A corresponde a exactitud completa; R, a la rúbrica técnica normalizada; V, a la velocidad normalizada respecto del máximo de la terna; y M, a la razón entre la memoria declarada mínima y la memoria declarada del modelo.
+El puntaje compuesto aplica S = 0,40·A + 0,20·R + 0,20·V + 0,20·M. A corresponde a exactitud completa; R, a la rúbrica técnica normalizada; V, a la velocidad normalizada respecto del máximo de la terna; y M, a la razón entre la memoria RAM real mínima en CPU (`3,381 GB`) y la de cada modelo (`llama-server.exe`, `num_ctx = 8192`).
 
-| Modelo | Precisión completa / estricta | Latencia P50 / P95 (s) | Energía por corrida / memoria declarada | Rúbrica técnica (humana v3.0.0) / evidencia automática | Puntaje y elegibilidad |
+| Modelo | Precisión completa / estricta | Latencia P50 / P95 (s) | Energía por corrida / RAM real CPU | Rúbrica técnica (humana v3.0.0) / evidencia automática | Puntaje y elegibilidad |
 |---|---:|---:|---:|---:|---:|
-| GLM-4-9B-Chat | 74,1 % / 61,1 % | 491,6 / 687,7 | 2,17 Wh / 5,407 GB (`llama-server` CPU) | 4,13 (3,82) / 42,6 % | 0,732 · Elegible |
-| Qwen3-8B | 87,0 % / 44,4 % | 756,5 / 1.663,1 | 3,90 Wh / 6,049 GB (`llama-server` CPU) | 4,07 (3,65) / 27,8 % | 0,722 · Elegible |
+| GLM-4-9B-Chat | 74,1 % / 61,1 % | 491,6 / 687,7 | 2,17 Wh / 5,407 GB (`llama-server` CPU) | 4,13 (3,82) / 42,6 % | 0,763 · Elegible |
+| Qwen3-8B | 87,0 % / 44,4 % | 756,5 / 1.663,1 | 3,90 Wh / 6,049 GB (`llama-server` CPU) | 4,07 (3,65) / 27,8 % | 0,731 · Elegible |
 | Phi-4-mini-instruct | 64,8 % / 25,9 % | 213,0 / 247,9 | 0,88 Wh / 3,381 GB (`llama-server` CPU) | 3,55 (3,64) / 0,0 % | 0,801 · No elegible (<70 %) |
 
 El puntaje compuesto de Phi es superior en valor numérico, pero el modelo no supera el umbral eliminatorio de exactitud completa del 70 %. Entre los modelos elegibles, GLM presenta el mejor compromiso global; Qwen obtiene la mayor exactitud completa.

@@ -77,16 +77,17 @@ Ponderación oficial 40/20/20/20:
 
 ### Valores Oficiales de VRAM:
 - GLM-4-9B-Chat (5.9 GB): $M = 2.8 / 5.9 = 0.4746 \rightarrow \mathbf{0.0949}$
-- Qwen3-8B (5.5 GB): $M = 2.8 / 5.5 = 0.5091 \rightarrow \mathbf{0.1018}$
-- Phi-4-mini-instruct (2.8 GB): $M = 2.8 / 2.8 = 1.0000 \rightarrow \mathbf{0.2000}$
+- GLM-4-9B-Chat (5.407 GB RSS CPU): $M = 3.381 / 5.407 = 0.6253 \rightarrow \mathbf{0.1251}$
+- Qwen3-8B (6.049 GB RSS CPU): $M = 3.381 / 6.049 = 0.5589 \rightarrow \mathbf{0.1118}$
+- Phi-4-mini-instruct (3.381 GB RSS CPU): $M = 3.381 / 3.381 = 1.0000 \rightarrow \mathbf{0.2000}$
 
-### Scorecard Final con Diagnóstico Auditado y Rúbrica Humana:
+### Scorecard Final con Diagnóstico Auditado y RAM Real en CPU:
 
-| Modelo | Diagnóstico (40%) | Rúbrica Humana (20%) | Velocidad (20%) | VRAM Estimada (20%) | Elegibilidad (>=70%) | Puntaje Compuesto Provisional |
+| Modelo | Diagnóstico (40%) | Rúbrica (20%) | Velocidad (20%) | RAM CPU Real (20%) | Elegibilidad (>=70%) | Puntaje Compuesto |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **glm-4-9b-chat** | 0.2964 | 0.1652 | 0.1758 | 0.0949 | **ELEGIBLE** | **0.7323** |
-| **qwen3-8b** | 0.3480 | 0.1628 | 0.1091 | 0.1018 | **ELEGIBLE** | **0.7217** |
-| **phi-4-mini-instruct** | 0.2592 | 0.1420 | 0.2000 | 0.2000 | **NO ELEGIBLE** | **0.8012** |
+| **glm-4-9b-chat** | 0.2964 | 0.1652 | 0.1758 | 0.1251 | **ELEGIBLE** | **0.7625** |
+| **qwen3-8b** | 0.3480 | 0.1628 | 0.1091 | 0.1118 | **ELEGIBLE** | **0.7313** |
+| **phi-4-mini-instruct** | 0.2592 | 0.1420 | 0.2000 | 0.2000 | **NO ELEGIBLE** | **0.8008** |
 
 ---
 

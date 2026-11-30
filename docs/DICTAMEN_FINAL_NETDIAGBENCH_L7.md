@@ -92,16 +92,16 @@ NetDiagBench-L7 opera sobre una arquitectura agéntica de 8 capas funcionales:
 
 ### 6. SCORECARD MULTICRITERIO Y DICTAMEN DE ELEGIBILIDAD TÉCNICA
 
-Ponderación normativa: **40% Diagnóstico + 20% Rúbrica Humana + 20% Velocidad + 20% VRAM**.  
+Ponderación normativa: **40% Diagnóstico + 20% Rúbrica + 20% Velocidad + 20% Memoria (RAM CPU real medida en `llama-server.exe`)**.  
 Umbral mínimo obligatorio de viabilidad técnica: **Exactitud Diagnóstica $\ge 70.0\%$**.
 
-| Modelo | Diagnóstico (40%) | Rúbrica (20%) | Velocidad (20%) | VRAM (20%) | Score Compuesto Provisional | Cumple Umbral ($\ge 70\%$) | Dictamen Final |
+| Modelo | Diagnóstico (40%) | Rúbrica (20%) | Velocidad (20%) | RAM CPU Real (20%) | Score Compuesto | Cumple Umbral ($\ge 70\%$) | Dictamen Final |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **GLM-4-9B-Chat** | 0.2964 | 0.1652 | 0.1758 | 0.0949 | **0.7323** | **Sí (74.1%)** | **ELEGIBLE (Recomendado NOC)** |
-| **Qwen3-8B** | 0.3480 | 0.1628 | 0.1091 | 0.1018 | **0.7217** | **Sí (87.0%)** | **ELEGIBLE (Recomendado Recursos Acotados)** |
-| **Phi-4-mini-instruct** | 0.2592 | 0.1420 | 0.2000 | 0.2000 | **0.8012** | **No (64.8%)** | **NO ELEGIBLE (Sub-umbral para operación autónoma)** |
+| **GLM-4-9B-Chat** | 0.2964 | 0.1652 | 0.1758 | 0.1251 | **0.7625** | **Sí (74.1%)** | **ELEGIBLE (Recomendado NOC)** |
+| **Qwen3-8B** | 0.3480 | 0.1628 | 0.1091 | 0.1118 | **0.7313** | **Sí (87.0%)** | **ELEGIBLE (Recomendado Recursos Acotados)** |
+| **Phi-4-mini-instruct** | 0.2592 | 0.1420 | 0.2000 | 0.2000 | **0.8008** | **No (64.8%)** | **NO ELEGIBLE (Sub-umbral para operación autónoma)** |
 
-> **Resolución sobre Phi-4-mini:** A pesar de registrar el score compuesto numérico más alto (0.8012) debido a su bajo consumo de memoria y alta velocidad de decodificación en CPU, **queda descalificado para diagnóstico autónomo de redes de producción** al no superar el 70% de exactitud diagnóstica. Se recomienda exclusivamente para triaje preliminar en estaciones de borde supervisadas por humanos.
+> **Resolución sobre Phi-4-mini:** A pesar de registrar el score compuesto numérico más alto (0.8008) debido a su bajo consumo de memoria (3.381 GB RSS) y alta velocidad de decodificación en CPU, **queda descalificado para diagnóstico autónomo de redes de producción** al no superar el 70% de exactitud diagnóstica. Se recomienda exclusivamente para triaje preliminar en estaciones de borde supervisadas por humanos.
 >
 > **Nota de alcance (Salida R1 — Cota superior):** En 142 de las 162 corridas (87.7%) los fragmentos recuperados por BM25 contenían el identificador del escenario (`81.0%` de exactitud completa con etiqueta frente a `35.0%` sin ella; `48.1%` en escenarios emulados). Por tanto, los porcentajes globales (`87.0%`, `74.1%`, `64.8%`) se reportan como **cotas superiores** para verificar y comparar el comportamiento de los agentes en condiciones idénticas, y **no** como desempeño operativo en producción; la **exactitud estricta** (`61.1%`, `44.4%`, `25.9%`) y la sustentación con herramientas (`42.6%`, `27.8%`, `0.0%`) constituyen el criterio principal de madurez operativa.
 >
