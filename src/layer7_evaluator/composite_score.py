@@ -218,9 +218,12 @@ def calculate_model_composite_scores(
             vrm_val_reported = float(vrm_peak_raw)
             norm_vrm = min(max(min_vram_measured / max(vrm_val_reported, 0.1), 0.0), 1.0)
             p_vrm_medido = round(WEIGHTS["vram_efficiency"] * norm_vrm, 4)
-            if rub is not None and elegible:
-                p_comp_medido = round(p_acc + p_rub + p_spd + p_vrm_medido, 4)
-                estado_eval = STATE_COMPLETE_MEASURED
+            if rub is not None:
+                if elegible:
+                    p_comp_medido = round(p_acc + p_rub + p_spd + p_vrm_medido, 4)
+                    estado_eval = STATE_COMPLETE_MEASURED
+                else:
+                    p_comp_provisional = round(p_acc + p_rub + p_spd + p_vrm_medido, 4)
             estado_vrm = "medida"
             obs_tecnica = ""
         elif has_valid_ram:
@@ -228,9 +231,12 @@ def calculate_model_composite_scores(
             ram_val_reported = float(ram_peak_raw)
             norm_ram = min(max(min_ram_measured / max(ram_val_reported, 0.1), 0.0), 1.0)
             p_vrm_medido = round(WEIGHTS["vram_efficiency"] * norm_ram, 4)
-            if rub is not None and elegible:
-                p_comp_medido = round(p_acc + p_rub + p_spd + p_vrm_medido, 4)
-                estado_eval = STATE_COMPLETE_MEASURED
+            if rub is not None:
+                if elegible:
+                    p_comp_medido = round(p_acc + p_rub + p_spd + p_vrm_medido, 4)
+                    estado_eval = STATE_COMPLETE_MEASURED
+                else:
+                    p_comp_provisional = round(p_acc + p_rub + p_spd + p_vrm_medido, 4)
             estado_vrm = "ram_cpu_medida"
             obs_tecnica = (
                 "Ejecución en CPU sin VRAM dedicada: el componente de memoria (20%) "
