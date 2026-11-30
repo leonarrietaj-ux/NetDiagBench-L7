@@ -58,4 +58,4 @@ Las medias comunicadas fueron 3,82, 3,65 y 3,64 (3,65 redondeando a 2 decimales)
 
 ## 5. Fuente canónica
 
-Los resultados diagnósticos y las métricas de rendimiento se encuentran en `data/benchmark_results/resultados.csv` y `data/campaign_162/resultados.csv`. Las tablas de campaña se resumen en `data/benchmark_results/resultados_resumen.md`. Los coeficientes humanos oficiales se documentan en `data/human_eval/SESION_OFICIAL_20261130/concordancia.json`, `correlacion.json` e `informe_concordancia.md`.
+Los resultados diagnósticos y las métricas de rendimiento se encuentran en `data/benchmark_results/resultados.csv` y `data/campaign_162/resultados.csv`. Las tablas de campaña se resumen en `data/benchmark_results/resultados_resumen.md`. Los coeficientes humanos oficiales se documentan en `data/human_eval/SESION_OFICIAL_20261130/concordancia.json`, `correlacion.json`, `Analisis_Concordancia_SESION_OFICIAL_20261130.xlsx` e `Informe_Correlacion_SESION_OFICIAL_20261130.pdf`.
