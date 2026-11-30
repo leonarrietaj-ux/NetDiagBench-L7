@@ -55,10 +55,10 @@ El sistema opera desacoplado en 8 capas funcionales mediante contratos Pydantic 
 ### Capa 8: Validación Humana y Calibración Inter-Evaluador
 - **Autenticidad:** Las 108 evaluaciones existentes (54 de E1 y 54 de E2) son evaluaciones humanas reales independientes.
 - **Literal `(obs: simulado)`:** Se documenta técnicamente como un marcador de posición de la plantilla por defecto del instrumento de captura cuando el evaluador no requirió justificación en texto adicional, no constituyendo evidencia de simulación.
-- **Concordancia (`evaluaciones_originales.csv`, códigos `EV-nnn`, $N = 54$):**
-  - Consenso directo entre E1 y E2: 32 casos; dirimidos por E3: 22 casos.
-  - Kappa ponderado cuadrático de C1: `0.733` (no ponderado `0.514`); Kappa de Cohen de S: `0.587`.
-  - ICC(2,1) del puntaje total (0–12): `0.786` (`0.706` en escala 0–5); Alfa de Krippendorff ordinal: `0.787`; Kappa ponderado total: `0.783`. *(Se retiran los kappas `0.932` y `0.955` del kit piloto `TS-nnn`.)*
+- **Concordancia (`SESION_OFICIAL_20261130`, `2026-11-30`, códigos `EV-nnn`, $N = 54$):**
+  - Consenso directo entre E1 y E2: 44 casos; dirimidos por E3: 10 casos.
+  - Acuerdo exacto en C1: `0.852`; Kappa ponderado cuadrático de C1: `0.842`; Kappa de Cohen de S: `0.845`.
+  - ICC(2,1) del puntaje humano (0–5): `0.786`; Alfas ordinales de Krippendorff: `C1=0.802`, `C2=0.984`, `C3=0.857`, `C4=0.750`, `C5=0.696`, `C6=0.862`. *(Se retiran los kappas `0.932` y `0.955` del kit piloto `TS-nnn`.)*
 
 ## 3. Catálogo de los 18 Escenarios de Falla L7
 | ID Escenario | Categoría | Clase de Falla | Componente Afectado | Causa Raíz Esperada |
