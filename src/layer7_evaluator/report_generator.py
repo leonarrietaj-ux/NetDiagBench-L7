@@ -83,8 +83,12 @@ def generate_html_benchmark_report(
     best_acc = best_m.get("accuracy_pct", 0.0)
     best_vram = best_m.get("vram_gb", 0.0)
     ranking_list_html = "".join(
-        f"<li><strong>{mid}:</strong> Score de Eficiencia: <strong>{(models_dict.get(mid, {}).get('efficiency_score') or 0.0):.3f}</strong> | "
-        f"Precisión: {models_dict.get(mid, {}).get('accuracy_pct', 0)}% | Tok/s: {models_dict.get(mid, {}).get('tokens_per_sec', 0)} | VRAM: {models_dict.get(mid, {}).get('vram_gb', 0)} GB</li>"
+        (
+            f"<li><strong>{mid}:</strong> Score de Eficiencia: <strong>{(models_dict.get(mid, {}).get('efficiency_score') or 0.0):.3f}</strong>"
+            f"{' (No elegible < 70%)' if models_dict.get(mid, {}).get('elegibilidad') is False else ''} | "
+            f"Precisión: {models_dict.get(mid, {}).get('accuracy_pct', 0)}% | Tok/s: {models_dict.get(mid, {}).get('tokens_per_sec', 0)} | "
+            f"{'VRAM' if models_dict.get(mid, {}).get('vram_measurement_valid') else 'RAM CPU'}: {models_dict.get(mid, {}).get('vram_gb', 0)} GB</li>"
+        )
         for mid in ranking
     )
     
