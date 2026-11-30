@@ -34,28 +34,28 @@ El número de parámetros solo toma tres valores y está confundido con la famil
 
 ## 3. Concordancia de la evaluación humana
 
-La evaluación humana se aplicó a 54 casos, 18 por modelo. El resumen de la campaña registra 32 casos de consenso entre E1 y E2 y 22 casos enviados a E3.
+La evaluación humana oficial (`SESION_OFICIAL_20261130`, `2026-11-30`, códigos `EV-nnn`) se aplicó a 54 casos, 18 por modelo, con 108 registros titulares (`E1` y `E2`) y 10 casos dirimidos por `E3` (`8` desacuerdos en `C1`).
 
-| Indicador | Valor comunicado |
+| Indicador | Valor (`SESION_OFICIAL_20261130`) |
 |---|---:|
-| Kappa de Cohen sobre S, casos de consenso | 0,932 (n=41) |
-| Kappa de Cohen sobre S, con dirimente | 0,955 (n=54) |
-| ICC(2,1), rúbrica continua | 0,786 |
-| Alfa de Krippendorff ordinal | 0,787 |
-| Kappa ponderado del puntaje total | 0,783 |
+| Acuerdo exacto en `C1` | 0,8519 (IC 95 %: 0,7407–0,9444) |
+| Kappa ponderado en `C1` | 0,8421 (Sustancial) |
+| Kappa de Cohen sobre `S` | 0,8445 (Sustancial) |
+| ICC(2,1), puntaje humano (0–5) | 0,786 (Bueno) |
+| Alfa de Krippendorff ordinal (`C1`–`C6`) | C1=0,802 · C2=0,984 · C3=0,857 · C4=0,750 · C5=0,696 · C6=0,862 |
 
-Se mantiene una discrepancia de denominadores: el resumen informa 32 casos de consenso espontáneo, mientras que el coeficiente de kappa para S se reporta con n=41 en el subconjunto de consenso. El repositorio público no contiene los 108 registros originales E1/E2 necesarios para reconstruir el cálculo. Los coeficientes se presentan como valores comunicados, sin afirmar un recálculo independiente.
+Los registros individuales de E1, E2 y E3, así como los cálculos reproducibles, se encuentran en `data/human_eval/SESION_OFICIAL_20261130/` (`concordancia.json` y `correlacion.json`). *(Los kappas `0,932` y `0,955` del kit piloto `TS-nnn` fueron retirados y archivados.)*
 
 ## 4. Separación de las métricas de calidad
 
-La rúbrica técnica del benchmark se calculó sobre 54 corridas por modelo y produjo medias de 4,13 (GLM), 4,07 (Qwen) y 3,55 (Phi). La rúbrica humana v3.0.0 se aplicó a 18 casos por modelo y utiliza la fórmula:
+La rúbrica técnica del benchmark se calculó sobre 54 corridas por modelo y produjo medias de 4,13 (GLM), 4,07 (Qwen) y 3,55 (Phi) en la tabla mixta histórica, y `3,50` / `3,67` / `2,93` (`3,31` / `3,03` / `2,35` en criterio estricto) al recalcular de forma homogénea las 162 respuestas oficiales. La rúbrica humana v3.0.0 se aplicó a 18 casos por modelo y utiliza la fórmula:
 
 \[
 R_{\mathrm{humana}}=\operatorname{round}\left(\frac{C2+C3+C4+C5}{8}\times 5,\ 2\right)
 \]
 
-Las medias comunicadas fueron 3,82, 3,65 y 3,64, respectivamente. La puntuación técnica y la humana miden constructos y muestras diferentes; no deben intercambiarse.
+Las medias comunicadas fueron 3,82, 3,65 y 3,64 (3,65 redondeando a 2 decimales), respectivamente. La puntuación técnica y la humana miden constructos y muestras diferentes; no deben intercambiarse.
 
 ## 5. Fuente canónica
 
-Los resultados diagnósticos y las métricas de rendimiento se encuentran en data/benchmark_results/resultados.csv. Las tablas de campaña se resumen en data/benchmark_results/resultados_resumen.md. Los coeficientes humanos comunicados se documentan en data/human_eval/informe_concordancia.md y data/human_eval/concordancia_resultados.csv.
+Los resultados diagnósticos y las métricas de rendimiento se encuentran en `data/benchmark_results/resultados.csv` y `data/campaign_162/resultados.csv`. Las tablas de campaña se resumen en `data/benchmark_results/resultados_resumen.md`. Los coeficientes humanos oficiales se documentan en `data/human_eval/SESION_OFICIAL_20261130/concordancia.json`, `correlacion.json` e `informe_concordancia.md`.

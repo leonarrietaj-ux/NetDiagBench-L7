@@ -53,9 +53,9 @@ Se distinguen la rúbrica técnica del benchmark (54 corridas por modelo) y la r
 
 S humano representa el juicio de los evaluadores sobre el respaldo del diagnóstico en los registros. S automático requiere ejecución efectiva de una herramienta de solo lectura y evidencia verificable. Las dos variables no son equivalentes; la diferencia es especialmente visible en Phi-4-mini-instruct.
 
-Los coeficientes de concordancia comunicados son: kappa de Cohen sobre S de 0,932 (n=41, casos de consenso) y 0,955 (n=54, con dirimente), ICC(2,1)=0,786, alfa de Krippendorff=0,787 y kappa ponderado del puntaje total=0,783. El resumen de la campaña registra 32 casos de consenso espontáneo y 22 casos dirimidos por E3. La diferencia entre n=41 y los 32 casos de consenso queda señalada como limitación documental.
+En la sesión oficial `SESION_OFICIAL_20261130` (`2026-11-30`, códigos `EV-nnn`, `n = 54`, con 108 evaluaciones de E1/E2 y 10 casos dirimidos por E3), los coeficientes de concordancia son: acuerdo exacto en `C1` = `0,8519` (IC 95 %: `0,7407–0,9444`), kappa ponderado en `C1` = `0,8421` (`Sustancial`), kappa de Cohen sobre `S` = `0,8445` (`Sustancial`), `ICC(2,1)` del puntaje humano (0–5) = `0,786` (`Bueno`) y alfas ordinales de Krippendorff `C1 = 0,802`, `C2 = 0,984`, `C3 = 0,857`, `C4 = 0,750`, `C5 = 0,696`, `C6 = 0,862`. *(Los valores `0,932` y `0,955` del kit piloto `TS-nnn` fueron retirados y archivados.)*
 
-El repositorio público incluye 54 registros adjudicados, pero no contiene los 108 formularios originales de E1 y E2. Por tanto, los coeficientes se conservan como cifras comunicadas y no se afirma que hayan sido recalculados a partir de los archivos públicos.
+Todos los instrumentos importados y los JSON/PDF de concordancia y correlación se encuentran en `data/human_eval/SESION_OFICIAL_20261130/`.
 
 ## 6. Matriz multicriterio
 
