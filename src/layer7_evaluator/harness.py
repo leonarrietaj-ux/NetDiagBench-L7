@@ -1157,7 +1157,10 @@ class BenchmarkEvaluatorHarness:
 
             puntaje_velocidad=round(0.20 * min(tokens_per_sec / 50.0, 1.0), 4),
 
-            puntaje_vram=round(0.20 * min(1.0 / max(vram_peak_gb, 0.1), 1.0), 4) if vram_meas_valid else None,
+            puntaje_vram=round(
+                0.20 * min(1.0 / max((vram_peak_gb if vram_meas_valid else round(peak_ram_mb / 1024.0, 3)), 0.1), 1.0),
+                4,
+            ) if (vram_meas_valid or peak_ram_mb > 0) else None,
 
             puntaje_compuesto=round(
 
@@ -1167,11 +1170,11 @@ class BenchmarkEvaluatorHarness:
 
                 0.20 * min(tokens_per_sec / 50.0, 1.0) +
 
-                0.20 * min(1.0 / max(vram_peak_gb, 0.1), 1.0),
+                0.20 * min(1.0 / max((vram_peak_gb if vram_meas_valid else round(peak_ram_mb / 1024.0, 3)), 0.1), 1.0),
 
                 4
 
-            ) if vram_meas_valid else None,
+            ) if (vram_meas_valid or peak_ram_mb > 0) else None,
 
             # La elegibilidad se calcula a nivel global por modelo (>= 70%), no por corrida individual
 

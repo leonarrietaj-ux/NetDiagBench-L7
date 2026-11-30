@@ -897,6 +897,8 @@ function hBarChart(o) {
 }
 
 function radarChart(models, ids, hidden) {
+    const hasMeasuredVram = ids.some(i => models[i].vram_measurement_valid === true);
+    const memVal = m => hasMeasuredVram ? m.vram_gb : ((m.ram_peak_gb && m.ram_peak_gb > 0) ? m.ram_peak_gb : m.vram_gb);
     const dims = [
         { k: "Precisión", f: m => m.accuracy_pct / 100 },
         { k: "Coincidencia Parcial", f: m => m.partial_f1 },
@@ -905,7 +907,7 @@ function radarChart(models, ids, hidden) {
         { k: "Velocidad tok/s", f: (m, a) => m.tokens_per_sec / a.maxTok },
         { k: "Rapidez TTFT", f: (m, a) => a.minTtft / m.ttft_ms },
         { k: "Rapidez latencia", f: (m, a) => a.minLat / m.latency_p50_ms },
-        { k: "Eficiencia VRAM", f: (m, a) => a.minVram / m.vram_gb },
+        { k: hasMeasuredVram ? "Eficiencia VRAM" : "Eficiencia RAM CPU", f: (m, a) => a.minVram / memVal(m) },
         { k: "Eficiencia energética", f: (m, a) => m.tokens_per_wh / a.maxTwh }
     ];
     const all = ids.map(i => models[i]);
@@ -913,7 +915,7 @@ function radarChart(models, ids, hidden) {
         maxTok: Math.max.apply(null, all.map(m => m.tokens_per_sec)) || 1,
         minTtft: Math.min.apply(null, all.map(m => m.ttft_ms)) || 1,
         minLat: Math.min.apply(null, all.map(m => m.latency_p50_ms)) || 1,
-        minVram: Math.min.apply(null, all.map(m => m.vram_gb)) || 1,
+        minVram: Math.min.apply(null, all.map(m => memVal(m))) || 1,
         maxTwh: Math.max.apply(null, all.map(m => m.tokens_per_wh)) || 1
     };
     const W = 520, H = 420, cx = W / 2, cy = H / 2 + 4, R = 145, n = dims.length;
@@ -977,10 +979,15 @@ function renderComparativo(d) {
         hwEl.textContent = d.hardware_fingerprint ? "Huella de hardware: " + d.hardware_fingerprint : "";
     }
 
+    const hasMeasuredVram = ids.some(i => M[i].vram_measurement_valid === true);
+    const memVal = m => hasMeasuredVram ? m.vram_gb : ((m.ram_peak_gb && m.ram_peak_gb > 0) ? m.ram_peak_gb : m.vram_gb);
+    const memAxisLabel = hasMeasuredVram ? "Eficiencia VRAM" : "Eficiencia RAM CPU";
+    const memSegLabel = hasMeasuredVram ? "Eficiencia VRAM (20%)" : "Eficiencia RAM CPU (20%)";
+    const memCardLabel = hasMeasuredVram ? "VRAM GB" : "RAM CPU GB";
     const light = isLight();
     const bestAcc = Math.max.apply(null, ids.map(i => M[i].accuracy_pct));
     const fastest = ids.slice().sort((a, b) => M[b].tokens_per_sec - M[a].tokens_per_sec)[0];
-    const lightest = ids.slice().sort((a, b) => M[a].vram_gb - M[b].vram_gb)[0];
+    const lightest = ids.slice().sort((a, b) => memVal(M[a]) - memVal(M[b]))[0];
     const bestAccCol = light ? "#047857" : "#34d399";
     document.getElementById("compKpis").innerHTML =
         kpi(d.n_total, "Corridas evaluadas", null, "Total de ensayos de diagnóstico ejecutados y registrados en el dataset") +
@@ -988,7 +995,7 @@ function renderComparativo(d) {
         kpi(d.n_scenarios, "Escenarios en el dataset", null, "18 escenarios reproducibles categorizados por RFC (DNS, TLS, HTTP, API Gateway)") +
         kpi(fmt(bestAcc, 1) + "%", "Mejor precisión diagnóstica", bestAccCol, "Porcentaje máximo de diagnósticos con causa raíz y componente correctos") +
         kpi(esc(fastest), "Mayor velocidad (tok/s)", color(fastest), "Modelo con mayor tasa sostenida de generación de tokens durante la inferencia") +
-        kpi(esc(lightest), "Menor huella de VRAM", color(lightest), "Modelo con menor consumo de memoria de GPU reportado durante la ejecución");
+        kpi(esc(lightest), hasMeasuredVram ? "Menor huella de VRAM" : "Menor huella de RAM (CPU)", color(lightest), hasMeasuredVram ? "Modelo con menor consumo de memoria de GPU reportado durante la ejecución" : "Modelo con menor consumo de memoria RAM en CPU durante la ejecución");
 
     // Tarjetas de modelo
     document.getElementById("modelCards").innerHTML = rank.map((id, pos) => {
@@ -1006,7 +1013,7 @@ function renderComparativo(d) {
             <div class="mstats">
                 <div class="mstat"><b>${fmt(m.ttft_ms)}</b><span>TTFT ms</span></div>
                 <div class="mstat"><b>${fmt(m.tokens_per_sec)}</b><span>tok/s</span></div>
-                <div class="mstat"><b>${fmt(m.vram_gb, 1)}</b><span>VRAM GB</span></div>
+                <div class="mstat"><b>${fmt(memVal(m), 1)}</b><span>${memCardLabel}</span></div>
                 <div class="mstat"><b>${fmt(m.latency_p50_ms / 1000, 2)}</b><span>Lat. p50 s</span></div>
                 <div class="mstat"><b>${fmt(m.partial_f1, 3)}</b><span>Coincidencia Parcial</span></div>
                 <div class="mstat"><b>${fmtC(m.tokens_per_wh)}</b><span>tok/Wh</span></div>
@@ -1021,7 +1028,7 @@ function renderComparativo(d) {
         ["accuracy", "Precisión (40%)", "#ad3333"],
         ["rubric", "Rúbrica (20%)", "#003366"],
         ["speed", "Velocidad (20%)", light ? "#0284c7" : "#0055a5"],
-        ["vram_efficiency", "Eficiencia VRAM (20%)", light ? "#475569" : "#DADADA"]
+        ["vram_efficiency", memSegLabel, light ? "#475569" : "#DADADA"]
     ];
     const W = 520, rowH = 56, padL = 150, padR = 60, top = 24, span = W - padL - padR, H = top + rank.length * rowH + 10;
     const gridLineCol = light ? "#cbd5e1" : "#1f2a3d";
@@ -1276,6 +1283,7 @@ function renderDesc(d, mk) {
 // ───────────────────────── Selección y Gestión de Modelos ─────────────────────────
 let AVAILABLE_MODELS = [];
 let SELECTED_MODELS = new Set();
+let MODELS_LOADED = false;
 
 async function fetchModelSelection() {
     try {
@@ -1283,10 +1291,13 @@ async function fetchModelSelection() {
         const data = await r.json();
         AVAILABLE_MODELS = data.available_models || [];
         SELECTED_MODELS = new Set(data.selected_models || []);
+        MODELS_LOADED = true;
         renderModelChips();
         renderModelManageList();
         updateExportUrls();
     } catch(e) {
+        MODELS_LOADED = true;
+        renderModelChips();
         console.error("Error al cargar selección de modelos:", e);
     }
 }
@@ -1294,6 +1305,10 @@ async function fetchModelSelection() {
 function renderModelChips() {
     const container = document.getElementById("modelSelectionChips");
     if (!container) return;
+    if (!MODELS_LOADED) {
+        container.innerHTML = '<span style="font-size:0.75rem;color:#94a3b8;">Cargando modelos disponibles...</span>';
+        return;
+    }
     if (AVAILABLE_MODELS.length === 0) {
         container.innerHTML = '<span style="font-size:0.75rem;color:#94a3b8;">No se detectaron modelos con corridas registradas.</span>';
         return;
@@ -1468,8 +1483,14 @@ document.addEventListener("keydown", function(e) {
 function loadActiveReports() {
     const list = Array.from(SELECTED_MODELS);
     const param = list.length === AVAILABLE_MODELS.length || list.length === 0 ? "" : "?models=" + encodeURIComponent(list.join(","));
-    load("/api/comparative-report" + param, "compLoading", "compBody", d => { COMP = d; renderComparativo(d); });
-    load("/api/correlation-analysis" + param, "corrLoading", "corrBody", d => { CORR = d; renderCorrelacion(d); });
+    const isCorrActive = document.getElementById("panel-correlacion")?.classList.contains("active");
+    if (isCorrActive) {
+        load("/api/correlation-analysis" + param, "corrLoading", "corrBody", d => { CORR = d; renderCorrelacion(d); });
+        load("/api/comparative-report" + param, "compLoading", "compBody", d => { COMP = d; renderComparativo(d); });
+    } else {
+        load("/api/comparative-report" + param, "compLoading", "compBody", d => { COMP = d; renderComparativo(d); });
+        load("/api/correlation-analysis" + param, "corrLoading", "corrBody", d => { CORR = d; renderCorrelacion(d); });
+    }
 }
 
 // ───────────────────────── Modal de Administración / Eliminación ─────────────────────────
@@ -1566,7 +1587,7 @@ async function load(url, loadingId, bodyId, renderer) {
     }
 }
 
-window.addEventListener("load", () => {
+window.addEventListener("DOMContentLoaded", () => {
     const isInIframe = (window.self !== window.top);
     if (isInIframe) {
         document.body.classList.add('is-embedded');

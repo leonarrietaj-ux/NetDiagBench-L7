@@ -83,6 +83,15 @@ def calculate_model_composite_scores(
     ]
     min_vram_measured = min(valid_vrams_measured) if valid_vrams_measured else 1.0
 
+    # 2b. Normalizador de RAM en CPU medida (cuando no hay VRAM dedicada)
+    valid_rams_measured = [
+        float(m.get("ram_peak_gb") or m.get("ram_gb") or 0.0)
+        for m in models_summary.values()
+        if (m.get("ram_peak_gb") or m.get("ram_gb")) is not None
+        and float(m.get("ram_peak_gb") or m.get("ram_gb") or 0.0) > 0.0
+    ]
+    min_ram_measured = min(valid_rams_measured) if valid_rams_measured else 1.0
+
     # 3. Normalizador de VRAM estimada (provisional)
     valid_vrams_estimated = []
     for mid, m in models_summary.items():
@@ -101,6 +110,7 @@ def calculate_model_composite_scores(
         spd_raw = m.get("tokens_per_sec", m.get("tok_s"))
         vrm_peak_raw = m.get("vram_peak_gb", m.get("vram_gb", m.get("vram")))
         vrm_valid = bool(m.get("vram_measurement_valid", False))
+        ram_peak_raw = m.get("ram_peak_gb", m.get("ram_gb"))
 
         # Prioridad de selección VRAM (Auditoría VRAM):
         # 1. Estimación específica del modelo, si dispone de procedencia verificable.
@@ -197,6 +207,13 @@ def calculate_model_composite_scores(
             and float(vrm_peak_raw) > 0
         )
 
+        has_valid_ram = (
+            not has_valid_vram
+            and ram_peak_raw is not None
+            and not math.isnan(float(ram_peak_raw))
+            and float(ram_peak_raw) > 0
+        )
+
         if has_valid_vram:
             vrm_val_reported = float(vrm_peak_raw)
             norm_vrm = min(max(min_vram_measured / max(vrm_val_reported, 0.1), 0.0), 1.0)
@@ -206,6 +223,19 @@ def calculate_model_composite_scores(
                 estado_eval = STATE_COMPLETE_MEASURED
             estado_vrm = "medida"
             obs_tecnica = ""
+        elif has_valid_ram:
+            # Sin VRAM dedicada: la rúbrica de memoria (20%) se evalúa con la RAM real medida en CPU
+            ram_val_reported = float(ram_peak_raw)
+            norm_ram = min(max(min_ram_measured / max(ram_val_reported, 0.1), 0.0), 1.0)
+            p_vrm_medido = round(WEIGHTS["vram_efficiency"] * norm_ram, 4)
+            if rub is not None and elegible:
+                p_comp_medido = round(p_acc + p_rub + p_spd + p_vrm_medido, 4)
+                estado_eval = STATE_COMPLETE_MEASURED
+            estado_vrm = "ram_cpu_medida"
+            obs_tecnica = (
+                "Ejecución en CPU sin VRAM dedicada: el componente de memoria (20%) "
+                "se calcula con la RAM real medida del proceso."
+            )
         else:
             # Medición real de VRAM no disponible (física)
             estado_vrm = vram_origin if vram_origin in ("declared", "estimated") else "no_disponible"
