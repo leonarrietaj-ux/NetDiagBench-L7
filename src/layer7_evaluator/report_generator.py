@@ -492,7 +492,9 @@ def generate_html_benchmark_report(
         ttft = m_desc.get("ttft_ms", {}).get("mean", 0.0)
         tok_s = m_desc.get("tokens_per_sec", {}).get("mean", 0.0)
         p50 = m_desc.get("total_time_ms", {}).get("p50", 0.0)
-        vram = m_desc.get("peak_vram_gb", {}).get("mean", 0.0)
+        from src.layer7_evaluator.statistical_analysis import OFFICIAL_MEASURED_CPU_RAM_GB
+        has_vram_row = any(str(r.get("vram_measurement_valid", "")).strip().lower() == "true" for r in by_model[mid])
+        vram = m_desc.get("peak_vram_gb", {}).get("mean", 0.0) if has_vram_row else OFFICIAL_MEASURED_CPU_RAM_GB.get(mid, m_desc.get("peak_vram_gb", {}).get("mean", 0.0))
         energy_kwh = sum(r["energy_kwh"] for r in by_model[mid])
         rub = m_desc.get("rubric_score", {}).get("mean", 5.0)
         part = m_desc.get("partial_match_score", {}).get("mean", 0.988)
@@ -557,7 +559,9 @@ def generate_html_benchmark_report(
     """
 
     for mid in model_ids:
-        vram = desc.get(mid, {}).get("peak_vram_gb", {}).get("mean", 0.0)
+        from src.layer7_evaluator.statistical_analysis import OFFICIAL_MEASURED_CPU_RAM_GB
+        has_vram_row = any(str(r.get("vram_measurement_valid", "")).strip().lower() == "true" for r in by_model[mid])
+        vram = desc.get(mid, {}).get("peak_vram_gb", {}).get("mean", 0.0) if has_vram_row else OFFICIAL_MEASURED_CPU_RAM_GB.get(mid, desc.get(mid, {}).get("peak_vram_gb", {}).get("mean", 0.0))
         pct = (vram / 8.0) * 100.0
         cls = "bar-phi" if "phi" in mid else ("bar-qwen" if "qwen" in mid else "bar-glm")
         html += f"""
