@@ -918,7 +918,7 @@ function radarChart(models, ids, hidden) {
         minVram: Math.min.apply(null, all.map(m => memVal(m))) || 1,
         maxTwh: Math.max.apply(null, all.map(m => m.tokens_per_wh)) || 1
     };
-    const W = 520, H = 420, cx = W / 2, cy = H / 2 + 4, R = 145, n = dims.length;
+    const W = 580, H = 420, cx = W / 2, cy = H / 2 + 4, R = 142, n = dims.length;
     const pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
     const light = isLight();
     const gridLineCol = light ? "#cbd5e1" : "#334155";
