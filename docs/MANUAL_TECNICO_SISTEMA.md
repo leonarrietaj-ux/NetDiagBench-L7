@@ -164,9 +164,3 @@ Verifica el bloqueo de inyecciones, cabeceras CSP, SSRF multicloud y sanitizaci�
 - **Prueba de Friedman (completo / estricto):** χ² = 6.82 (p = 0.033) / χ² = 8.33 (p = 0.016).
 - **Post-hoc Wilcoxon con corrección de Holm (completo):** Qwen3-8B vs. Phi-4-mini (p_adj = 0.041), GLM-4-9B vs. Qwen3-8B (p_adj = 0.053), GLM-4-9B vs. Phi-4-mini (p_adj = 0.370).
 
-### Evidencias Visuales del Sistema
-![Regímenes emulado vs sintético](evidencias_jurado/r2_flujo_herramientas_emulado_vs_sintetico.png)
-![Resumen comparativo OE4 actualizado (0.738 / 0.713 / 0.776)](evidencias_jurado/oe4_comparativo_resumen.png)
-![Gráficas y descomposición del score OE4](evidencias_jurado/oe4_comparativo_graficas.png)
-![Energía (mWh, mg, tok/kWh) y matriz multidimensional OE4](evidencias_jurado/oe4_comparativo_energia_matriz.png)
-

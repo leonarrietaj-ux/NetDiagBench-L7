@@ -90,8 +90,3 @@ Al consultar los informes o la vista de resultados, el operador observará las m
 - **Energía Estimada por Corrida (15 W TDP):** `GLM-4-9B-Chat: 2.17 Wh` | `Qwen3-8B: 3.90 Wh` | `Phi-4-mini-instruct: 0.88 Wh`.
 - **Configuración de Mejor Compromiso (Puntaje Compuesto 40/20/20/20):** **`GLM-4-9B-Chat` (`0.738`)** frente a `Qwen3-8B` (`0.713`); `Phi-4-mini-instruct` (`0.776`) no supera el umbral de viabilidad del `70 %`.
 
-### Vistas Oficiales Actualizadas
-![Perfiles y Resumen OE4 (0.738 / 0.713 / 0.776)](evidencias_jurado/oe4_comparativo_resumen.png)
-![Radar y Descomposición del Score OE4](evidencias_jurado/oe4_comparativo_graficas.png)
-![Análisis Correlacional SciPy e IC 95% (mWh)](evidencias_jurado/oe4_scipy_tabla_ic95.png)
-
