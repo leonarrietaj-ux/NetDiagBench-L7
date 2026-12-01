@@ -16,7 +16,7 @@ y Pearson (r) con su p-value asociado.
 | TTFT (ms) | 0.8114 | p < 0.001 | 0.8793 | p < 0.001 | Si |
 | Tokens/s | -0.396 | p < 0.001 | -0.5659 | p < 0.001 | Si |
 | Latencia Total (ms) | 0.5029 | p < 0.001 | 0.5884 | p < 0.001 | Si |
-| Energia (kWh) | 0.5034 | p < 0.001 | 0.5872 | p < 0.001 | Si |
+| Energia (kWh) | 0.5076 | p < 0.001 | 0.5838 | p < 0.001 | Si |
 | Rubrica (0-5) | 0.2891 | p < 0.001 | 0.3133 | p < 0.001 | Si |
 | Puntaje de Coincidencia Parcial | 0.2974 | p < 0.001 | 0.3085 | p < 0.001 | Si |
 
@@ -30,7 +30,7 @@ Se rechaza H0 si p < 0.05.
 | TTFT (ms) | 114.3396 | p < 0.001 | Si |
 | Tokens/s | 132.6026 | p < 0.001 | Si |
 | Latencia Total (ms) | 134.186 | p < 0.001 | Si |
-| Energia (kWh) | 134.0586 | p < 0.001 | Si |
+| Energia (kWh) | 132.9672 | p < 0.001 | Si |
 | Rubrica (0-5) | 15.2261 | p < 0.001 | Si |
 | Puntaje de Coincidencia Parcial | 16.452 | p < 0.001 | Si |
 
@@ -41,15 +41,15 @@ Se rechaza H0 si p < 0.05.
 | **glm-4-9b-chat** | TTFT (ms) | 276742.8644 | 299240.8004 |
 | **glm-4-9b-chat** | Tokens/s | 2.8839 | 2.938 |
 | **glm-4-9b-chat** | Latencia (ms) | 486855.9228 | 544906.4981 |
-| **glm-4-9b-chat** | Energia (kWh) | 0.0197 | 0.0221 |
+| **glm-4-9b-chat** | Energia (kWh) | 0.002 | 0.0023 |
 | **phi-4-mini-instruct** | TTFT (ms) | 129875.9976 | 137848.0465 |
 | **phi-4-mini-instruct** | Tokens/s | 3.2331 | 3.337 |
 | **phi-4-mini-instruct** | Latencia (ms) | 204092.0269 | 217680.6015 |
-| **phi-4-mini-instruct** | Energia (kWh) | 0.0083 | 0.0088 |
+| **phi-4-mini-instruct** | Energia (kWh) | 0.0009 | 0.0009 |
 | **qwen3-8b** | TTFT (ms) | 243659.7617 | 263964.5417 |
 | **qwen3-8b** | Tokens/s | 1.72 | 1.783 |
 | **qwen3-8b** | Latencia (ms) | 842281.7159 | 1027354.6839 |
-| **qwen3-8b** | Energia (kWh) | 0.0342 | 0.0417 |
+| **qwen3-8b** | Energia (kWh) | 0.0035 | 0.0043 |
 
 ## 4. Tamano del Efecto (d de Cohen) entre Pares de Modelos
 
@@ -74,7 +74,7 @@ Se rechaza H0 si p < 0.05.
 | **glm-4-9b-chat** | Latencia (ms) | 516344.7539 | 105628.2208 | 20.46 | 501916.83 | 706684.77 | 54 |
 | **glm-4-9b-chat** | VRAM (Declarada/Estimada) Pico (GB) | 5.9 | 0.0 | 0.0 | 5.9 | 5.9 | 54 |
 | **glm-4-9b-chat** | RAM Pico (MB) | 92.0196 | 25.4892 | 27.7 | 85.77 | 128.25 | 54 |
-| **glm-4-9b-chat** | Energia (kWh) | 0.021 | 0.0043 | 20.45 | 0.0203 | 0.0287 | 54 |
+| **glm-4-9b-chat** | Energia (kWh) | 0.0022 | 0.0005 | 20.78 | 0.0021 | 0.003 | 54 |
 | **glm-4-9b-chat** | Rubrica (0-5) | 4.1296 | 0.8079 | 19.56 | 4.0 | 5.0 | 54 |
 | **glm-4-9b-chat** | Puntaje de Coincidencia Parcial | 0.6073 | 0.3117 | 51.32 | 0.66 | 1.0 | 54 |
 | **phi-4-mini-instruct** | TTFT (ms) | 134064.8365 | 15836.0587 | 11.81 | 136978.65 | 152960.82 | 54 |
@@ -82,7 +82,7 @@ Se rechaza H0 si p < 0.05.
 | **phi-4-mini-instruct** | Latencia (ms) | 211045.013 | 24813.342 | 11.76 | 213264.28 | 253127.5 | 54 |
 | **phi-4-mini-instruct** | VRAM (Declarada/Estimada) Pico (GB) | 2.8 | 0.0 | 0.0 | 2.8 | 2.8 | 54 |
 | **phi-4-mini-instruct** | RAM Pico (MB) | 85.7676 | 20.5544 | 23.97 | 82.3 | 116.68 | 54 |
-| **phi-4-mini-instruct** | Energia (kWh) | 0.0085 | 0.001 | 11.79 | 0.0085 | 0.0103 | 54 |
+| **phi-4-mini-instruct** | Energia (kWh) | 0.0009 | 0.0001 | 12.25 | 0.0009 | 0.0011 | 54 |
 | **phi-4-mini-instruct** | Rubrica (0-5) | 3.537 | 0.9 | 25.44 | 4.0 | 5.0 | 54 |
 | **phi-4-mini-instruct** | Puntaje de Coincidencia Parcial | 0.3566 | 0.3368 | 94.45 | 0.2 | 0.9962 | 54 |
 | **qwen3-8b** | TTFT (ms) | 253844.2398 | 40297.3371 | 15.87 | 261629.54 | 328665.68 | 54 |
@@ -90,7 +90,7 @@ Se rechaza H0 si p < 0.05.
 | **qwen3-8b** | Latencia (ms) | 929333.8367 | 361162.7775 | 38.86 | 761328.4 | 1681854.98 | 54 |
 | **qwen3-8b** | VRAM (Declarada/Estimada) Pico (GB) | 5.5 | 0.0 | 0.0 | 5.5 | 5.5 | 54 |
 | **qwen3-8b** | RAM Pico (MB) | 91.1226 | 10.2802 | 11.28 | 90.31 | 110.21 | 54 |
-| **qwen3-8b** | Energia (kWh) | 0.0377 | 0.0148 | 39.26 | 0.0304 | 0.0689 | 54 |
+| **qwen3-8b** | Energia (kWh) | 0.0039 | 0.0016 | 40.22 | 0.0031 | 0.0073 | 54 |
 | **qwen3-8b** | Rubrica (0-5) | 4.0556 | 0.6982 | 17.21 | 4.0 | 5.0 | 54 |
 | **qwen3-8b** | Puntaje de Coincidencia Parcial | 0.5583 | 0.3617 | 64.79 | 0.5 | 1.0 | 54 |
 

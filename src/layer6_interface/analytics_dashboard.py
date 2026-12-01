@@ -683,7 +683,7 @@ ANALYTICS_DASHBOARD_HTML = r"""<!DOCTYPE html>
 
             <div class="card comp bg-white dark:bg-[#101624] border border-slate-200 dark:border-slate-800">
                 <h2>Huella Energética y de Carbono (Tarea 4.2.2c)</h2>
-                <div class="desc text-slate-600 dark:text-slate-400">Energía total y CO₂ estimados (CodeCarbon) y eficiencia energética en tokens por Wh.</div>
+                <div class="desc text-slate-600 dark:text-slate-400">Energía total y CO₂ estimados (modelo TDP 15 W / psutil) y eficiencia energética en tokens por kWh.</div>
                 <div class="grid3" id="energyCharts"></div>
             </div>
 
@@ -1016,7 +1016,7 @@ function renderComparativo(d) {
                 <div class="mstat"><b>${fmt(memVal(m), 1)}</b><span>${memCardLabel}</span></div>
                 <div class="mstat"><b>${fmt(m.latency_p50_ms / 1000, 2)}</b><span>Lat. p50 s</span></div>
                 <div class="mstat"><b>${fmt(m.partial_f1, 3)}</b><span>Coincidencia Parcial</span></div>
-                <div class="mstat"><b>${fmtC(m.tokens_per_wh)}</b><span>tok/Wh</span></div>
+                <div class="mstat"><b>${fmtC(m.tokens_per_wh)}</b><span>tok/kWh</span></div>
             </div>
             <div class="mdesc text-slate-700 dark:text-slate-400">${esc(m.profile.description)}</div></div>`;
     }).join("");
@@ -1060,9 +1060,9 @@ function renderComparativo(d) {
         hBarChart({ title: "Precisión diagnóstica (causa raíz)", unit: "%", items: items(m => m.accuracy_pct) });
 
     document.getElementById("energyCharts").innerHTML =
-        hBarChart({ title: "Energía total estimada", unit: "µWh", items: items(m => m.energy_uwh), lowerIsBetter: true, compact: true }) +
-        hBarChart({ title: "CO₂ estimado", unit: "µg", items: items(m => m.co2_ug), lowerIsBetter: true, compact: true }) +
-        hBarChart({ title: "Eficiencia energética", unit: "tok/Wh", items: items(m => m.tokens_per_wh), compact: true });
+        hBarChart({ title: "Energía total estimada", unit: "mWh", items: items(m => m.energy_uwh), lowerIsBetter: true, compact: true }) +
+        hBarChart({ title: "CO₂ estimado", unit: "mg", items: items(m => m.co2_ug), lowerIsBetter: true, compact: true }) +
+        hBarChart({ title: "Eficiencia energética", unit: "tok/kWh", items: items(m => m.tokens_per_wh), compact: true });
 
     // Tabla multidimensional
     const cols = [
@@ -1075,7 +1075,7 @@ function renderComparativo(d) {
         ["Lat. p95", m => m.latency_p95_ms, v => fmt(v, 0) + " ms", true],
         [hasMeasuredVram ? "VRAM Medida" : "RAM CPU (Decl./Med.)", m => memVal(m), v => fmt(v, 1) + " GB", true],
         ["Rúbrica", m => m.rubric, v => fmt(v, 2) + " / 5", false],
-        ["tok/Wh", m => m.tokens_per_wh, v => fmtC(v), false],
+        ["tok/kWh", m => m.tokens_per_wh, v => fmtC(v), false],
         ["Score", m => m.efficiency_score, v => fmt(v, 3), false]
     ];
     let t = `<table class="t"><thead><tr><th>Modelo</th><th>Parám.</th>${cols.map(c => `<th>${c[0]}</th>`).join("")}</tr></thead><tbody>`;
@@ -1221,7 +1221,7 @@ function renderCorrelacion(d) {
             const W = 460, padL = 140, padR = 20, rowH = 40, top = 10, span = W - padL - padR, H = top + rows.length * rowH + 26;
             const X = v => padL + (v - mn) / (mx - mn) * span;
             const small = mk === "energy_kwh";
-            const f = v => small ? (v * 1e6).toFixed(1) + " µWh" : fmt(v, 1);
+            const f = v => small ? (v * 1e6).toFixed(1) + " mWh" : fmt(v, 1);
             let s = `<svg viewBox="0 0 ${W} ${H}" class="chart">`;
             for (let g = 0; g <= 4; g++) { const v = mn + (mx - mn) * g / 4, x = X(v); s += `<line x1="${x}" x2="${x}" y1="${top}" y2="${H - 22}" stroke="${gridCol}"/><text x="${x}" y="${H - 8}" text-anchor="middle" class="dim">${f(v)}</text>`; }
             rows.forEach((r, i) => {
@@ -1232,7 +1232,7 @@ function renderCorrelacion(d) {
                 if (r.mean !== undefined) s += `<circle cx="${X(r.mean)}" cy="${y}" r="5" fill="${centerFill}" stroke="${r.c}" stroke-width="2.5"><title>${esc(r.id)} · media ${f(r.mean)} · IC95% [${f(r.lo)}, ${f(r.hi)}]</title></circle>`;
             });
             s += "</svg>";
-            return `<div class="chart-card"><div class="chart-title">${esc(lbl(mk))}<span class="hint">IC 95% ${small ? "(µWh)" : "(" + (units[mk] || "") + ")"}</span></div>${s}</div>`;
+            return `<div class="chart-card"><div class="chart-title">${esc(lbl(mk))}<span class="hint">IC 95% ${small ? "(mWh)" : "(" + (units[mk] || "") + ")"}</span></div>${s}</div>`;
         }).join("");
     }
 
@@ -1264,7 +1264,7 @@ function renderCorrelacion(d) {
 
 function renderDesc(d, mk) {
     const ids = d.model_ids, small = mk === "energy_kwh";
-    const f = v => small ? (v * 1e6).toFixed(2) + " µWh" : fmt(v, 2);
+    const f = v => small ? (v * 1e6).toFixed(2) + " mWh" : fmt(v, 2);
     const rows = ids.map(id => ({ id, s: d.descriptives[id][mk] }));
     const gmin = Math.min.apply(null, rows.map(r => r.s.min)), gmax = Math.max.apply(null, rows.map(r => r.s.max));
     const P = v => gmax === gmin ? 50 : (v - gmin) / (gmax - gmin) * 100;

@@ -971,6 +971,12 @@
         [data-theme="light"] .text-slate-400 { color: #475569 !important; }
         [data-theme="light"] .text-slate-500 { color: #64748b !important; }
 
+        /* Protección de overlays de carga al cambiar de pestaña (fondo oscuro + texto blanco en ambos modos) */
+        [data-theme="light"] #viewLoadingOverlay span,
+        [data-theme="light"] #viewTransitionOverlay span {
+            color: #ffffff !important;
+        }
+
         /* Protección de la Cabecera Institucional Superior (Mantiene fondo oscuro y texto claro en ambos modos) */
         [data-theme="light"] .app-top-header .text-white,
         [data-theme="light"] .app-top-header h1 span.text-white {

@@ -75,17 +75,23 @@ Para mayores detalles técnicos de la auditoría, consulte [`docs/INFORME_SEGURI
 
 Al consultar los informes o la vista de resultados, el operador observará las métricas oficiales congeladas de la campaña de 162 corridas (3 réplicas x 18 escenarios x 3 modelos con semillas `42, 1337, 2026`):
 
-- **Aciertos Diagnósticos Completos (`full_text`):** **122 / 162 (75.3%)**
+- **Aciertos Diagnósticos Completos (`full_text`, cotas superiores):** **122 / 162 (75.3%)**
   - Qwen3-8B: 47 / 54 (87.0%)
   - GLM-4-9B-Chat: 40 / 54 (74.1%)
   - Phi-4-mini-instruct: 35 / 54 (64.8%)
-- **Aciertos Estrictos (`root_cause`):** **71 / 162 (43.8%)**
+- **Aciertos Estrictos (`root_cause`, cotas superiores):** **71 / 162 (43.8%)**
   - GLM-4-9B-Chat: 33 / 54 (61.1%)
   - Qwen3-8B: 24 / 54 (44.4%)
   - Phi-4-mini-instruct: 14 / 54 (25.9%)
-- **Coincidencia de Clase Canónica (`fault_class`):** **120 / 162 (74.1%)**
-  - Qwen3-8B: 47 / 54 (87.0%)
-  - GLM-4-9B-Chat: 40 / 54 (74.1%)
-  - Phi-4-mini-instruct: 33 / 54 (61.1%)
-- **Rúbrica Humana Adjudicada:** GLM-4-9B: 4.13/5.0 | Qwen3-8B: 4.07/5.0 | Phi-4-mini: 3.55/5.0
+- **Sustentados en Servicios Reales Emulados (n = 27):** **6 / 27 (22.2%)** (`GLM-4-9B-Chat: 4/9`, `Qwen3-8B: 2/9`, `Phi-4-mini-instruct: 0/9`).
+- **Rúbrica Técnica Recalculada (0–5):** `GLM-4-9B-Chat: 3.50 ± 1.26` | `Qwen3-8B: 3.67 ± 0.97` | `Phi-4-mini-instruct: 2.93 ± 1.00`.
+- **Rúbrica Humana v3.0.0 (n = 18, 0–5):** `GLM-4-9B-Chat: 3.74` | `Qwen3-8B: 3.58` | `Phi-4-mini-instruct: 3.65`.
+- **Memoria RSS Medida (CPU, `ctx=8192`):** `GLM-4-9B-Chat: 5.407 GB` | `Qwen3-8B: 6.049 GB` | `Phi-4-mini-instruct: 3.381 GB`.
+- **Energía Estimada por Corrida (15 W TDP):** `GLM-4-9B-Chat: 2.17 Wh` | `Qwen3-8B: 3.90 Wh` | `Phi-4-mini-instruct: 0.88 Wh`.
+- **Configuración de Mejor Compromiso (Puntaje Compuesto 40/20/20/20):** **`GLM-4-9B-Chat` (`0.738`)** frente a `Qwen3-8B` (`0.713`); `Phi-4-mini-instruct` (`0.776`) no supera el umbral de viabilidad del `70 %`.
+
+### Vistas Oficiales Actualizadas
+![Perfiles y Resumen OE4 (0.738 / 0.713 / 0.776)](evidencias_jurado/oe4_comparativo_resumen.png)
+![Radar y Descomposición del Score OE4](evidencias_jurado/oe4_comparativo_graficas.png)
+![Análisis Correlacional SciPy e IC 95% (mWh)](evidencias_jurado/oe4_scipy_tabla_ic95.png)
 

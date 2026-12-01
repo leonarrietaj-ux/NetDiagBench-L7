@@ -655,7 +655,7 @@
                     </p>
                 </div>
                 <div style="text-align: right; font-size: 0.85rem; color: var(--text-dim);">
-                    Fecha: <strong>2026-11-29 13:06:07</strong><br>
+                    Fecha: <strong>2026-11-30 18:37:51</strong><br>
                     Corridas Auditadas: <strong>162</strong>
                 </div>
             </div>
@@ -677,7 +677,7 @@
                     <div class="meta-lbl">Tasa con Evidencia Read-Only</div>
                 </div>
                 <div class="meta-item">
-                    <div class="meta-val font-mono" style="font-family: monospace;">vb26a394b7fb3</div>
+                    <div class="meta-val font-mono" style="font-family: monospace;">v6711563fb9dc</div>
                     <div class="meta-lbl">Evaluador Normativo (SHA-256)</div>
                 </div>
                 <div class="meta-item">
@@ -701,7 +701,7 @@
                             <th>TTFT (ms)</th>
                             <th>Velocidad (tok/s)</th>
                             <th>Latencia p50</th>
-                            <th>VRAM Pico<br><span style="font-size:0.7rem;font-weight:normal;opacity:0.85;">(Decl./Est.)</span></th>
+                            <th>Memoria CPU<br><span style="font-size:0.7rem;font-weight:normal;opacity:0.85;">(Decl./Med.)</span></th>
                             <th>Energía Acum.<br><span style="font-size:0.7rem;font-weight:normal;opacity:0.85;">(kWh)</span></th>
                             <th>Rúbrica (0-5)</th>
                         </tr>
@@ -716,8 +716,8 @@
                         <td>288148.8176 ms</td>
                         <td><strong>2.9102</strong> tok/s</td>
                         <td>501916.83 ms</td>
-                        <td><strong>5.9 GB</strong></td>
-                        <td>1.131579 kWh</td>
+                        <td><strong>5.407 GB</strong></td>
+                        <td>0.117407 kWh</td>
                         <td>4.1296 / 5.0</td>
                     </tr>
         
@@ -729,8 +729,8 @@
                         <td>134064.8365 ms</td>
                         <td><strong>3.2863</strong> tok/s</td>
                         <td>213264.28 ms</td>
-                        <td><strong>2.8 GB</strong></td>
-                        <td>0.461129 kWh</td>
+                        <td><strong>3.381 GB</strong></td>
+                        <td>0.047528 kWh</td>
                         <td>3.537 / 5.0</td>
                     </tr>
         
@@ -742,8 +742,8 @@
                         <td>253844.2398 ms</td>
                         <td><strong>1.7537</strong> tok/s</td>
                         <td>761328.4 ms</td>
-                        <td><strong>5.5 GB</strong></td>
-                        <td>2.034913 kWh</td>
+                        <td><strong>6.049 GB</strong></td>
+                        <td>0.210733 kWh</td>
                         <td>4.0556 / 5.0</td>
                     </tr>
         
@@ -791,35 +791,35 @@
             </div>
 
             <div>
-                <label style="font-weight: bold; font-size: 0.85rem; color: var(--text-dim); margin-top: 16px; display: block;">OCUPACIÓN DE MEMORIA VRAM (Declarada/Estimada) PICO (GB) FRENTE AL LÍMITE DE 8 GB:</label>
+                <label style="font-weight: bold; font-size: 0.85rem; color: var(--text-dim); margin-top: 16px; display: block;">OCUPACIÓN DE MEMORIA EN CPU / VRAM (Declarada/Estimada) PICO (GB) FRENTE AL LÍMITE DE 8 GB:</label>
     
                 <div style="margin: 8px 0;">
                     <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
                         <span><strong>glm-4-9b-chat</strong></span>
-                        <span>5.9 GB / 8.0 GB (73.8%)</span>
+                        <span>5.407 GB / 8.0 GB (67.6%)</span>
                     </div>
                     <div class="bar-container">
-                        <div class="bar bar-glm" style="width: 73.75%;"></div>
+                        <div class="bar bar-glm" style="width: 67.5875%;"></div>
                     </div>
                 </div>
         
                 <div style="margin: 8px 0;">
                     <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
                         <span><strong>phi-4-mini-instruct</strong></span>
-                        <span>2.8 GB / 8.0 GB (35.0%)</span>
+                        <span>3.381 GB / 8.0 GB (42.3%)</span>
                     </div>
                     <div class="bar-container">
-                        <div class="bar bar-phi" style="width: 35.0%;"></div>
+                        <div class="bar bar-phi" style="width: 42.262499999999996%;"></div>
                     </div>
                 </div>
         
                 <div style="margin: 8px 0;">
                     <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
                         <span><strong>qwen3-8b</strong></span>
-                        <span>5.5 GB / 8.0 GB (68.8%)</span>
+                        <span>6.049 GB / 8.0 GB (75.6%)</span>
                     </div>
                     <div class="bar-container">
-                        <div class="bar bar-qwen" style="width: 68.75%;"></div>
+                        <div class="bar bar-qwen" style="width: 75.61250000000001%;"></div>
                     </div>
                 </div>
         
@@ -872,9 +872,9 @@
         
                     <tr>
                         <td><strong>energy_kwh</strong></td>
-                        <td>0.5034</td>
+                        <td>0.5076</td>
                         <td>0.0</td>
-                        <td>0.5872</td>
+                        <td>0.5838</td>
                         <td>0.0</td>
                         <td><span class="sig-yes">Sí (p &lt; 0.001)</span></td>
                     </tr>
@@ -937,7 +937,7 @@
         
                     <tr>
                         <td><strong>energy_kwh</strong></td>
-                        <td>134.0586</td>
+                        <td>132.9672</td>
                         <td>0.0</td>
                         <td><span class="sig-yes">Sí (Rechaza H0)</span></td>
                     </tr>
@@ -976,7 +976,7 @@
                         <strong>Condición de Éxito:</strong> <code>is_correct = (nombra &ge; 1 concepto de causa_raiz) &and; (&not;concluye clase vecina) &and; (&not;solo síntoma)</code>
                     </p>
                     <ul style="list-style: none; padding: 0; margin: 0.75rem 0 0 0; line-height: 1.8;">
-                        <li><strong>Versión del Evaluador:</strong> <span style="font-family: monospace; color: #10b981; font-weight: 700;">b26a394b7fb3</span></li>
+                        <li><strong>Versión del Evaluador:</strong> <span style="font-family: monospace; color: #10b981; font-weight: 700;">6711563fb9dc</span></li>
                         <li><strong>Total Clases Normativas:</strong> 18 clases de falla auditadas</li>
                         <li><strong>Normalización Lingüística:</strong> Minúsculas, sin tildes, delimitadores de palabra completa (<code>...</code>)</li>
                         <li><strong>Idiomas Soportados:</strong> Español e Inglés con igual equivalencia técnica</li>
@@ -998,14 +998,14 @@
         <section class="card">
             <h2>6. Dictamen de Selección y Configuración de Mejor Compromiso (OE4 / Tarea 4.3.1)</h2>
             <div class="verdict-box">
-                <h3 style="color: var(--primary); margin-bottom: 8px;">Configuración de Mejor Compromiso Global: glm-4-9b-chat (Score: 0.732)</h3>
+                <h3 style="color: var(--primary); margin-bottom: 8px;">Configuración de Mejor Compromiso Global: glm-4-9b-chat (Score: 0.762)</h3>
                 <p>
-                    Selección óptima calculada dinámicamente mediante la función de utilidad multicriterio ponderada (OE4: 40% precisión de causa raíz, 20% rúbrica cualitativa, 20% velocidad de decodificación y 20% eficiencia de VRAM). El modelo <strong>glm-4-9b-chat</strong> alcanza un <strong>74.1%</strong> de precisión diagnóstica con un consumo medio de 5.9 GB de VRAM (Declarada/Estimada), ratificándose como la configuración de mejor balance operativo.
+                    Selección óptima calculada dinámicamente mediante la función de utilidad multicriterio ponderada (OE4: 40% precisión de causa raíz, 20% rúbrica cualitativa, 20% velocidad de decodificación y 20% eficiencia de memoria en CPU/VRAM). El modelo <strong>glm-4-9b-chat</strong> alcanza un <strong>74.1%</strong> de precisión diagnóstica con una huella de 5.407 GB de memoria (RAM CPU / VRAM declarada), ratificándose como la configuración de mejor balance operativo.
                 </p>
                 <div style="margin-top: 14px;">
                     <h4 style="color: #64748b; margin-bottom: 6px;">Ranking Multicriterio Dinámico Consolidado:</h4>
                     <ol style="margin-left: 20px; line-height: 1.8;">
-                        <li><strong>glm-4-9b-chat:</strong> Score de Eficiencia: <strong>0.732</strong> | Precisión: 74.1% | Tok/s: 2.9 | VRAM: 5.9 GB</li><li><strong>qwen3-8b:</strong> Score de Eficiencia: <strong>0.721</strong> | Precisión: 87.0% | Tok/s: 1.8 | VRAM: 5.5 GB</li><li><strong>phi-4-mini-instruct:</strong> Score de Eficiencia: <strong>0.801</strong> | Precisión: 64.8% | Tok/s: 3.3 | VRAM: 2.8 GB</li>
+                        <li><strong>glm-4-9b-chat:</strong> Score de Eficiencia: <strong>0.762</strong> | Precisión: 74.1% | Tok/s: 2.9 | RAM CPU: 5.407 GB</li><li><strong>qwen3-8b:</strong> Score de Eficiencia: <strong>0.731</strong> | Precisión: 87.0% | Tok/s: 1.8 | RAM CPU: 6.049 GB</li><li><strong>phi-4-mini-instruct:</strong> Score de Eficiencia: <strong>0.801</strong> (No elegible < 70%) | Precisión: 64.8% | Tok/s: 3.3 | RAM CPU: 3.381 GB</li>
                     </ol>
                 </div>
             </div>
