@@ -1,3 +1,21 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer5_orchestrator/agent.py
+# Descripción: Orquestación diagnóstica agéntica, extracción de llamadas y síntesis de veredicto.
+# ------------------------------------------------------------------------------
+# 1. Importaciones y dependencias del módulo [L19-L19]
+# 2. Docstring descriptivo del módulo [L21-L31]
+# 3. Importaciones y dependencias del módulo [L35-L67]
+# 4. Constante / variable CANONICAL_COMPONENTS_BY_CATEGORY [L71-L133]
+# 5. Constante / variable ALL_CANONICAL_COMPONENTS [L137-L141]
+# 6. Función clean_sentence_cutoff [L147-L181]
+# 7. Clase DiagnosticOrchestratorAgent [L187-L1771]
+#    7.1. Método __init__ [L193-L205]
+#    7.2. Método _extract_tool_call [L209-L385]
+#    7.3. Método _evaluate_factual_accuracy_c6 [L389-L585]
+#    7.4. Método _parse_final_diagnosis [L589-L1287]
+#    7.5. Método run_diagnosis [L1291-L1771]
+# ==============================================================================
+
 from src.core.translator import translate_english_to_spanish, is_predominantly_english
 
 """

@@ -1,4 +1,22 @@
 #!/usr/bin/env python3
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/build_public_release.py
+# Descripción: Construcción y sanitización del paquete público reproducible y entregables de auditoría.
+# ------------------------------------------------------------------------------
+# 1. Shebang del intérprete Python [L1-L1]
+# 2. Docstring descriptivo del módulo [L20-L24]
+# 3. Importaciones y dependencias del módulo [L26-L35]
+# 4. Constantes / variables PROJECT_ROOT, RELEASE_DIR, AUDIT_DIR [L38-L40]
+# 5. Función sha256_of_file [L43-L48]
+# 6. Función clean_paths_in_text [L51-L71]
+# 7. Función sanitize_all_docs [L74-L84]
+# 8. Función build_release [L87-L325]
+# 9. Función patch_tests_for_public_release [L328-L337]
+# 10. Función build_comprehensive_readme [L340-L642]
+# 11. Función generate_audit_deliverables [L645-L919]
+# 12. Bloque de ejecución principal (__main__) [L922-L923]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Builder Automatizado de la Versión Pública y Auditoría de Lanzamiento.
 Construye release/NetDiagBench-L7-public/ y release_audit/ con total fidelidad científica,

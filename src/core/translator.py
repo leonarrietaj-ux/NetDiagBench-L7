@@ -1,3 +1,17 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/core/translator.py
+# Descripción: Normalización y traducción técnico-operativa inglés-español de veredictos L7.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L15-L20]
+# 2. Importaciones y dependencias del módulo [L22-L22]
+# 3. Constante / variable PHRASE_MAPPINGS [L26-L303]
+# 4. Expr [L306-L306]
+# 5. Constante / variable WORD_MAPPINGS [L309-L359]
+# 6. Constante / variable PRESERVED_TOKENS [L361-L372]
+# 7. Función is_predominantly_english [L375-L393]
+# 8. Función translate_english_to_spanish [L396-L441]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Traductor Técnico Especializado de Diagnóstico L7 (Inglés -> Español).
 Garantiza que cualquier respuesta, razonamiento CoT, causa raíz, componente o mitigación

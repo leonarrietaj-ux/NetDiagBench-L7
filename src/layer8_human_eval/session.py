@@ -1,3 +1,24 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer8_human_eval/session.py
+# Descripción: Gestión del ciclo de vida de sesiones de validación humana en 10 fases.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L22-L26]
+# 2. Importaciones y dependencias del módulo [L28-L36]
+# 3. Constantes y configuración (HUMAN_EVAL_BASE_DIR .. PHASES, 4 definiciones) [L38-L56]
+# 4. Función get_base_dir [L59-L61]
+# 5. Función validate_session_id [L64-L116]
+# 6. Función generate_new_session_id [L119-L126]
+# 7. Función create_new_session_dir [L129-L161]
+# 8. Función set_active_session [L164-L169]
+# 9. Función get_active_session_id [L172-L198]
+# 10. Función get_session_dir [L201-L216]
+# 11. Función list_sessions [L219-L227]
+# 12. Función compute_session_phase [L230-L289]
+# 13. Función get_session_state [L292-L377]
+# 14. Función open_key_audit [L380-L476]
+# 15. Función _count_csv_rows [L479-L487]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 8 - Gestor de Sesiones de Evaluación Humana (session.py)
 Gestiona el ciclo de vida de las sesiones de evaluación ciega en data/human_eval/<sesion_id>.

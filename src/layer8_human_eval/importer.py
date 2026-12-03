@@ -1,3 +1,15 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer8_human_eval/importer.py
+# Descripción: Validación criptográfica e importación de respuestas desde kits Excel/CSV expertos.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L13-L18]
+# 2. Importaciones y dependencias del módulo [L20-L31]
+# 3. Función normalize_s_value [L34-L43]
+# 4. Función validate_response_row [L46-L113]
+# 5. Función import_expert_responses [L116-L272]
+# 6. Constante / variable import_responses [L276-L276]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 8 - Importador y Validador de Respuestas de Expertos (importer.py)
 Importa libros Instrumento_Experto_<ID>_<sesion>.xlsx, valida credenciales contra la

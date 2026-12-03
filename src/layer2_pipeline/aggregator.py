@@ -1,3 +1,14 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer2_pipeline/aggregator.py
+# Descripción: Construcción de ventanas de telemetría y renderizado de prompts Jinja2.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L12-L16]
+# 2. Importaciones y dependencias del módulo [L18-L31]
+# 3. Clase DataPipelineAgent [L34-L98]
+#    3.1. Método __init__ [L37-L46]
+#    3.2. Método process_window [L48-L98]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 2 - Data Pipeline & Aggregator
 Integra el parsing de Drain3, consolidación de telemetría y renderizado Jinja2

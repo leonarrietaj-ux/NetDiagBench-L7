@@ -1,3 +1,15 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer2_pipeline/parser.py
+# Descripción: Minería de plantillas y normalización de logs crudos mediante Drain3.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L13-L17]
+# 2. Importaciones y dependencias del módulo [L19-L24]
+# 3. Clase Drain3LogParser [L27-L83]
+#    3.1. Método __init__ [L30-L35]
+#    3.2. Método parse_log_line [L37-L63]
+#    3.3. Método parse_batch [L65-L83]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 2 - Drain3 Log Parser
 Realiza minería de plantillas y normalización semántica de logs crudos

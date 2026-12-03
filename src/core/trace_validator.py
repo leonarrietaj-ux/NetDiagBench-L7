@@ -1,3 +1,23 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/core/trace_validator.py
+# Descripción: Validación de trazas JSONL, hashes SHA-256 canónicos y alineación CSV/JSONL.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L21-L25]
+# 2. Importaciones y dependencias del módulo [L27-L36]
+# 3. Constantes / variables MANDATORY_BASE_TRACE_FIELDS, MANDATORY_V4_TRACE_FIELDS [L39-L93]
+# 4. Constante / variable MANDATORY_TRACE_FIELDS [L96-L96]
+# 5. Clase TraceEntryContract [L99-L133]
+# 6. Función calculate_prompt_sha256 [L136-L138]
+# 7. Función calculate_file_sha256 [L141-L147]
+# 8. Función compute_canonical_config [L151-L179]
+# 9. Función compute_canonical_config_sha256 [L182-L186]
+# 10. Función validate_trace_entry [L189-L270]
+# 11. Función validate_trace_file [L273-L348]
+# 12. Función validate_alignment_csv_jsonl [L351-L441]
+# 13. Función main [L444-L468]
+# 14. Bloque de ejecución principal (__main__) [L471-L472]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Validador de Trazabilidad e Integridad Criptográfica de traza.jsonl
 Verifica la presencia, tipos, congruencia de herramientas, huellas SHA-256, esquemas

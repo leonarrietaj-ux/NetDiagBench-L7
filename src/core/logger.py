@@ -1,3 +1,13 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/core/logger.py
+# Descripción: Configuración del logger estructurado con formato enriquecido (Rich).
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L11-L13]
+# 2. Importaciones y dependencias del módulo [L15-L17]
+# 3. Función get_logger [L20-L36]
+# 4. Constante / variable logger [L39-L39]
+# ==============================================================================
+
 """
 NetDiagBench-L7 Structured Logger
 """

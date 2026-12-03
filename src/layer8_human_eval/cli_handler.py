@@ -1,3 +1,20 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer8_human_eval/cli_handler.py
+# Descripción: Subcomandos Typer de Capa 8 para muestreo ciego, importación y análisis humano.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L18-L29]
+# 2. Importaciones y dependencias del módulo [L31-L83]
+# 3. Constantes / variables human_eval_app, console [L85-L89]
+# 4. Comando CLI 'init' (cmd_init) [L92-L150]
+# 5. Comando CLI 'emit' (cmd_emit) [L153-L192]
+# 6. Comando CLI 'import' (cmd_import) [L195-L222]
+# 7. Comando CLI 'emit-tiebreak' (cmd_emit_tiebreak) [L225-L295]
+# 8. Comando CLI 'analyze' (cmd_analyze) [L298-L396]
+# 9. Comando CLI 'export-agreement' (cmd_export_agreement) [L399-L449]
+# 10. Comando CLI 'correlate' (cmd_correlate) [L452-L536]
+# 11. Comando CLI 'status' (cmd_status) [L539-L577]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 8 - Interfaz CLI de Typer para Evaluación Humana (cli_handler.py)
 Implementa los comandos:

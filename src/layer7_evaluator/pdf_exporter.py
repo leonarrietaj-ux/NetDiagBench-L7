@@ -1,3 +1,24 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer7_evaluator/pdf_exporter.py
+# Descripción: Generador de reportes técnicos consolidados, comparativos y de diagnóstico en PDF.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L22-L28]
+# 2. Importaciones y dependencias del módulo [L30-L51]
+# 3. Clase NumberedCanvas [L54-L92]
+#    3.1. Método __init__ [L57-L59]
+#    3.2. Método showPage [L61-L63]
+#    3.3. Método save [L65-L71]
+#    3.4. Método draw_page_decorations [L73-L92]
+# 4. Función _format_inline_markdown [L95-L104]
+# 5. Función markdown_to_pdf [L107-L371]
+# 6. Función _parse_markdown_table [L374-L428]
+# 7. Función export_comparative_report_pdf [L431-L458]
+# 8. Función export_correlation_report_pdf [L461-L488]
+# 9. Función export_consolidated_report_pdf [L491-L529]
+# 10. Función export_suite_observability_pdf [L532-L712]
+# 11. Función export_individual_diagnosis_pdf [L715-L818]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 7 - Exportador de Reportes Markdown a PDF (ReportLab)
 Genera informes académicos y técnicos en PDF de alta calidad tipográfica:

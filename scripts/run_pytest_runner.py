@@ -1,3 +1,11 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/run_pytest_runner.py
+# Descripción: Lanzador auxiliar de pytest con opciones verbosas por defecto.
+# ------------------------------------------------------------------------------
+# 1. Importaciones y dependencias del módulo [L9-L10]
+# 2. Bloque de ejecución principal (__main__) [L12-L19]
+# ==============================================================================
+
 import pytest
 import sys
 

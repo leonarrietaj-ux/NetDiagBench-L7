@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/verify_global_consistency.py
+# Descripción: Auditoría automatizada de 18 controles científicos, estadísticos, SHA-256 y seguridad.
+# ------------------------------------------------------------------------------
+# 1. Shebang del intérprete Python [L1-L1]
+# 2. Docstring descriptivo del módulo [L14-L35]
+# 3. Importaciones y dependencias del módulo [L37-L47]
+# 4. Función sha256_of_file [L50-L55]
+# 5. Función run_all_checks [L58-L528]
+# 6. Bloque de ejecución principal (__main__) [L531-L533]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Verificador Integral de Consistencia Científica, Estadística y de Publicación (v1.0.4).
 Implementa los 18 controles obligatorios de auditoría:

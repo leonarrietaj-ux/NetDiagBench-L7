@@ -1,3 +1,19 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer1_lab/runner.py
+# Descripción: Carga de escenarios YAML, generación de logs sintéticos y ejecución en Capa 1.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L17-L21]
+# 2. Importaciones y dependencias del módulo [L23-L45]
+# 3. Clase ScenarioLabRunner [L48-L331]
+#    3.1. Método __init__ [L51-L54]
+#    3.2. Método _load_all [L56-L71]
+#    3.3. Método list_scenarios [L73-L75]
+#    3.4. Método get_scenario [L77-L79]
+#    3.5. Método generate_synthetic_logs [L81-L227]
+#    3.6. Método generate_synthetic_telemetry [L229-L256]
+#    3.7. Método execute_scenario [L258-L331]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 1 - Scenario Lab Runner
 Gestiona el catálogo de escenarios de falla y la generación/ejecución

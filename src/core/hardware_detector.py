@@ -1,3 +1,19 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/core/hardware_detector.py
+# Descripción: Detección multiplataforma de GPU/VRAM, CPU y backend de ejecución Ollama.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L17-L22]
+# 2. Importaciones y dependencias del módulo [L24-L32]
+# 3. Constantes y configuración (HARDWARE_CLASS_GPU_DEDICATED .. BACKEND_UNKNOWN, 14 definiciones) [L35-L52]
+# 4. Clase HardwareProfile [L55-L90]
+# 5. Constante / variable _CACHED_PROFILE [L93-L93]
+# 6. Función _detect_gpu_windows [L96-L213]
+# 7. Función _detect_gpu_linux [L216-L264]
+# 8. Función detect_system_hardware [L267-L403]
+# 9. Función detect_ollama_backend_and_vram [L406-L445]
+# 10. Función check_resource_availability [L448-L461]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Detector de Hardware Físico Real y Telemetría de Recursos Multiplataforma
 Detecta de forma automática y precisa sin supuestos declarativos las especificaciones

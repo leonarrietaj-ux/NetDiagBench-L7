@@ -1,3 +1,12 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/verify_ollama_setup.py
+# Descripción: Comprobación rápida de modelos disponibles y metadatos en el servidor Ollama local.
+# ------------------------------------------------------------------------------
+# 1. Importaciones y dependencias del módulo [L10-L11]
+# 2. Función check_models [L13-L37]
+# 3. Bloque de ejecución principal (__main__) [L39-L40]
+# ==============================================================================
+
 import urllib.request
 import json
 

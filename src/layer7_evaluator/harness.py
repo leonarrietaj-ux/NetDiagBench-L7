@@ -1,3 +1,29 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer7_evaluator/harness.py
+# Descripción: Arnés experimental por lotes (162 corridas), evaluación normativa y trazabilidad.
+# ------------------------------------------------------------------------------
+# 1. Importaciones y dependencias del módulo [L27-L27]
+# 2. Constante / variable EXPERIMENT_SEEDS [L28-L28]
+# 3. Importaciones y dependencias del módulo [L30-L36]
+# 4. Función _get_git_status [L40-L68]
+# 5. Expr [L72-L82]
+# 6. Importaciones y dependencias del módulo [L86-L152]
+# 7. Constante / variable OFFICIAL_TERNA_MODELS [L160-L160]
+# 8. Clase BenchmarkEvaluatorHarness [L166-L2065]
+#    8.1. Método __init__ [L172-L222]
+#    8.2. Método _detect_ollama_version [L226-L250]
+#    8.3. Método _measure_benchmark_ram_mb [L254-L290]
+#    8.4. Método run_benchmark [L294-L578]
+#    8.5. Método prepare_trial_telemetry [L582-L634]
+#    8.6. Método execute_trial_inference [L638-L684]
+#    8.7. Método finalize_trial_evaluation [L688-L1283]
+#    8.8. Método _emit_trace_entry [L1289-L1567]
+#    8.9. Método _execute_single_trial [L1571-L1661]
+#    8.10. Método generate_summary_report [L1665-L2049]
+#    8.11. Método save_result [L2053-L2065]
+# 9. Función save_or_replace_benchmark_result [L2071-L2191]
+# ==============================================================================
+
 from src.layer7_evaluator.composite_score import OFFICIAL_DECLARED_VRAM_GB
 EXPERIMENT_SEEDS: list[int] = [42, 1337, 2026]
 

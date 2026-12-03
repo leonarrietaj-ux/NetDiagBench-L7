@@ -1,4 +1,27 @@
 #!/usr/bin/env python3
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/promote_benchmark_results.py
+# Descripción: Pipeline controlado de validación y promoción de resultados al dataset oficial.
+# ------------------------------------------------------------------------------
+# 1. Shebang del intérprete Python [L1-L1]
+# 2. Docstring descriptivo del módulo [L25-L41]
+# 3. Importaciones y dependencias del módulo [L43-L71]
+# 4. Constantes / variables EMULATED_SCENARIOS, CANONICAL_MODELS, CANONICAL_SEEDS [L73-L75]
+# 5. Clase PromotionValidationError [L78-L80]
+# 6. Función get_git_info [L83-L100]
+# 7. Función compute_file_sha256 [L103-L109]
+# 8. Clase ControlledPromotionPipeline [L112-L420]
+#    8.1. Método __init__ [L115-L144]
+#    8.2. Método validate_staging_files [L146-L162]
+#    8.3. Método validate_experimental_design [L164-L230]
+#    8.4. Método validate_engine_and_telemetry [L232-L259]
+#    8.5. Método validate_traces_and_hashes [L261-L319]
+#    8.6. Método execute_promotion [L321-L407]
+#    8.7. Método run [L409-L420]
+# 9. Función main [L423-L454]
+# 10. Bloque de ejecución principal (__main__) [L457-L458]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Controlled Promotion Pipeline (Section 9)
 ==========================================================

@@ -1,3 +1,26 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer1_lab/docker_manager.py
+# Descripción: Gestión de solo lectura, estado, logs y reinicio de contenedores Docker emulados.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L24-L29]
+# 2. Importaciones y dependencias del módulo [L31-L38]
+# 3. Constante / variable EMULATED_SCENARIOS [L40-L62]
+# 4. Función _validate_safe_container_name [L65-L70]
+# 5. Función is_docker_available [L73-L87]
+# 6. Función get_docker_version [L90-L108]
+# 7. Función check_container_active [L111-L125]
+# 8. Función verify_all_emulated_containers_active [L128-L137]
+# 9. Función restart_container [L140-L161]
+# 10. Función get_container_image_digest [L164-L191]
+# 11. Constante / variable STARTUP_LOG_PATTERNS [L194-L215]
+# 12. Función wait_for_service_ready [L218-L252]
+# 13. Función fetch_container_logs [L255-L332]
+# 14. Función calculate_container_telemetry [L335-L367]
+# 15. Función generate_scenario_traffic [L370-L443]
+# 16. Función isolate_emulated_scenario [L446-L465]
+# 17. Función restore_emulated_containers [L468-L480]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 1 - Docker Emulation Lab Manager
 Gestiona la interacción de solo lectura, inspección de estado, captura de logs

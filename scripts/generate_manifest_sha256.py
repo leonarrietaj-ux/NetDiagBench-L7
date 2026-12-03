@@ -1,3 +1,17 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/generate_manifest_sha256.py
+# Descripción: Generación y verificación de hashes SHA-256 de artefactos oficiales de publicación.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L15-L18]
+# 2. Importaciones y dependencias del módulo [L20-L25]
+# 3. Función compute_sha256 [L28-L33]
+# 4. Función get_tracked_categories [L36-L96]
+# 5. Función build_manifest [L99-L139]
+# 6. Función check_manifest [L142-L177]
+# 7. Función main [L180-L198]
+# 8. Bloque de ejecución principal (__main__) [L201-L202]
+# ==============================================================================
+
 """
 Generador y Verificador del Manifiesto Criptográfico de Publicación SHA-256
 Proyecto: NetDiagBench-L7 v1.0.4

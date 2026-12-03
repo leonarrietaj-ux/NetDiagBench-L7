@@ -1,3 +1,42 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer6_interface/observability.py
+# Descripción: Rutas SSE, ejecutores de suite y visor interactivo de observabilidad en tiempo real.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L40-L50]
+# 2. Importaciones y dependencias del módulo [L54-L137]
+# 3. Constantes y configuración (router .. _suite_cancel_event, 8 definiciones) [L141-L155]
+# 4. Función _get_cancel_event [L158-L162]
+# 5. Importaciones y dependencias del módulo [L168-L171]
+# 6. Constante / variable suite_harness [L173-L176]
+# 7. Función _highlight_json_syntax [L187-L247]
+# 8. Función _highlight_markdown_syntax [L253-L335]
+# 9. Función _render_subtle_system_line [L341-L2355]
+# 10. Función _render_hypothesis_node [L2361-L2437]
+# 11. Función _render_terminal_block [L2443-L2555]
+# 12. Función _render_evaluation_node [L2561-L2605]
+# 13. Función _render_final_verdict [L2611-L2850]
+# 14. Función _render_narrative_node [L2856-L2942]
+# 15. Función asíncrona generate_langgraph_sse_events [L2952-L4060]
+#    15.1. Bloque JavaScript embebido (<script>) [L4032-L4048]
+# 16. Endpoint GET /stream-diagnostico (stream_diagnostico_endpoint) [L4070-L4120]
+# 17. Endpoint POST /api/execute-suite (execute_suite_endpoint) [L4126-L4322]
+# 18. Endpoint API_ROUTE /api/stop-suite (stop_suite_endpoint) [L4328-L4346]
+# 19. Endpoint GET /api/history/executions (api_history_executions_endpoint) [L4352-L4380]
+# 20. Endpoint GET /api/history/execution/{execution_id} (api_history_execution_detail_endpoint) [L4386-L4424]
+# 21. Endpoint DELETE /api/history/execution/{execution_id} (api_history_delete_execution_endpoint) [L4430-L4450]
+# 22. Endpoint POST /api/history/clear (api_history_clear_endpoint) [L4456-L4476]
+# 23. Endpoint POST /api/history/undo-clear (api_history_undo_clear_endpoint) [L4482-L4502]
+# 24. Endpoint GET /observabilidad (observabilidad_page) [L4508-L7898]
+#    24.1. Bloque JavaScript embebido (<script>) [L4544-L4588]
+#    24.2. Bloque CSS embebido (<style>) [L4602-L5768]
+#    24.3. Sección CSS: MODO EMBEBIDO AISLADO [L4758-L4809]
+#    24.4. Sección CSS: MODO DE DÍA (LIGHT THEME) [L4810-L5767]
+#    24.5. Cuerpo HTML principal (<body> y header) [L5772-L5797]
+#    24.6. Panel superior de línea de tiempo SSE [L5798-L6005]
+#    24.7. Barra inferior de configuración y control [L6006-L6261]
+#    24.8. Bloque JavaScript embebido (<script>) [L6262-L7820]
+# ==============================================================================
+
 """
 
 NetDiagBench-L7: Layer 6 - Panel de Observabilidad en Tiempo Real (HTMX + SSE + LangGraph)

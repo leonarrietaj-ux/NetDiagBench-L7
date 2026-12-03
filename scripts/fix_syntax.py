@@ -1,3 +1,12 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/fix_syntax.py
+# Descripción: Utilidad puntual de corrección sintáctica en claves estadísticas del paquete release.
+# ------------------------------------------------------------------------------
+# 1. Importaciones y dependencias del módulo [L10-L11]
+# 2. Constantes y configuración (p .. content, 4 definiciones) [L13-L25]
+# 3. Expr [L27-L28]
+# ==============================================================================
+
 import re
 from pathlib import Path
 

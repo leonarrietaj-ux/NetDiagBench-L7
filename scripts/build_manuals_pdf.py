@@ -1,3 +1,30 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/build_manuals_pdf.py
+# Descripción: Generador de manuales Técnico y de Usuario en PDF y Markdown con ReportLab.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L28-L34]
+# 2. Importaciones y dependencias del módulo [L36-L56]
+# 3. Constantes y configuración (ROOT_DIR .. COLOR_GREEN, 15 definiciones) [L58-L74]
+# 4. Clase BaseNumberedCanvas [L77-L117]
+#    4.1. Método __init__ [L80-L82]
+#    4.2. Método showPage [L84-L86]
+#    4.3. Método save [L88-L94]
+#    4.4. Método draw_decorations [L96-L117]
+# 5. Clase ManualTecnicoCanvas [L120-L121]
+# 6. Clase ManualUsuarioCanvas [L124-L125]
+# 7. Función create_styles [L128-L292]
+# 8. Función make_callout [L295-L311]
+# 9. Función make_code_box [L314-L334]
+# 10. Función make_table [L337-L366]
+# 11. Función add_cover [L369-L422]
+# 12. Función make_image_box [L425-L456]
+# 13. Función build_manual_tecnico_story [L463-L734]
+# 14. Función build_manual_usuario_story [L741-L1088]
+# 15. Función export_markdown_files [L1095-L1233]
+# 16. Función main [L1240-L1275]
+# 17. Bloque de ejecución principal (__main__) [L1278-L1279]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Generador de Manual Técnico y Manual de Usuario en PDF
 Produce dos documentos PDF de nivel editorial y académico con ReportLab:

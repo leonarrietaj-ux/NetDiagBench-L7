@@ -1,3 +1,14 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/launch_demo.ps1
+# Descripción: Lanzador rápido PowerShell (.ps1) del tablero web y verificación pre-vuelo.
+# ------------------------------------------------------------------------------
+# 1. Encabezado descriptivo del lanzador [L12-L16]
+# 2. Configuración de título de consola y validación de .venv [L18-L31]
+# 3. Paso [1/3]: Diagnóstico de pre-vuelo (CLI doctor) [L33-L34]
+# 4. Paso [2/3]: Apertura automática del navegador en localhost:8000 [L36-L38]
+# 5. Paso [3/3]: Arranque del servidor web FastAPI [L40-L42]
+# ==============================================================================
+
 # ============================================================================
 # NetDiagBench-L7: Lanzador Rápido PowerShell para Demostración y Sustentación
 # Universidad de Pamplona - Facultad de Ingenierías y Arquitectura

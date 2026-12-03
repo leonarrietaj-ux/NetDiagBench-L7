@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/regenerate_reports.py
+# Descripción: Regeneración integral de reportes HTML, PDF, Excel y JSON desde resultados.csv.
+# ------------------------------------------------------------------------------
+# 1. Shebang del intérprete Python [L1-L1]
+# 2. Docstring descriptivo del módulo [L14-L22]
+# 3. Importaciones y dependencias del módulo [L24-L48]
+# 4. Función sha256_of_file [L50-L55]
+# 5. Función regenerate_all_reports [L57-L134]
+# 6. Bloque de ejecución principal (__main__) [L136-L138]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Regenerador de Entregables y Reportes Consolidados (Capa 7).
 Lee data/benchmark_results/resultados.csv y recompila de forma sincronizada:

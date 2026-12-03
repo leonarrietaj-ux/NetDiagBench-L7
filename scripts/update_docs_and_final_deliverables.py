@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/update_docs_and_final_deliverables.py
+# Descripción: Actualización de tablas documentales y generación de entregables finales de auditoría.
+# ------------------------------------------------------------------------------
+# 1. Shebang del intérprete Python [L1-L1]
+# 2. Docstring descriptivo del módulo [L16-L18]
+# 3. Importaciones y dependencias del módulo [L20-L23]
+# 4. Constantes / variables PUB_ROOT, AUDIT_DIR [L26-L27]
+# 5. Función sha256_of_file [L30-L35]
+# 6. Función update_docs [L38-L116]
+# 7. Función generate_final_deliverables [L119-L299]
+# 8. Bloque de ejecución principal (__main__) [L302-L304]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Actualizador Documental y Generador de Entregables de Validación Final.
 """

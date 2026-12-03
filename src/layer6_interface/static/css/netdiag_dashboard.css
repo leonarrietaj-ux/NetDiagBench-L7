@@ -1,3 +1,28 @@
+/* ==============================================================================
+ * ÍNDICE DE CONTENIDO — src/layer6_interface/static/css/netdiag_dashboard.css
+ * Descripción: Hojas de estilo principales del tablero web (layout, modo oscuro/claro, accesibilidad).
+ * ------------------------------------------------------------------------------
+ * 1. Variables de tema (:root) y estilos base de documento [L26-L83]
+ * 2. LAYOUT FLEXBOX PRINCIPAL (TIPO CHATGPT / GEMINI) [L84-L252]
+ * 3. ESTILOS DE LA LÍNEA DE TIEMPO (HTMX + SSE) [L253-L275]
+ * 4. BARRAS DE DESPLAZAMIENTO GLOBALES (ESTILO MAC-OS SLIM) [L276-L308]
+ * 5. ESTILOS DE LA FICHA DE FALLA A RESOLVER [L309-L315]
+ * 6. ESTILOS MEJORADOS PARA CONFIGURACIÓN DE PRUEBA [L316-L497]
+ * 7. BOTONES EXTRAÍDOS DE REPORTES Y ANALÍTICA [L498-L784]
+ * 8. ESTILOS UNIFICADOS DEL SIDEBAR CONTINUO (ESTILO GEMINI / CHATGPT) [L785-L878]
+ * 9. MODO DE DÍA (LIGHT THEME) [L879-L1459]
+ * 10. ESTILOS PARA INDICADORES HTMX [L1460-L1506]
+ * 11. BOTÓN EN ESQUINA (OCULTO EN FAVOR DEL HEADER) [L1507-L1510]
+ * 12. ESTILOS PARA CHIPS RÁPIDOS Y RECIENTES [L1511-L1550]
+ * 13. ESTILOS UX/UI NOC: PROTOCOL CHIPS, STEPPER & STICKY BAR [L1551-L1656]
+ * 14. ESTILOS BASE Y HOVER DE LA BITÁCORA (AMBOS MODOS) [L1657-L1715]
+ * 15. REFINAMIENTOS DE ALTO CONTRASTE (MODO DÍA / LIGHT THEME) [L1716-L2184]
+ * 16. 4. NAVEGACIÓN FLUIDA & TRANSICIÓN DE TEMAS [L2185-L2253]
+ * 17. ACCESIBILIDAD Y FOCO POR TECLADO (WCAG 2.1 AA) [L2254-L2276]
+ * 18. BARRA DE PROGRESO DE DESCARGA OLLAMA (ALTO CONTRASTE MODO CLARO & OSCURO) [L2277-L2364]
+ * 19. Reglas responsivas y utilidades complementarias finales [L2365-L2597]
+ * ============================================================================== */
+
         [x-cloak] { display: none !important; }
         :root {
             --bg: #070e18;

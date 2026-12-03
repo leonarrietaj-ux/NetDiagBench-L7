@@ -1,3 +1,27 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer7_evaluator/excel_exporter.py
+# Descripción: Exportación multi-hoja de resultados y análisis estadístico a libros Excel (.xlsx).
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L25-L39]
+# 2. Importaciones y dependencias del módulo [L41-L53]
+# 3. Función sanitize_cell_value [L56-L78]
+# 4. Constantes y configuración (NAVY_HEADER .. ALIGN_RIGHT, 20 definiciones) [L81-L109]
+# 5. Función _style_header_row [L112-L120]
+# 6. Función _auto_fit_columns [L123-L133]
+# 7. Función export_benchmark_to_excel [L136-L222]
+# 8. Función _build_sheet_portada [L227-L279]
+# 9. Función _build_sheet_matriz [L282-L331]
+# 10. Función _build_sheet_escenarios [L334-L368]
+# 11. Función _build_sheet_energia [L371-L411]
+# 12. Función _build_sheet_correlaciones [L414-L488]
+# 13. Función _build_sheet_kruskal [L491-L541]
+# 14. Función _build_sheet_bootstrap [L544-L571]
+# 15. Función _build_sheet_effect_size [L574-L600]
+# 16. Función _build_sheet_descriptivos [L603-L641]
+# 17. Función _build_sheet_raw [L644-L669]
+# 18. Función export_suite_run_to_excel [L672-L721]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 7 - Exportador de Datos a Excel (OpenPyXL)
 Genera un libro de cálculo multioja (.xlsx) profesional, formateado y estilizado

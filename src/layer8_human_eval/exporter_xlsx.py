@@ -1,3 +1,19 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer8_human_eval/exporter_xlsx.py
+# Descripción: Generación de instrumentos Excel bloqueados y validados para evaluación ciega.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L17-L24]
+# 2. Importaciones y dependencias del módulo [L26-L34]
+# 3. Constantes y configuración (COLOR_HEADER_BG .. PROT_UNLOCKED, 23 definiciones) [L37-L69]
+# 4. Función _setup_page_properties [L72-L77]
+# 5. Función _auto_fit_columns [L80-L92]
+# 6. Función _create_sheet_instructions [L95-L152]
+# 7. Función _create_sheet_guide [L155-L216]
+# 8. Función _create_sheet_evaluation [L219-L353]
+# 9. Función _create_sheet_validation [L356-L432]
+# 10. Función export_expert_instrument [L435-L471]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 8 - Exportador Excel del Instrumento de Evaluación Humana (exporter_xlsx.py)
 Genera el libro Instrumento_Experto_<ID>_<sesion>.xlsx con 4 hojas:

@@ -1,3 +1,12 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer6_interface/tooltip_helper.py
+# Descripción: Estilos CSS y lógica JS flotante de tooltips accesibles en el tablero web.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L10-L21]
+# 2. Constante / variable TOOLTIP_CSS [L23-L117]
+# 3. Constante / variable TOOLTIP_JS [L119-L393]
+# ==============================================================================
+
 """
 Helper global para Tooltips y Cuadros de Descripción de NetDiagBench-L7.
 Unifica 100% el estilo visual con la barra superior de acciones (Imagen 1 / .header-action-tooltip):

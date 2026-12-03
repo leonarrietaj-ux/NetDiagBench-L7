@@ -1,3 +1,14 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer7_evaluator/composite_score.py
+# Descripción: Cálculo del puntaje compuesto multicriterio y ranking técnico de modelos.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L12-L21]
+# 2. Importaciones y dependencias del módulo [L23-L24]
+# 3. Constantes y configuración (OFFICIAL_DECLARED_VRAM_GB .. STATE_INELIGIBLE_ACCURACY, 8 definiciones) [L27-L49]
+# 4. Función calculate_model_composite_scores [L52-L315]
+# 5. Función rank_models_by_composite_score [L318-L345]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 7 - Cálculo Normativo Unificado del Puntaje Compuesto Multicriterio
 Implementa la ponderación estandarizada 40/20/20/20, el filtrado previo por umbral de exactitud (>= 70%),

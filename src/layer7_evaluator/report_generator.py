@@ -1,3 +1,16 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer7_evaluator/report_generator.py
+# Descripción: Generador de informe HTML consolidado autocontenido de resultados del benchmark.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L14-L19]
+# 2. Importaciones y dependencias del módulo [L21-L29]
+# 3. Función generate_html_benchmark_report [L32-L729]
+#    3.1. Bloque JavaScript embebido (<script>) [L116-L131]
+#    3.2. Bloque CSS embebido (<style>) [L132-L437]
+#    3.3. Sección CSS: BARRAS DE DESPLAZAMIENTO GLOBALES (ESTILO MAC-OS SLIM) [L155-L371]
+#    3.4. Sección CSS: MODO EMBEBIDO (DASHBOARD WORKSPACE) [L372-L436]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 7 - Standalone HTML Evaluation & Benchmark Report Generator
 Compila el informe técnico integral consolidado en HTML con tablas estilizadas,

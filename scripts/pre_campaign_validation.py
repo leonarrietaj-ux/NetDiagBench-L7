@@ -1,3 +1,12 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/pre_campaign_validation.py
+# Descripción: Verificación previa a campaña experimental (Docker, Ollama, modelos, RAM y disco).
+# ------------------------------------------------------------------------------
+# 1. Importaciones y dependencias del módulo [L10-L15]
+# 2. Función run_pre_validation [L17-L101]
+# 3. Bloque de ejecución principal (__main__) [L103-L104]
+# ==============================================================================
+
 import json
 import shutil
 import subprocess

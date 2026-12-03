@@ -1,3 +1,14 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer8_human_eval/exporter_packet.py
+# Descripción: Generación de paquetes HTML ciegos y anonimizados para evaluadores expertos.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L12-L17]
+# 2. Importaciones y dependencias del módulo [L19-L27]
+# 3. Constante / variable HTML_STYLE [L29-L226]
+# 4. Función render_card_html [L229-L327]
+# 5. Función export_expert_packet_html [L330-L417]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 8 - Paquete Ciego de Fichas para Evaluación Humana (exporter_packet.py)
 Genera el paquete HTML autocontenido (Paquete_Experto_<ID>_<sesion>.html) con portada,

@@ -1,3 +1,20 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer8_human_eval/sampler.py
+# Descripción: Muestreo estratificado de corridas y anonimización anti-fuga de modelos y métricas.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L18-L22]
+# 2. Importaciones y dependencias del módulo [L24-L43]
+# 3. Constantes y configuración (OFFICIAL_MODELS .. RE_METRICS_LEAKS, 7 definiciones) [L46-L71]
+# 4. Función anonymize_text [L74-L102]
+# 5. Función check_forbidden_terms [L105-L118]
+# 6. Función extract_tool_steps [L121-L175]
+# 7. Función build_stratified_sample [L178-L237]
+# 8. Función build_anonymized_card [L240-L274]
+# 9. Función save_blind_key [L277-L351]
+# 10. Función load_anonymized_cards_from_sample [L354-L384]
+# 11. Función load_blind_cards_from_sample [L387-L393]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 8 - Muestreo Estratificado y Anonimización Ciega (sampler.py)
 Selecciona una muestra estratificada de 54 corridas (18 escenarios x 3 modelos),

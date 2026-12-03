@@ -1,3 +1,41 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer8_human_eval/web_routes.py
+# Descripción: Endpoints FastAPI y vista HTMX interactiva para el flujo completo de Capa 8.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L39-L55]
+# 2. Importaciones y dependencias del módulo [L59-L167]
+# 3. Constante / variable router [L171-L171]
+# 4. Función get_kappa_dictamen [L179-L195]
+# 5. Función get_alpha_dictamen [L201-L217]
+# 6. Función get_icc_dictamen [L223-L239]
+# 7. Clase AlphaItemResponse [L245-L255]
+# 8. Clase ConfusionMatrixResponse [L261-L269]
+# 9. Clase AutoVsHumanDetails [L275-L287]
+# 10. Clase AgreementResponse [L293-L335]
+# 11. Clase InitSessionRequest [L339-L343]
+# 12. Clase OpenKeyRequest [L349-L351]
+# 13. Endpoint GET /api/human-eval/state (api_get_state) [L361-L379]
+# 14. Endpoint POST /api/human-eval/init (api_init_session) [L385-L473]
+# 15. Endpoint GET /api/human-eval/labels (api_get_labels) [L479-L501]
+# 16. Función _is_valid_expert_kit [L507-L547]
+# 17. Función load_session_auto_data [L553-L649]
+# 18. Endpoint GET /api/human-eval/export/excel (api_download_agreement_excel) [L655-L670]
+# 19. Endpoint GET /api/human-eval/export/correlation (api_download_correlation_html) [L673-L689]
+# 20. Endpoint GET /api/human-eval/export/correlation-pdf (api_download_correlation_pdf) [L692-L708]
+# 21. Endpoint GET /api/human-eval/export/{expert_id} (api_export_kit) [L711-L897]
+# 22. Endpoint POST /api/human-eval/import (api_import_responses) [L903-L977]
+# 23. Endpoint POST /api/human-eval/emit-tiebreak (api_emit_tiebreak) [L983-L1123]
+# 24. Endpoint GET /api/human-eval/agreement (api_get_agreement) [L1129-L1341]
+# 25. Endpoint GET /api/human-eval/correlation (api_get_correlation) [L1347-L1481]
+# 26. Endpoint POST /api/human-eval/open-key (api_open_key) [L1487-L1507]
+# 27. Endpoint GET /vistas/human_eval (vista_human_eval_fragment) [L1523-L3115]
+#    27.1. Bloque CSS embebido (<style>) [L1546-L1574]
+#    27.2. Pestaña UI: TAB 1: Instrumentos y Evaluadores (Cards A, B, C) [L1798-L2139]
+#    27.3. Pestaña UI: TAB 2: Concordancia y Calibración Inter-Evaluador [L2140-L2409]
+#    27.4. Pestaña UI: TAB 3: Informe de Correlación Diagnóstica [L2410-L2685]
+#    27.5. Bloque JavaScript embebido (<script>) [L2686-L3109]
+# ==============================================================================
+
 """
 
 NetDiagBench-L7: Layer 8 - Rutas Web y Endpoints FastAPI para Validación Humana (web_routes.py)

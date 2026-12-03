@@ -1,3 +1,27 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/render_manuals_to_pdf.py
+# Descripción: Conversión de manuales Markdown a documentos PDF institucionales con ReportLab.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L25-L29]
+# 2. Importaciones y dependencias del módulo [L31-L52]
+# 3. Constantes y configuración (ROOT_DIR .. COLOR_BORDER, 12 definiciones) [L54-L66]
+# 4. Clase NumberedCanvas [L69-L105]
+#    4.1. Método __init__ [L72-L74]
+#    4.2. Método showPage [L76-L78]
+#    4.3. Método save [L80-L86]
+#    4.4. Método _draw_chrome [L88-L105]
+# 5. Clase ManualTecnicoCanvas [L108-L109]
+# 6. Clase ManualUsuarioCanvas [L112-L113]
+# 7. Función build_styles [L116-L176]
+# 8. Función format_inline [L179-L193]
+# 9. Función make_cover [L196-L238]
+# 10. Función parse_table [L241-L274]
+# 11. Función md_to_flowables [L277-L408]
+# 12. Función build_pdf [L411-L435]
+# 13. Función main [L438-L454]
+# 14. Bloque de ejecución principal (__main__) [L457-L458]
+# ==============================================================================
+
 """
 Renderiza docs/MANUAL_TECNICO_SISTEMA.md y docs/MANUAL_USUARIO_SISTEMA.md
 a dos PDFs independientes y profesionales usando ReportLab, sin sobrescribir

@@ -1,3 +1,13 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer7_evaluator/__init__.py
+# Descripción: Exportaciones y carga perezosa (lazy) de métricas, arnés y exportadores (Capa 7).
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L11-L13]
+# 2. Importaciones y dependencias del módulo [L14-L23]
+# 3. Constante / variable __all__ [L25-L55]
+# 4. Función __getattr__ [L58-L91]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 7 - Benchmark Evaluation & Metrics
 """

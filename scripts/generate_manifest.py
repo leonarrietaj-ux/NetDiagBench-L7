@@ -1,3 +1,12 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/generate_manifest.py
+# Descripción: Generación del manifiesto experimental (manifest.json) con hardware y semillas.
+# ------------------------------------------------------------------------------
+# 1. Importaciones y dependencias del módulo [L10-L14]
+# 2. Función create_manifest [L16-L105]
+# 3. Bloque de ejecución principal (__main__) [L107-L108]
+# ==============================================================================
+
 import json
 from datetime import datetime, timezone
 from pathlib import Path

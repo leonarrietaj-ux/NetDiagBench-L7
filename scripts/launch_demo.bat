@@ -1,9 +1,15 @@
 @echo off
-REM ============================================================================
-REM NetDiagBench-L7: Lanzador Rápido para Demostración y Sustentación de Tesis
-REM Universidad de Pamplona - Facultad de Ingenierías y Arquitectura
-REM Autor: Juan David León Arrieta
-REM ============================================================================
+REM ==============================================================================
+REM ÍNDICE DE CONTENIDO — scripts/launch_demo.bat
+REM Descripción: Lanzador rápido Windows Batch (.bat) del tablero web de demostración.
+REM ------------------------------------------------------------------------------
+REM 1. Directiva de supresión de eco (@echo off) [L1-L1]
+REM 2. Encabezado descriptivo del lanzador [L14-L18]
+REM 3. Título de consola y validación de entorno .venv [L20-L31]
+REM 4. Paso [1/3]: Diagnóstico de pre-vuelo (CLI doctor) [L33-L34]
+REM 5. Paso [2/3]: Apertura de navegador en localhost:8000 [L36-L38]
+REM 6. Paso [3/3]: Arranque del servidor FastAPI [L40-L42]
+REM ==============================================================================
 
 title NetDiagBench-L7 - Demostración en Vivo
 echo ============================================================================

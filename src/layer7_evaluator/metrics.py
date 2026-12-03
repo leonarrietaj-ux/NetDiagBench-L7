@@ -1,3 +1,31 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer7_evaluator/metrics.py
+# Descripción: Métricas normativas de acierto (causa raíz, componente), rúbrica y energía.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L29-L35]
+# 2. Importaciones y dependencias del módulo [L37-L45]
+# 3. Constantes y configuración (PROJECT_ROOT .. _RE_SPACES, 5 definiciones) [L47-L53]
+# 4. Función _remove_accents [L56-L61]
+# 5. Función _clean_text_cached [L64-L68]
+# 6. Función _clean_text [L71-L73]
+# 7. Función _compile_term_pattern [L76-L101]
+# 8. Función _match_term [L104-L118]
+# 9. Función _match_group [L121-L140]
+# 10. Constante / variable _NEGATION_TERMS [L143-L148]
+# 11. Función _extract_first_sentence_of_root_cause [L151-L163]
+# 12. Función _is_negated_in_sentence [L166-L173]
+# 13. Función load_evaluator_concepts [L176-L183]
+# 14. Función get_evaluator_version [L186-L193]
+# 15. Función classify_model [L196-L255]
+# 16. Constante / variable _COMPONENT_ALIASES [L260-L317]
+# 17. Función _normalize_tokens [L320-L329]
+# 18. Función calculate_token_similarity [L332-L340]
+# 19. Función check_root_cause_correct [L343-L408]
+# 20. Función check_component_correct [L411-L452]
+# 21. Función evaluate_explanation_rubric [L455-L498]
+# 22. Función estimate_energy_and_carbon [L501-L532]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 7 - Evaluation Metrics & Official Technical Grounding
 Implementa el cálculo de métricas de precisión diagnóstica (F1, acierto parcial),

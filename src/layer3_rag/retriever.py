@@ -1,3 +1,21 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer3_rag/retriever.py
+# Descripción: Indexación y búsqueda léxica BM25 sobre extractos RFC y procedimientos SOP.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L19-L23]
+# 2. Importaciones y dependencias del módulo [L25-L34]
+# 3. Constante / variable _INDEX_CACHE [L36-L36]
+# 4. Clase RAGKnowledgeEngine [L39-L252]
+#    4.1. Método __init__ [L42-L56]
+#    4.2. Método _tokenize [L58-L61]
+#    4.3. Método _split_into_chunks [L63-L102]
+#    4.4. Método build_index [L104-L159]
+#    4.5. Método freeze [L161-L164]
+#    4.6. Método get_memory_footprint_mb [L166-L173]
+#    4.7. Método verify_memory_budget [L175-L184]
+#    4.8. Método query [L186-L252]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 3 - RAG Knowledge Engine & Vector Index
 Carga, indexa y recupera fragmentos de RFCs y SOPs con control estricto de memoria

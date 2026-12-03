@@ -1,3 +1,26 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer5_orchestrator/tools.py
+# Descripción: Herramientas seguras de solo lectura (dig, curl, openssl, ping) en modo real/simulado.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L24-L28]
+# 2. Importaciones y dependencias del módulo [L30-L36]
+# 3. Clase SecurityPolicyViolation [L39-L40]
+# 4. Clase ReadOnlyNetworkTools [L43-L848]
+#    4.1. Método __init__ [L78-L83]
+#    4.2. Método _assert_read_only [L85-L176]
+#    4.3. Método _extract_host_and_url [L178-L251]
+#    4.4. Método _is_valid_host [L253-L273]
+#    4.5. Método _probe_live_dns [L275-L309]
+#    4.6. Método _probe_live_http [L311-L330]
+#    4.7. Método _probe_live_tls [L332-L381]
+#    4.8. Método execute_ping [L383-L415]
+#    4.9. Método execute_dig [L417-L533]
+#    4.10. Método execute_curl [L535-L681]
+#    4.11. Método execute_openssl [L683-L792]
+#    4.12. Método execute_prometheus_query [L794-L802]
+#    4.13. Método dispatch [L804-L848]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 5 - Read-Only Diagnostic Network Tools & Guardrails
 Provee ejecución segura de herramientas de diagnóstico de red de solo lectura

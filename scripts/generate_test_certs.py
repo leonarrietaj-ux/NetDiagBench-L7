@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/generate_test_certs.py
+# Descripción: Generación de certificados TLS de prueba (expirado/válido) para escenario emulado A.
+# ------------------------------------------------------------------------------
+# 1. Shebang del intérprete Python [L1-L1]
+# 2. Docstring descriptivo del módulo [L15-L19]
+# 3. Importaciones y dependencias del módulo [L21-L28]
+# 4. Función generate_with_cryptography [L31-L111]
+# 5. Función generate_with_openssl [L114-L143]
+# 6. Función main [L146-L155]
+# 7. Bloque de ejecución principal (__main__) [L158-L159]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Generador de Certificados y Claves de Prueba para Entornos de Laboratorio.
 Genera localmente certificados autofirmados y claves privadas RSA necesarias para los escenarios

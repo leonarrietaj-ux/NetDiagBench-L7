@@ -1,3 +1,30 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/core/config.py
+# Descripción: Carga y validación de perfiles de hardware, modelos SLM y configuración del benchmark.
+# ------------------------------------------------------------------------------
+# 1. Constante / variable EXPERIMENT_SEEDS [L28-L28]
+# 2. Docstring descriptivo del módulo [L29-L32]
+# 3. Importaciones y dependencias del módulo [L34-L40]
+# 4. Constantes / variables PROJECT_ROOT, CONFIGS_DIR [L42-L43]
+# 5. Clase HardwareConfig [L46-L51]
+# 6. Clase ModelDefinition [L54-L66]
+# 7. Clase BenchmarkSettings [L69-L92]
+#    7.1. Método get_execution_mode [L90-L92]
+# 8. Clase SystemConfig [L95-L376]
+#    8.1. Método __init__ [L96-L103]
+#    8.2. Método get_all_models [L105-L118]
+#    8.3. Método sync_with_ollama [L120-L229]
+#    8.4. Método _load_dynamic_models [L231-L241]
+#    8.5. Método save_dynamic_model [L243-L260]
+#    8.6. Método remove_model [L262-L292]
+#    8.7. Método _persist_dynamic_models [L294-L300]
+#    8.8. Método _load_removed_model_ids [L302-L310]
+#    8.9. Método _save_removed_model_ids [L312-L318]
+#    8.10. Método _load_hardware [L320-L333]
+#    8.11. Método _load_models [L335-L346]
+#    8.12. Método _load_benchmark [L348-L376]
+# ==============================================================================
+
 EXPERIMENT_SEEDS: list[int] = [42, 1337, 2026]
 """
 NetDiagBench-L7 Configuration Loader

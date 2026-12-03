@@ -1,3 +1,26 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer8_human_eval/agreement.py
+# Descripción: Cálculo de concordancia inter-evaluador (Kappa de Cohen, ICC, Alpha de Krippendorff).
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L24-L32]
+# 2. Importaciones y dependencias del módulo [L34-L44]
+# 3. Función round_rubric [L47-L50]
+# 4. Constantes y configuración (COLOR_HEADER_BG .. ALIGN_RIGHT, 18 definiciones) [L53-L79]
+# 5. Función compute_exact_agreement [L84-L89]
+# 6. Función compute_quadratic_weighted_kappa [L92-L126]
+# 7. Función compute_cohen_kappa [L129-L155]
+# 8. Función compute_icc_2_1 [L158-L188]
+# 9. Función compute_krippendorff_ordinal [L191-L230]
+# 10. Función bootstrap_ci [L233-L263]
+# 11. Función compute_bland_altman [L266-L280]
+# 12. Función calculate_consensus [L285-L394]
+# 13. Función calculate_agreement_summary [L397-L463]
+# 14. Función validate_auto_vs_human [L468-L580]
+# 15. Función calculate_metrics_by_model [L583-L670]
+# 16. Función export_agreement_workbook [L675-L902]
+# 17. Función export_agreement_json [L905-L931]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 8 - Análisis de Concordancia Inter-Evaluador y Validación Automático vs Humano (agreement.py)
 Implementa:

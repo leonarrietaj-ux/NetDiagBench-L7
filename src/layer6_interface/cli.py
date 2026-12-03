@@ -1,3 +1,27 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer6_interface/cli.py
+# Descripción: Interfaz de línea de comandos benchapp (Typer) para diagnóstico, benchmark y exportación.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L25-L29]
+# 2. Importaciones y dependencias del módulo [L31-L44]
+# 3. Constante / variable app [L46-L49]
+# 4. Registro de subcomandos CLI [L50-L50]
+# 5. Constante / variable console [L51-L51]
+# 6. Comando CLI 'list-scenarios' (list_scenarios) [L54-L76]
+# 7. Comando CLI 'list-models' (list_models) [L79-L103]
+# 8. Comando CLI 'rag-query' (rag_query) [L106-L121]
+# 9. Comando CLI 'run-scenario' (run_scenario) [L124-L224]
+# 10. Comando CLI 'run-benchmark' (run_benchmark_cmd) [L227-L284]
+# 11. Comando CLI 'analyze-correlation' (analyze_correlation_cmd) [L287-L338]
+# 12. Comando CLI 'doctor' (doctor_cmd) [L341-L398]
+# 13. Comando CLI 'validate-catalog' (validate_catalog_cmd) [L401-L443]
+# 14. Comando CLI 'export-report' (export_report_cmd) [L446-L465]
+# 15. Comando CLI 'export-excel' (export_excel_cmd) [L468-L481]
+# 16. Comando CLI 'export-pdf' (export_pdf_cmd) [L484-L512]
+# 17. Comando CLI 'serve-dashboard' (serve_dashboard) [L515-L526]
+# 18. Bloque de ejecución principal (__main__) [L529-L530]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 6 - Command Line Interface (CLI)
 Interfaz por línea de comandos desarrollada con Typer y Rich para la ejecución

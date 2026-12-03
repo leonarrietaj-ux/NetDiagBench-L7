@@ -1,3 +1,13 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer6_interface/export_toolbar.py
+# Descripción: Barra reutilizable de exportación (Excel, PDF, JSON, imprimir) para vistas independientes.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L11-L15]
+# 2. Importaciones y dependencias del módulo [L16-L16]
+# 3. Constantes / variables PARTIAL_PATH, VIEW_CONFIGS [L18-L45]
+# 4. Función render_export_toolbar [L48-L73]
+# ==============================================================================
+
 """
 Componente Global Reutilizable de Barra de Exportación para Vistas Standalone de NetDiagBench-L7.
 Principio DRY: Centraliza los botones de descarga (Excel, PDF contextual, JSON, Imprimir)

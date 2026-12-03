@@ -1,3 +1,29 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer6_interface/suite_store.py
+# Descripción: Persistencia de sesiones y métricas de ejecución de la suite de 18 escenarios.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L27-L31]
+# 2. Importaciones y dependencias del módulo [L33-L42]
+# 3. Constantes / variables SUITE_RUNS_DIR, LATEST_POINTER_FILE [L44-L46]
+# 4. Clase SuiteRunSession [L49-L135]
+#    4.1. Método update_metrics [L64-L93]
+#    4.2. Método to_dict [L95-L97]
+#    4.3. Método to_dataframe [L99-L135]
+# 5. Clase SuiteRunStoreManager [L138-L315]
+#    5.1. Método __init__ [L141-L145]
+#    5.2. Método _load_latest_pointer [L147-L154]
+#    5.3. Método _save_latest_pointer [L156-L167]
+#    5.4. Método create_or_get_session [L169-L208]
+#    5.5. Método record_case [L210-L241]
+#    5.6. Método mark_paused [L243-L249]
+#    5.7. Método mark_completed [L251-L262]
+#    5.8. Método get_session [L264-L284]
+#    5.9. Método get_latest_completed_session [L286-L296]
+#    5.10. Método save_to_disk [L298-L304]
+#    5.11. Método load_from_disk [L306-L315]
+# 6. Constante / variable suite_store [L318-L318]
+# ==============================================================================
+
 """
 NetDiagBench-L7: SuiteRunStore
 Almacena y gestiona las sesiones de ejecución en vivo de la Suite de Observabilidad (LangGraph).

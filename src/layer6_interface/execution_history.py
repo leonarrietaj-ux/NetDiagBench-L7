@@ -1,3 +1,30 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer6_interface/execution_history.py
+# Descripción: Gestor persistente de historial de ejecuciones con checkpointing y parciales HTMX.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L28-L32]
+# 2. Importaciones y dependencias del módulo [L34-L48]
+# 3. Constante / variable HISTORY_STATE_FILE [L50-L50]
+# 4. Clase ExecutionHistoryManager [L53-L282]
+#    4.1. Método __init__ [L60-L71]
+#    4.2. Método is_cleared [L73-L75]
+#    4.3. Método deleted_scenarios [L77-L79]
+#    4.4. Método deleted_ids [L81-L83]
+#    4.5. Método records [L85-L87]
+#    4.6. Método memory_saver [L89-L91]
+#    4.7. Método _save_state_to_disk [L93-L107]
+#    4.8. Método _load_state_from_disk [L109-L133]
+#    4.9. Método add_execution [L135-L224]
+#    4.10. Método get_execution [L226-L244]
+#    4.11. Método delete_execution [L246-L259]
+#    4.12. Método clear [L261-L269]
+#    4.13. Método undo_clear [L271-L282]
+# 5. Constante / variable execution_history_manager [L286-L286]
+# 6. Función render_executions_partial [L289-L405]
+# 7. Función render_execution_detail_partial [L408-L638]
+# 8. Función populate_from_suite_store_if_empty [L641-L694]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 6 - Execution History Manager (In-Memory + LangGraph MemorySaver)
 Almacenamiento 100% en memoria RAM para la bitácora de ejecuciones de la sesión actual.

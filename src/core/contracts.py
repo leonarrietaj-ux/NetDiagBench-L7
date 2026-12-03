@@ -1,3 +1,31 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/core/contracts.py
+# Descripción: Contratos estrictos Pydantic v2 e invariantes de datos entre las capas del sistema.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L29-L33]
+# 2. Importaciones y dependencias del módulo [L35-L39]
+# 3. Clase ServiceCategory [L45-L49]
+# 4. Clase FaultClass [L52-L70]
+# 5. Clase GroundTruth [L77-L84]
+# 6. Clase EscenarioLabContract [L87-L96]
+# 7. Clase ParsedLogEntry [L103-L110]
+# 8. Clase TelemetrySummary [L113-L117]
+# 9. Clase VentanaLogContract [L120-L128]
+# 10. Clase RAGDocumentChunk [L135-L139]
+# 11. Clase ContextoRAGContract [L142-L147]
+# 12. Clase TelemetriaInferencia [L154-L165]
+# 13. Clase RespuestaInferenciaContract [L168-L177]
+# 14. Clase ToolExecutionStep [L184-L190]
+# 15. Clase TrazaOrquestacionContract [L193-L204]
+# 16. Clase DiagnosticoFinalContract [L211-L243]
+# 17. Clase ResultadoEvaluacionContract [L250-L346]
+# 18. Clase EtiquetaExperto [L353-L363]
+# 19. Clase ClaveCegamientoEntry [L366-L372]
+# 20. Clase FichaCiegaEvaluador [L375-L384]
+# 21. Clase CorridaAnonimizada [L387-L406]
+#    21.1. Método to_blind_card [L398-L406]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Data Contracts & Artifact Schemas (Capas 1 a 7)
 Define los contratos estrictos de datos que intercambian las 7 capas del sistema,

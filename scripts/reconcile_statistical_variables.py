@@ -1,4 +1,21 @@
 #!/usr/bin/env python3
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/reconcile_statistical_variables.py
+# Descripción: Reconciliación de variables estadísticas y metadatos entre CSVs, bundle y código.
+# ------------------------------------------------------------------------------
+# 1. Shebang del intérprete Python [L1-L1]
+# 2. Docstring descriptivo del módulo [L19-L22]
+# 3. Importaciones y dependencias del módulo [L24-L28]
+# 4. Constante / variable PUB_ROOT [L31-L31]
+# 5. Función sha256_of_file [L34-L39]
+# 6. Función step1_reconcile_csvs [L42-L92]
+# 7. Función step2_update_bundle [L95-L113]
+# 8. Función step3_update_code_contracts [L116-L166]
+# 9. Función step4_sanitize_metadata [L169-L183]
+# 10. Función step5_clean_cache [L186-L198]
+# 11. Bloque de ejecución principal (__main__) [L201-L207]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Script de Conciliación Estadística y Armonización para Publicación.
 Ajusta release/NetDiagBench-L7-public/ con las correcciones finales exigidas por la auditoría.

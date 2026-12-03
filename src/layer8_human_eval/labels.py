@@ -1,3 +1,18 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer8_human_eval/labels.py
+# Descripción: Emisión, firma SHA-256 y verificación de etiquetas ciegas de evaluadores expertos.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L16-L20]
+# 2. Importaciones y dependencias del módulo [L22-L31]
+# 3. Constantes / variables DEFAULT_SEEDS, DEFAULT_ROLES, DEFAULT_ALIASES [L33-L49]
+# 4. Función compute_huella [L52-L58]
+# 5. Función verify_etiqueta_integrity [L61-L74]
+# 6. Función generate_expert_label [L77-L127]
+# 7. Función save_etiquetas [L130-L139]
+# 8. Función load_etiquetas [L142-L155]
+# 9. Función verify_expert_submission [L158-L191]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 8 - Etiquetas y Autenticación de Expertos (labels.py)
 Genera y valida contratos EtiquetaExperto para evaluadores independientes (A, B)

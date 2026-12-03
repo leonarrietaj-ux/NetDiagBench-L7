@@ -1,3 +1,21 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer6_interface/analytics_dashboard.py
+# Descripción: Plantilla HTML/CSS/JS standalone del tablero de analítica comparativa y correlacional.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L19-L28]
+# 2. Plantilla HTML ANALYTICS_DASHBOARD_HTML [L30-L1740]
+#    2.1. Bloque CSS embebido (<style>) [L49-L639]
+#    2.2. Sección CSS: MODO DE DÍA (LIGHT THEME) [L162-L226]
+#    2.3. Sección CSS: BOTÓN EN ESQUINA (MODO NOCTURNO / DÍA) [L227-L315]
+#    2.4. Sección CSS: MODO EMBEBIDO AISLADO (SIN CABECERA NI PESTAÑAS) [L316-L528]
+#    2.5. Sección CSS: MODAL DE ALERTA PERSONALIZADO (REEMPLAZO WINDOW.ALERT) [L529-L638]
+#    2.6. Cuerpo HTML principal (<body> y header) [L641-L664]
+#    2.7. Sección UI: PANEL OE4 [L665-L728]
+#    2.8. Sección UI: PANEL 4.1.2 [L729-L792]
+#    2.9. Bloque JavaScript embebido (<script>) [L793-L1683]
+#    2.10. Sección JS: GESTOR DE TEMA (DÍA / NOCTURNO) [L1638-L1682]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 6 - Dashboard Analitico (OE4 + Tarea 4.1.2)
 Dashboard visual 100% autonomo (SVG + JavaScript nativo, sin CDNs ni dependencias externas)

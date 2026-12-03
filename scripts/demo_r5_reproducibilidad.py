@@ -1,3 +1,15 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/demo_r5_reproducibilidad.py
+# Descripción: Demostración verificable de reproducibilidad determinista (T=0, semilla fija) con Ollama.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L13-L19]
+# 2. Importaciones y dependencias del módulo [L21-L29]
+# 3. Constante / variable DEFAULT_TRACE [L32-L34]
+# 4. Función call_ollama [L37-L66]
+# 5. Función main [L69-L116]
+# 6. Bloque de ejecución principal (__main__) [L119-L120]
+# ==============================================================================
+
 """Demostracion en vivo de reproducibilidad (R5) con prompt y marca de reloj fijados.
 
 Lee exactamente el prompt congelado de la traza oficial de DNS-NXD-01

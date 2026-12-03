@@ -1,3 +1,26 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer4_inference/engine.py
+# Descripción: Conexión uniforme con Ollama, telemetría de inferencia y respaldo determinista.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L24-L29]
+# 2. Importaciones y dependencias del módulo [L31-L44]
+# 3. Función extract_reasoning_and_response [L48-L71]
+# 4. Función detect_and_cut_repetition_loops [L74-L109]
+# 5. Clase LocalInferenceEngine [L112-L954]
+#    5.1. Método __init__ [L115-L137]
+#    5.2. Método _is_ollama_available [L139-L166]
+#    5.3. Método fetch_ollama_model_metadata [L169-L201]
+#    5.4. Método _query_live_vram_gb [L203-L218]
+#    5.5. Método check_health [L220-L276]
+#    5.6. Método register_model [L280-L283]
+#    5.7. Método unregister_model [L285-L292]
+#    5.8. Método generate [L294-L447]
+#    5.9. Método _generate_ollama [L449-L564]
+#    5.10. Tabla / diccionario _SCENARIO_RESPONSES [L567-L751]
+#    5.11. Método _detect_scenario [L753-L816]
+#    5.12. Método _generate_simulated [L818-L954]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 4 - Local Inference Engine & Telemetry
 Abstracción de inferencia para la terna de modelos (Qwen3-8B, GLM-4-9B-Chat, Phi-4-mini-instruct).

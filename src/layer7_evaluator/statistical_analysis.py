@@ -1,3 +1,38 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer7_evaluator/statistical_analysis.py
+# Descripción: Análisis estadístico no paramétrico (Kruskal, Friedman, Wilcoxon, Spearman, Bootstrap).
+# ------------------------------------------------------------------------------
+# 1. Constante / variable EXPERIMENT_SEEDS [L36-L36]
+# 2. Docstring descriptivo del módulo [L37-L50]
+# 3. Importaciones y dependencias del módulo [L52-L68]
+# 4. Constantes / variables MODEL_PARAMETER_COUNTS, MODEL_QUANT_SIZES_GB, MODEL_SIZE_LABELS [L72-L95]
+# 5. Función get_model_parameter_count [L98-L130]
+# 6. Función get_model_size_label [L133-L153]
+# 7. Función descriptive_stats [L158-L186]
+# 8. Función spearman_correlation [L189-L218]
+# 9. Función pearson_correlation [L221-L253]
+# 10. Función kruskal_wallis_test [L256-L283]
+# 11. Función bootstrap_ci [L286-L319]
+# 12. Función effect_size_cohens_d [L322-L335]
+# 13. Función interpret_effect_size [L338-L348]
+# 14. Función _compute_ranks [L353-L366]
+# 15. Función compute_evaluator_concept_provenance [L369-L384]
+# 16. Función load_benchmark_csv [L386-L414]
+# 17. Función format_p_value [L417-L434]
+# 18. Función parse_fault_class_predicted [L438-L486]
+# 19. Función compute_classification_metrics [L487-L649]
+# 20. Función run_correlation_analysis [L652-L788]
+# 21. Función generate_correlation_report [L791-L986]
+# 22. Constantes / variables MODEL_SIZE_LABELS, OFFICIAL_MEASURED_CPU_RAM_GB, OFFICIAL_RECALCULATED_RUBRIC [L991-L1008]
+# 23. Constante / variable MODEL_PROFILES [L1010-L1057]
+# 24. Función _mean_bool [L1060-L1064]
+# 25. Función build_comparative_summary [L1067-L1351]
+# 26. Función generate_comparative_markdown [L1356-L1458]
+# 27. Función build_aggregated_results [L1461-L1515]
+# 28. Función compute_paired_friedman_and_wilcoxon [L1518-L1758]
+# 29. Función compute_model_bootstrap_ci95 [L1761-L2024]
+# ==============================================================================
+
 EXPERIMENT_SEEDS = [42, 1337, 2026]
 """
 NetDiagBench-L7: Layer 7 - Statistical Correlation & Significance Analysis

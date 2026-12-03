@@ -1,3 +1,16 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — scripts/run_162_campaign.py
+# Descripción: Ejecución automatizada de la campaña oficial de 162 corridas (18x3x3) y reportes.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L14-L25]
+# 2. Importaciones y dependencias del módulo [L27-L56]
+# 3. Constantes y configuración (CAMPAIGN_DIR .. EMULATED_SCENARIOS, 4 definiciones) [L58-L61]
+# 4. Función build_planned_runs [L63-L80]
+# 5. Función run_campaign [L82-L191]
+# 6. Función generate_all_campaign_reports [L193-L399]
+# 7. Bloque de ejecución principal (__main__) [L401-L402]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Ejecución Oficial de la Campaña de 162 Corridas Experimentales (Parte 3/4)
 ========================================================================================

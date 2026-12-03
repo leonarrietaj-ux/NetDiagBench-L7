@@ -1,3 +1,27 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer7_evaluator/model_management.py
+# Descripción: Gestión de catálogo de modelos evaluados, selección de reportes y purga segura.
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L25-L35]
+# 2. Importaciones y dependencias del módulo [L37-L50]
+# 3. Constantes y configuración (RESULTS_DIR .. _PROTECTED_FILES, 7 definiciones) [L52-L60]
+# 4. Función result_counts_by_model [L65-L75]
+# 5. Función list_report_models [L78-L113]
+# 6. Función get_report_selection [L118-L126]
+# 7. Función set_report_selection [L129-L144]
+# 8. Función resolve_models [L147-L173]
+# 9. Constante / variable OFFICIAL_TERNA_MODELS [L176-L176]
+# 10. Función load_selected_rows [L178-L193]
+# 11. Función selection_signature [L196-L199]
+# 12. Función _sha256 [L204-L208]
+# 13. Función refresh_dataset_bundle [L211-L252]
+# 14. Función regenerate_report_markdowns [L257-L278]
+# 15. Función export_selection_json [L281-L316]
+# 16. Función _model_file_pattern [L321-L323]
+# 17. Función _purge_ollama_model [L326-L347]
+# 18. Función delete_model [L350-L471]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 7 - Gestión de Modelos para Informes y Ciclo de Vida
 Provee:

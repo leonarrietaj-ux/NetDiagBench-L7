@@ -1,3 +1,24 @@
+# ==============================================================================
+# ÍNDICE DE CONTENIDO — src/layer8_human_eval/correlation_report.py
+# Descripción: Correlación diagnóstica entre métricas automáticas y juicio humano (HTML, XLSX, PDF).
+# ------------------------------------------------------------------------------
+# 1. Docstring descriptivo del módulo [L22-L33]
+# 2. Importaciones y dependencias del módulo [L35-L56]
+# 3. Constantes y configuración (COLOR_PRIMARY .. FINDING_RULES, 19 definiciones) [L59-L123]
+# 4. Función classify_correlation_strength [L128-L138]
+# 5. Función format_p_value [L141-L152]
+# 6. Función compute_spearman_with_ci [L155-L232]
+# 7. Función compute_pearson_with_ci [L235-L244]
+# 8. Función compute_phi_coefficient [L247-L263]
+# 9. Función compute_cohen_d [L266-L277]
+# 10. Función compute_kruskal_wallis [L280-L290]
+# 11. Función build_correlation_dataset [L295-L492]
+# 12. Función run_correlation_report [L497-L736]
+# 13. Función append_correlation_sheets [L741-L860]
+# 14. Función export_correlation_report_html [L865-L998]
+# 15. Función export_correlation_report_pdf [L1001-L1103]
+# ==============================================================================
+
 """
 NetDiagBench-L7: Layer 8 - Módulo de Análisis Correlacional y Reporte Técnico (correlation_report.py)
 Cruza las evaluaciones humanas (consenso A, B y C dirimente) con las métricas del benchmark:
